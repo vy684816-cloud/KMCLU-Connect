@@ -1,0 +1,905 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Student Sign Up</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 18px 14px 35px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .setup-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      border-radius: 18px;
+      padding: 20px 16px;
+    }
+    .top-badge {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .top-badge span {
+      display: inline-block;
+      background: rgba(255, 202, 40, 0.16);
+      color: #ffca28;
+      border: 1px solid rgba(255, 202, 40, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .top-badge h2 {
+      color: #ffca28;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+    .top-badge p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .err-box {
+      display: none;
+      background: rgba(255, 77, 77, 0.18);
+      border: 1px solid #ff6b6b;
+      color: #ffc9c9;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .sec-head {
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffca28;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(255, 202, 40, 0.25);
+      padding-bottom: 5px;
+      margin: 16px 0 10px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #dbe7ff;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .opt-tag {
+      font-weight: normal;
+      color: #9fb3d4;
+      font-size: 11px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.38);
+      color: white;
+      font-size: 13px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #ffca28;
+    }
+    select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    select option, select optgroup {
+      background: #0a1b3d;
+      color: white;
+    }
+    .hidden-input {
+      display: none;
+      margin-top: -6px;
+      border-color: #ffca28;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .user-wrap {
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .user-at {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #ffca28;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .user-wrap input {
+      padding-left: 28px;
+      margin-bottom: 0;
+    }
+    .hint-text {
+      font-size: 11px;
+      color: #9fb3d4;
+      margin-bottom: 12px;
+      min-height: 14px;
+    }
+    .otp-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .otp-input-row input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .otp-send-btn {
+      background: rgba(255, 202, 40, 0.16);
+      color: #ffca28;
+      border: 1px solid #ffca28;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .otp-send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .otp-send-btn.done {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+    .otp-box {
+      display: none;
+      background: rgba(16, 42, 92, 0.65);
+      border: 1px dashed rgba(255, 202, 40, 0.5);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .otp-demo-note {
+      font-size: 11px;
+      color: #ffe082;
+      margin-bottom: 8px;
+    }
+    .otp-verify-row {
+      display: flex;
+      gap: 8px;
+    }
+    .otp-verify-row input {
+      flex: 1;
+      margin-bottom: 0;
+      text-align: center;
+      letter-spacing: 4px;
+      font-weight: bold;
+    }
+    .otp-verify-btn {
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+      color: #040b1a;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .otp-status {
+      font-size: 11px;
+      margin-bottom: 12px;
+      min-height: 14px;
+      color: #9fb3d4;
+    }
+    .pass-wrap {
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .pass-wrap input {
+      margin-bottom: 0;
+      padding-right: 42px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 12px 0;
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .consent-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0 0;
+      accent-color: #ffca28;
+      flex-shrink: 0;
+    }
+    .register-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .login-link {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .login-link a {
+      color: #ffca28;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="setup-card">
+    <div class="top-badge">
+      <span>🎓 NEW STUDENT SIGN UP</span>
+      <h2>Create KMCLU Account</h2>
+      <p>Email aur Phone OTP verify karke Register karein</p>
+    </div>
+
+    <div id="errBox" class="err-box"></div>
+
+    <!-- 1. Account & OTP Verification -->
+    <div class="sec-head">1. ACCOUNT &amp; OTP VERIFICATION</div>
+
+    <label>Student Name *</label>
+    <input type="text" id="setupName" placeholder="Apna poora naam likhein">
+
+    <label>Username *</label>
+    <div class="user-wrap">
+      <span class="user-at">@</span>
+      <input type="text" id="setupUsername" maxlength="20" placeholder="e.g. vishal_kmclu" oninput="formatUsername(this)">
+    </div>
+    <div id="userHint" class="hint-text">Sirf small letters, numbers aur _ use karein (min 4 chars)</div>
+
+    <label>Email ID *</label>
+    <div class="otp-input-row">
+      <input type="email" id="setupEmail" placeholder="e.g. student@gmail.com" oninput="resetEmailOtp()">
+      <button type="button" id="emailSendBtn" class="otp-send-btn" onclick="sendEmailOtp()">Send OTP</button>
+    </div>
+    <div id="emailOtpBox" class="otp-box">
+      <div id="emailDemoNote" class="otp-demo-note"></div>
+      <div class="otp-verify-row">
+        <input type="tel" id="emailOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)">
+        <button type="button" class="otp-verify-btn" onclick="verifyEmailOtp()">Verify</button>
+      </div>
+    </div>
+    <div id="emailStatus" class="otp-status">Email verify karna zaroori hai</div>
+
+    <label>Mobile Number *</label>
+    <div class="otp-input-row">
+      <input type="tel" id="setupMobile" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" oninput="onMobileChange(this)">
+      <button type="button" id="phoneSendBtn" class="otp-send-btn" onclick="sendPhoneOtp()">Send OTP</button>
+    </div>
+    <div id="phoneOtpBox" class="otp-box">
+      <div id="phoneDemoNote" class="otp-demo-note"></div>
+      <div class="otp-verify-row">
+        <input type="tel" id="phoneOtpInput" maxlength="6" inputmode="numeric" placeholder="6-digit OTP" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)">
+        <button type="button" class="otp-verify-btn" onclick="verifyPhoneOtp()">Verify</button>
+      </div>
+    </div>
+    <div id="phoneStatus" class="otp-status">Phone number verify karna zaroori hai</div>
+
+    <label>Create Password *</label>
+    <div class="pass-wrap">
+      <input type="password" id="setupPass" placeholder="Kam se kam 6 characters" oninput="checkPasswordUI()">
+      <button type="button" class="eye-btn" onclick="togglePass('setupPass', this)">👁️</button>
+    </div>
+    <div id="passStrength" class="hint-text"></div>
+
+    <label>Confirm Password *</label>
+    <div class="pass-wrap">
+      <input type="password" id="setupConfirmPass" placeholder="Password dobara likhein" oninput="checkPasswordUI()">
+      <button type="button" class="eye-btn" onclick="togglePass('setupConfirmPass', this)">👁️</button>
+    </div>
+    <div id="passMatch" class="hint-text"></div>
+
+    <!-- 2. Academic Details -->
+    <div class="sec-head">2. ACADEMIC DETAILS</div>
+
+    <div class="two-col">
+      <div>
+        <label>Gender <span class="opt-tag">(Optional)</span></label>
+        <select id="setupGender">
+          <option value="">-- Select --</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div>
+        <label>Campus Stay *</label>
+        <select id="setupStay">
+          <option value="Hostel">Hosteller</option>
+          <option value="PG / Room">PG / Rent Room</option>
+          <option value="Day Scholar">Day Scholar / Bus</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Department / Faculty *</label>
+    <select id="setupDept" onchange="toggleOther('setupDept', 'otherDept')">
+      <option value="">-- Department Chunein --</option>
+      <option value="Engineering & Technology">Faculty of Engineering &amp; Technology</option>
+      <option value="Computer Applications">Dept. of Computer Applications (CS/IT)</option>
+      <option value="Commerce & Management">Faculty of Commerce &amp; Management</option>
+      <option value="Science">Faculty of Science</option>
+      <option value="Arts & Languages">Faculty of Arts, Humanities &amp; Languages</option>
+      <option value="Law & Legal Studies">Faculty of Legal Studies</option>
+      <option value="Pharmacy">Faculty of Pharmacy</option>
+      <option value="Other">Other (Khud Likhein)</option>
+    </select>
+    <input type="text" id="otherDept" class="hidden-input" placeholder="Apne Department ka naam likhein">
+
+    <label>Stream / Course *</label>
+    <select id="setupStream" onchange="toggleOther('setupStream', 'otherStream')">
+      <option value="">-- Stream / Course Chunein --</option>
+      <option value="B.Tech">B.Tech</option>
+      <option value="BCA">BCA</option>
+      <option value="BBA">BBA</option>
+      <option value="B.Com">B.Com</option>
+      <option value="B.Sc">B.Sc</option>
+      <option value="BA">BA</option>
+      <option value="B.Pharm">B.Pharm</option>
+      <option value="LLB">LLB</option>
+      <option value="M.Tech / MCA / MBA">M.Tech / MCA / MBA</option>
+      <option value="Other">Other (Khud Likhein)</option>
+    </select>
+    <input type="text" id="otherStream" class="hidden-input" placeholder="Apna Stream / Course likhein">
+
+    <label>Branch / Specialization *</label>
+    <select id="setupBranch" onchange="toggleOther('setupBranch', 'otherBranch')">
+      <option value="">-- Branch Chunein --</option>
+      <option value="CSE (AI & DS)">CSE (AI &amp; Data Science)</option>
+      <option value="CSE (AI & ML)">CSE (AI &amp; Machine Learning)</option>
+      <option value="CSE Core">CSE Core</option>
+      <option value="Civil Engineering">Civil Engineering</option>
+      <option value="Mechanical Engineering">Mechanical Engineering</option>
+      <option value="Automation & Robotics">Automation &amp; Robotics</option>
+      <option value="Biotechnology">Biotechnology</option>
+      <option value="General">General / No Branch</option>
+      <option value="Other">Other (Khud Likhein)</option>
+    </select>
+    <input type="text" id="otherBranch" class="hidden-input" placeholder="Apni Branch ka naam likhein">
+
+    <div class="two-col">
+      <div>
+        <label>Semester *</label>
+        <select id="setupSem">
+          <option value="1st Sem">1st Semester</option>
+          <option value="2nd Sem">2nd Semester</option>
+          <option value="3rd Sem">3rd Semester</option>
+          <option value="4th Sem">4th Semester</option>
+          <option value="5th Sem">5th Semester</option>
+          <option value="6th Sem">6th Semester</option>
+          <option value="7th Sem">7th Semester</option>
+          <option value="8th Sem">8th Semester</option>
+        </select>
+      </div>
+      <div>
+        <label>Admission Year *</label>
+        <select id="setupBatch">
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label>Enrollment No. <span class="opt-tag">(Optional)</span></label>
+        <input type="text" id="setupEnroll" placeholder="e.g. KMCLU26...">
+      </div>
+      <div>
+        <label>Roll Number <span class="opt-tag">(Optional)</span></label>
+        <input type="text" id="setupRoll" placeholder="e.g. 260105">
+      </div>
+    </div>
+
+    <!-- 3. Address Details -->
+    <div class="sec-head">3. ADDRESS DETAILS</div>
+
+    <label>State / Union Territory *</label>
+    <select id="setupState" onchange="loadDistricts()">
+      <option value="">-- State / UT Chunein --</option>
+    </select>
+
+    <label>District *</label>
+    <select id="setupDistrict" disabled onchange="toggleOther('setupDistrict', 'otherDistrict')">
+      <option value="">-- Pehle State Chunein --</option>
+    </select>
+    <input type="text" id="otherDistrict" class="hidden-input" placeholder="Apne District ka naam likhein">
+
+    <label>Place (City / Town / Village) *</label>
+    <input type="text" id="setupPlace" placeholder="Apne shahar ya gaon ka naam likhein">
+
+    <label class="consent-row">
+      <input type="checkbox" id="setupConsent">
+      <span>Main KMCLU Campus Hub par apni profile aur campus details save karne ke liye sahmat hoon. Aap kabhi bhi Profile page se apna data edit ya logout kar sakte hain.</span>
+    </label>
+
+    <button type="button" class="register-btn" onclick="registerStudent()">Register &rarr;</button>
+
+    <div class="login-link">
+      Pehle se account hai? <a href="LAXEY.html">Login karein</a>
+    </div>
+  </div>
+  <script>
+    const INDIA_STATES_RAW = {
+      "Andhra Pradesh": "Alluri Sitharama Raju,Anakapalli,Ananthapuramu,Annamayya,Bapatla,Chittoor,Dr. B.R. Ambedkar Konaseema,East Godavari,Eluru,Guntur,Kakinada,Krishna,Kurnool,Nandyal,NTR,Palnadu,Parvathipuram Manyam,Prakasam,Sri Potti Sriramulu Nellore,Sri Sathya Sai,Srikakulam,Tirupati,Visakhapatnam,Vizianagaram,West Godavari,YSR Kadapa",
+      "Arunachal Pradesh": "Anjaw,Bichom,Changlang,Dibang Valley,East Kameng,East Siang,Kamle,Keyi Panyor,Kra Daadi,Kurung Kumey,Lepa Rada,Lohit,Longding,Lower Dibang Valley,Lower Siang,Lower Subansiri,Namsai,Pakke Kessang,Papum Pare,Shi Yomi,Siang,Tawang,Tirap,Upper Siang,Upper Subansiri,West Kameng,West Siang",
+      "Assam": "Bajali,Baksa,Barpeta,Biswanath,Bongaigaon,Cachar,Charaideo,Chirang,Darrang,Dhemaji,Dhubri,Dibrugarh,Dima Hasao,Goalpara,Golaghat,Hailakandi,Hojai,Jorhat,Kamrup,Kamrup Metropolitan,Karbi Anglong,Karimganj,Kokrajhar,Lakhimpur,Majuli,Morigaon,Nagaon,Nalbari,Sivasagar,Sonitpur,South Salmara-Mankachar,Tamulpur,Tinsukia,Udalguri,West Karbi Anglong",
+      "Bihar": "Araria,Arwal,Aurangabad,Banka,Begusarai,Bhagalpur,Bhojpur,Buxar,Darbhanga,East Champaran,Gaya,Gopalganj,Jamui,Jehanabad,Kaimur,Katihar,Khagaria,Kishanganj,Lakhisarai,Madhepura,Madhubani,Munger,Muzaffarpur,Nalanda,Nawada,Patna,Purnia,Rohtas,Saharsa,Samastipur,Saran,Sheikhpura,Sheohar,Sitamarhi,Siwan,Supaul,Vaishali,West Champaran",
+      "Chhattisgarh": "Balod,Baloda Bazar,Balrampur,Bastar,Bemetara,Bijapur,Bilaspur,Dantewada,Dhamtari,Durg,Gariaband,Gaurela-Pendra-Marwahi,Janjgir-Champa,Jashpur,Kabirdham,Kanker,Khairagarh-Chhuikhadan-Gandai,Kondagaon,Korba,Korea,Mahasamund,Manendragarh-Chirmiri-Bharatpur,Mohla-Manpur-Ambagarh Chowki,Mungeli,Narayanpur,Raigarh,Raipur,Rajnandgaon,Sakti,Sarangarh-Bilaigarh,Sukma,Surajpur,Surguja",
+      "Goa": "North Goa,South Goa",
+      "Gujarat": "Ahmedabad,Amreli,Anand,Aravalli,Banaskantha,Bharuch,Bhavnagar,Botad,Chhota Udaipur,Dahod,Dang,Devbhoomi Dwarka,Gandhinagar,Gir Somnath,Jamnagar,Junagadh,Kheda,Kutch,Mahisagar,Mehsana,Morbi,Narmada,Navsari,Panchmahal,Patan,Porbandar,Rajkot,Sabarkantha,Surat,Surendranagar,Tapi,Vadodara,Valsad",
+      "Haryana": "Ambala,Bhiwani,Charkhi Dadri,Faridabad,Fatehabad,Gurugram,Hisar,Jhajjar,Jind,Kaithal,Karnal,Kurukshetra,Mahendragarh,Nuh,Palwal,Panchkula,Panipat,Rewari,Rohtak,Sirsa,Sonipat,Yamunanagar",
+      "Himachal Pradesh": "Bilaspur,Chamba,Hamirpur,Kangra,Kinnaur,Kullu,Lahaul and Spiti,Mandi,Shimla,Sirmaur,Solan,Una",
+      "Jharkhand": "Bokaro,Chatra,Deoghar,Dhanbad,Dumka,East Singhbhum,Garhwa,Giridih,Godda,Gumla,Hazaribagh,Jamtara,Khunti,Koderma,Latehar,Lohardaga,Pakur,Palamu,Ramgarh,Ranchi,Sahibganj,Seraikela Kharsawan,Simdega,West Singhbhum",
+      "Karnataka": "Bagalkot,Ballari,Belagavi,Bengaluru Rural,Bengaluru Urban,Bidar,Chamarajanagar,Chikkaballapur,Chikkamagaluru,Chitradurga,Dakshina Kannada,Davanagere,Dharwad,Gadag,Hassan,Haveri,Kalaburagi,Kodagu,Kolar,Koppal,Mandya,Mysuru,Raichur,Ramanagara,Shivamogga,Tumakuru,Udupi,Uttara Kannada,Vijayanagara,Vijayapura,Yadgir",
+      "Kerala": "Alappuzha,Ernakulam,Idukki,Kannur,Kasaragod,Kollam,Kottayam,Kozhikode,Malappuram,Palakkad,Pathanamthitta,Thiruvananthapuram,Thrissur,Wayanad",
+      "Madhya Pradesh": "Agar Malwa,Alirajpur,Anuppur,Ashoknagar,Balaghat,Barwani,Betul,Bhind,Bhopal,Burhanpur,Chhatarpur,Chhindwara,Damoh,Datia,Dewas,Dhar,Dindori,Guna,Gwalior,Harda,Indore,Jabalpur,Jhabua,Katni,Khandwa,Khargone,Maihar,Mandla,Mandsaur,Mauganj,Morena,Narmadapuram,Narsinghpur,Neemuch,Niwari,Pandhurna,Panna,Raisen,Rajgarh,Ratlam,Rewa,Sagar,Satna,Sehore,Seoni,Shahdol,Shajapur,Sheopur,Shivpuri,Sidhi,Singrauli,Tikamgarh,Ujjain,Umaria,Vidisha",
+      "Maharashtra": "Ahilyanagar (Ahmednagar),Akola,Amravati,Beed,Bhandara,Buldhana,Chandrapur,Chhatrapati Sambhajinagar,Dharashiv,Dhule,Gadchiroli,Gondia,Hingoli,Jalgaon,Jalna,Kolhapur,Latur,Mumbai City,Mumbai Suburban,Nagpur,Nanded,Nandurbar,Nashik,Palghar,Parbhani,Pune,Raigad,Ratnagiri,Sangli,Satara,Sindhudurg,Solapur,Thane,Wardha,Washim,Yavatmal",
+      "Manipur": "Bishnupur,Chandel,Churachandpur,Imphal East,Imphal West,Jiribam,Kakching,Kamjong,Kangpokpi,Noney,Pherzawl,Senapati,Tamenglong,Tengnoupal,Thoubal,Ukhrul",
+      "Meghalaya": "East Garo Hills,East Jaintia Hills,East Khasi Hills,Eastern West Khasi Hills,North Garo Hills,Ri Bhoi,South Garo Hills,South West Garo Hills,South West Khasi Hills,West Garo Hills,West Jaintia Hills,West Khasi Hills",
+      "Mizoram": "Aizawl,Champhai,Hnahthial,Khawzawl,Kolasib,Lawngtlai,Lunglei,Mamit,Saiha,Saitual,Serchhip",
+      "Nagaland": "Chumoukedima,Dimapur,Kiphire,Kohima,Longleng,Mokokchung,Mon,Niuland,Noklak,Peren,Phek,Shamator,Tseminyu,Tuensang,Wokha,Zunheboto",
+      "Odisha": "Angul,Balangir,Balasore,Bargarh,Bhadrak,Boudh,Cuttack,Deogarh,Dhenkanal,Gajapati,Ganjam,Jagatsinghpur,Jajpur,Jharsuguda,Kalahandi,Kandhamal,Kendrapara,Kendujhar,Khordha,Koraput,Malkangiri,Mayurbhanj,Nabarangpur,Nayagarh,Nuapada,Puri,Rayagada,Sambalpur,Subarnapur,Sundargarh",
+      "Punjab": "Amritsar,Barnala,Bathinda,Faridkot,Fatehgarh Sahib,Fazilka,Ferozepur,Gurdaspur,Hoshiarpur,Jalandhar,Kapurthala,Ludhiana,Malerkotla,Mansa,Moga,Pathankot,Patiala,Rupnagar,Sahibzada Ajit Singh Nagar,Sangrur,Shahid Bhagat Singh Nagar,Sri Muktsar Sahib,Tarn Taran",
+      "Rajasthan": "Ajmer,Alwar,Anupgarh,Balotra,Banswara,Baran,Barmer,Beawar,Bharatpur,Bhilwara,Bikaner,Bundi,Chittorgarh,Churu,Dausa,Deeg,Dholpur,Didwana-Kuchaman,Dudu,Dungarpur,Gangapur City,Hanumangarh,Jaipur,Jaisalmer,Jalore,Jhalawar,Jhunjhunu,Jodhpur,Karauli,Kekri,Khairthal-Tijara,Kota,Kotputli-Behror,Nagaur,Neem Ka Thana,Pali,Phalodi,Pratapgarh,Rajsamand,Salumbar,Sanchore,Sawai Madhopur,Shahpura,Sikar,Sirohi,Sri Ganganagar,Tonk,Udaipur",
+      "Sikkim": "Gangtok,Gyalshing,Mangan,Namchi,Pakyong,Soreng",
+      "Tamil Nadu": "Ariyalur,Chengalpattu,Chennai,Coimbatore,Cuddalore,Dharmapuri,Dindigul,Erode,Kallakurichi,Kanchipuram,Kanyakumari,Karur,Krishnagiri,Madurai,Mayiladuthurai,Nagapattinam,Namakkal,Nilgiris,Perambalur,Pudukkottai,Ramanathapuram,Ranipet,Salem,Sivaganga,Tenkasi,Thanjavur,Theni,Thoothukudi,Tiruchirappalli,Tirunelveli,Tirupathur,Tiruppur,Tiruvallur,Tiruvannamalai,Tiruvarur,Vellore,Viluppuram,Virudhunagar",
+      "Telangana": "Adilabad,Bhadradri Kothagudem,Hanumakonda,Hyderabad,Jagtial,Jangaon,Jayashankar Bhupalpally,Jogulamba Gadwal,Kamareddy,Karimnagar,Khammam,Komaram Bheem,Mahabubabad,Mahabubnagar,Mancherial,Medak,Medchal-Malkajgiri,Mulugu,Nagarkurnool,Nalgonda,Narayanpet,Nirmal,Nizamabad,Peddapalli,Rajanna Sircilla,Rangareddy,Sangareddy,Siddipet,Suryapet,Vikarabad,Wanaparthy,Warangal,Yadadri Bhuvanagiri",
+      "Tripura": "Dhalai,Gomati,Khowai,North Tripura,Sepahijala,South Tripura,Unakoti,West Tripura",
+      "Uttar Pradesh": "Agra,Aligarh,Ambedkar Nagar,Amethi,Amroha,Auraiya,Ayodhya,Azamgarh,Baghpat,Bahraich,Ballia,Balrampur,Banda,Barabanki,Bareilly,Basti,Bhadohi,Bijnor,Budaun,Bulandshahr,Chandauli,Chitrakoot,Deoria,Etah,Etawah,Farrukhabad,Fatehpur,Firozabad,Gautam Buddha Nagar,Ghaziabad,Ghazipur,Gonda,Gorakhpur,Hamirpur,Hapur,Hardoi,Hathras,Jalaun,Jaunpur,Jhansi,Kannauj,Kanpur Dehat,Kanpur Nagar,Kasganj,Kaushambi,Kushinagar,Lakhimpur Kheri,Lalitpur,Lucknow,Maharajganj,Mahoba,Mainpuri,Mathura,Mau,Meerut,Mirzapur,Moradabad,Muzaffarnagar,Pilibhit,Pratapgarh,Prayagraj,Raebareli,Rampur,Saharanpur,Sambhal,Sant Kabir Nagar,Shahjahanpur,Shamli,Shravasti,Siddharthnagar,Sitapur,Sonbhadra,Sultanpur,Unnao,Varanasi",
+      "Uttarakhand": "Almora,Bageshwar,Chamoli,Champawat,Dehradun,Haridwar,Nainital,Pauri Garhwal,Pithoragarh,Rudraprayag,Tehri Garhwal,Udham Singh Nagar,Uttarkashi",
+      "West Bengal": "Alipurduar,Bankura,Birbhum,Cooch Behar,Dakshin Dinajpur,Darjeeling,Hooghly,Howrah,Jalpaiguri,Jhargram,Kalimpong,Kolkata,Malda,Murshidabad,Nadia,North 24 Parganas,Paschim Bardhaman,Paschim Medinipur,Purba Bardhaman,Purba Medinipur,Purulia,South 24 Parganas,Uttar Dinajpur"
+    };
+
+    const INDIA_UTS_RAW = {
+      "Andaman and Nicobar Islands": "Nicobar,North and Middle Andaman,South Andaman",
+      "Chandigarh": "Chandigarh",
+      "Dadra and Nagar Haveli and Daman and Diu": "Dadra and Nagar Haveli,Daman,Diu",
+      "Delhi": "Central Delhi,East Delhi,New Delhi,North Delhi,North East Delhi,North West Delhi,Shahdara,South Delhi,South East Delhi,South West Delhi,West Delhi",
+      "Jammu and Kashmir": "Anantnag,Bandipora,Baramulla,Budgam,Doda,Ganderbal,Jammu,Kathua,Kishtwar,Kulgam,Kupwara,Poonch,Pulwama,Rajouri,Ramban,Reasi,Samba,Shopian,Srinagar,Udhampur",
+      "Ladakh": "Kargil,Leh",
+      "Lakshadweep": "Lakshadweep",
+      "Puducherry": "Karaikal,Mahe,Puducherry,Yanam"
+    };
+    let generatedEmailOtp = "";
+    let generatedPhoneOtp = "";
+    let isEmailVerified = false;
+    let isPhoneVerified = false;
+    let emailTimer = null;
+    let phoneTimer = null;
+
+    function initStates() {
+      let stateSel = document.getElementById("setupState");
+
+      let stateGroup = document.createElement("optgroup");
+      stateGroup.label = "--- States (28) ---";
+      Object.keys(INDIA_STATES_RAW).forEach(function (st) {
+        let opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        stateGroup.appendChild(opt);
+      });
+      stateSel.appendChild(stateGroup);
+
+      let utGroup = document.createElement("optgroup");
+      utGroup.label = "--- Union Territories (8) ---";
+      Object.keys(INDIA_UTS_RAW).forEach(function (ut) {
+        let opt = document.createElement("option");
+        opt.value = ut;
+        opt.textContent = ut;
+        utGroup.appendChild(opt);
+      });
+      stateSel.appendChild(utGroup);
+    }
+
+    function loadDistricts() {
+      let state = document.getElementById("setupState").value;
+      let distSel = document.getElementById("setupDistrict");
+      let otherDist = document.getElementById("otherDistrict");
+
+      distSel.innerHTML = "";
+      otherDist.style.display = "none";
+      otherDist.value = "";
+
+      if (!state) {
+        distSel.disabled = true;
+        distSel.innerHTML = '<option value="">-- Pehle State Chunein --</option>';
+        return;
+      }
+
+      let raw = INDIA_STATES_RAW[state] || INDIA_UTS_RAW[state] || "";
+      let list = raw ? raw.split(",") : [];
+      distSel.disabled = false;
+
+      let defOpt = document.createElement("option");
+      defOpt.value = "";
+      defOpt.textContent = "-- District Chunein (" + list.length + ") --";
+      distSel.appendChild(defOpt);
+
+      list.forEach(function (d) {
+        let opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        distSel.appendChild(opt);
+      });
+
+      let otherOpt = document.createElement("option");
+      otherOpt.value = "Other";
+      otherOpt.textContent = "Other (Khud Likhein)";
+      distSel.appendChild(otherOpt);
+    }
+
+    function sendEmailOtp() {
+      let email = document.getElementById("setupEmail").value.trim().toLowerCase();
+      let status = document.getElementById("emailStatus");
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.style.color = "#ff6b6b";
+        status.textContent = "Pehle sahi Email ID likhein (e.g. name@gmail.com)!";
+        return;
+      }
+
+      generatedEmailOtp = String(Math.floor(100000 + Math.random() * 900000));
+      isEmailVerified = false;
+
+      document.getElementById("emailOtpBox").style.display = "block";
+      document.getElementById("emailOtpInput").value = "";
+      document.getElementById("emailDemoNote").textContent = "📩 Demo Email OTP (" + email + "): " + generatedEmailOtp;
+      status.style.color = "#ffca28";
+      status.textContent = "OTP bhej diya gaya hai. Neeche 6-digit OTP daal kar Verify karein.";
+
+      startOtpTimer("email");
+    }
+
+    function verifyEmailOtp() {
+      let entered = document.getElementById("emailOtpInput").value.trim();
+      let status = document.getElementById("emailStatus");
+      let btn = document.getElementById("emailSendBtn");
+
+      if (!entered || entered !== generatedEmailOtp) {
+        status.style.color = "#ff6b6b";
+        status.textContent = "Galat Email OTP! Dobara check karein.";
+        return;
+      }
+
+      isEmailVerified = true;
+      clearInterval(emailTimer);
+      document.getElementById("emailOtpBox").style.display = "none";
+      btn.disabled = true;
+      btn.classList.add("done");
+      btn.textContent = "Verified ✓";
+      status.style.color = "#4ade80";
+      status.textContent = "✓ Email ID verified ho gayi hai";
+    }
+
+    function resetEmailOtp() {
+      if (isEmailVerified || generatedEmailOtp) {
+        isEmailVerified = false;
+        generatedEmailOtp = "";
+        clearInterval(emailTimer);
+        let btn = document.getElementById("emailSendBtn");
+        btn.disabled = false;
+        btn.classList.remove("done");
+        btn.textContent = "Send OTP";
+        document.getElementById("emailOtpBox").style.display = "none";
+        let status = document.getElementById("emailStatus");
+        status.style.color = "#9fb3d4";
+        status.textContent = "Email badalne par dobara OTP verify karna hoga";
+      }
+    }
+
+    function onMobileChange(el) {
+      el.value = el.value.replace(/[^0-9]/g, "").slice(0, 10);
+      if (isPhoneVerified || generatedPhoneOtp) {
+        isPhoneVerified = false;
+        generatedPhoneOtp = "";
+        clearInterval(phoneTimer);
+        let btn = document.getElementById("phoneSendBtn");
+        btn.disabled = false;
+        btn.classList.remove("done");
+        btn.textContent = "Send OTP";
+        document.getElementById("phoneOtpBox").style.display = "none";
+        let status = document.getElementById("phoneStatus");
+        status.style.color = "#9fb3d4";
+        status.textContent = "Mobile number badalne par dobara OTP verify karna hoga";
+      }
+    }
+
+    function sendPhoneOtp() {
+      let mobile = document.getElementById("setupMobile").value.trim();
+      let status = document.getElementById("phoneStatus");
+
+      if (!/^[6-9][0-9]{9}$/.test(mobile)) {
+        status.style.color = "#ff6b6b";
+        status.textContent = "Pehle sahi 10-digit Indian Mobile Number likhein!";
+        return;
+      }
+
+      generatedPhoneOtp = String(Math.floor(100000 + Math.random() * 900000));
+      isPhoneVerified = false;
+
+      document.getElementById("phoneOtpBox").style.display = "block";
+      document.getElementById("phoneOtpInput").value = "";
+      document.getElementById("phoneDemoNote").textContent = "📱 Demo SMS OTP (+91 " + mobile + "): " + generatedPhoneOtp;
+      status.style.color = "#ffca28";
+      status.textContent = "OTP bhej diya gaya hai. Neeche 6-digit OTP daal kar Verify karein.";
+
+      startOtpTimer("phone");
+    }
+
+    function verifyPhoneOtp() {
+      let entered = document.getElementById("phoneOtpInput").value.trim();
+      let status = document.getElementById("phoneStatus");
+      let btn = document.getElementById("phoneSendBtn");
+
+      if (!entered || entered !== generatedPhoneOtp) {
+        status.style.color = "#ff6b6b";
+        status.textContent = "Galat Phone OTP! Dobara check karein.";
+        return;
+      }
+
+      isPhoneVerified = true;
+      clearInterval(phoneTimer);
+      document.getElementById("phoneOtpBox").style.display = "none";
+      btn.disabled = true;
+      btn.classList.add("done");
+      btn.textContent = "Verified ✓";
+      status.style.color = "#4ade80";
+      status.textContent = "✓ Mobile Number verified ho gaya hai";
+    }
+
+    function startOtpTimer(type) {
+      let sec = 30;
+      let btn = document.getElementById(type === "email" ? "emailSendBtn" : "phoneSendBtn");
+      btn.disabled = true;
+      btn.classList.remove("done");
+      btn.textContent = sec + "s";
+
+      if (type === "email") {
+        clearInterval(emailTimer);
+        emailTimer = setInterval(function () {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(emailTimer);
+            if (!isEmailVerified) {
+              btn.disabled = false;
+              btn.textContent = "Resend";
+            }
+          } else {
+            btn.textContent = sec + "s";
+          }
+        }, 1000);
+      } else {
+        clearInterval(phoneTimer);
+        phoneTimer = setInterval(function () {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(phoneTimer);
+            if (!isPhoneVerified) {
+              btn.disabled = false;
+              btn.textContent = "Resend";
+            }
+          } else {
+            btn.textContent = sec + "s";
+          }
+        }, 1000);
+      }
+    }
+
+    function formatUsername(el) {
+      el.value = el.value.toLowerCase().replace(/[^a-z0-9._]/g, "");
+      let hint = document.getElementById("userHint");
+      if (!el.value) {
+        hint.style.color = "#9fb3d4";
+        hint.textContent = "Sirf small letters, numbers aur _ use karein (min 4 chars)";
+      } else if (el.value.length < 4) {
+        hint.style.color = "#ff6b6b";
+        hint.textContent = "Username kam se kam 4 characters ka hona chahiye";
+      } else {
+        hint.style.color = "#4ade80";
+        hint.textContent = "Aapka handle: @" + el.value;
+      }
+    }
+
+    function checkPasswordUI() {
+      let pass = document.getElementById("setupPass").value;
+      let cpass = document.getElementById("setupConfirmPass").value;
+      let strEl = document.getElementById("passStrength");
+      let matchEl = document.getElementById("passMatch");
+
+      if (!pass) {
+        strEl.textContent = "";
+      } else if (pass.length < 6) {
+        strEl.style.color = "#ff6b6b";
+        strEl.textContent = "Weak: Kam se kam 6 characters rakhein";
+      } else if (pass.length >= 8 && /[0-9]/.test(pass) && /[A-Za-z]/.test(pass) && /[^A-Za-z0-9]/.test(pass)) {
+        strEl.style.color = "#4ade80";
+        strEl.textContent = "Strong Password";
+      } else if (/[0-9]/.test(pass) && /[A-Za-z]/.test(pass)) {
+        strEl.style.color = "#ffca28";
+        strEl.textContent = "Medium: Special symbol (@, #) jodne par aur strong hoga";
+      } else {
+        strEl.style.color = "#ffca28";
+        strEl.textContent = "Weak: Letters ke saath numbers bhi milayein";
+      }
+
+      if (!cpass) {
+        matchEl.textContent = "";
+      } else if (pass === cpass) {
+        matchEl.style.color = "#4ade80";
+        matchEl.textContent = "Password match ho gaya";
+      } else {
+        matchEl.style.color = "#ff6b6b";
+        matchEl.textContent = "Password match nahi kar raha";
+      }
+    }
+
+    function togglePass(inputId, btn) {
+      let input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.innerText = "🙈";
+      } else {
+        input.type = "password";
+        btn.innerText = "👁️";
+      }
+    }
+
+    function toggleOther(selectId, inputId) {
+      let val = document.getElementById(selectId).value;
+      let box = document.getElementById(inputId);
+      box.style.display = (val === "Other") ? "block" : "none";
+    }
+
+    function showError(msg) {
+      let box = document.getElementById("errBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function registerStudent() {
+      let errBox = document.getElementById("errBox");
+      errBox.style.display = "none";
+
+      let name = document.getElementById("setupName").value.trim();
+      let username = document.getElementById("setupUsername").value.trim().toLowerCase();
+      let email = document.getElementById("setupEmail").value.trim().toLowerCase();
+      let mobile = document.getElementById("setupMobile").value.trim();
+      let pass = document.getElementById("setupPass").value;
+      let confirmPass = document.getElementById("setupConfirmPass").value;
+
+      let gender = document.getElementById("setupGender").value;
+      let stay = document.getElementById("setupStay").value;
+      let dept = document.getElementById("setupDept").value;
+      let stream = document.getElementById("setupStream").value;
+      let branch = document.getElementById("setupBranch").value;
+      let sem = document.getElementById("setupSem").value;
+      let batch = document.getElementById("setupBatch").value;
+      let enroll = document.getElementById("setupEnroll").value.trim();
+      let roll = document.getElementById("setupRoll").value.trim();
+
+      let state = document.getElementById("setupState").value;
+      let district = document.getElementById("setupDistrict").value;
+      let place = document.getElementById("setupPlace").value.trim();
+      let consent = document.getElementById("setupConsent").checked;
+
+      if (dept === "Other") dept = document.getElementById("otherDept").value.trim();
+      if (stream === "Other") stream = document.getElementById("otherStream").value.trim();
+      if (branch === "Other") branch = document.getElementById("otherBranch").value.trim();
+      if (district === "Other") district = document.getElementById("otherDistrict").value.trim();
+
+      if (!name || name.length < 2) return showError("Kripya apna poora Student Name likhein.");
+      if (!username || username.length < 4 || !/^[a-z0-9._]+$/.test(username)) {
+        return showError("Sahi Username dalein (min 4 characters, sirf small letters, numbers, _ ya .).");
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showError("Kripya valid Email ID dalein (e.g. name@gmail.com).");
+      }
+      if (!isEmailVerified) return showError("Register karne se pehle apni Email ID ka OTP verify karein.");
+      if (!/^[6-9][0-9]{9}$/.test(mobile)) return showError("Kripya sahi 10-digit Indian Mobile Number dalein.");
+      if (!isPhoneVerified) return showError("Register karne se pehle apne Mobile Number ka OTP verify karein.");
+      if (pass.length < 6) return showError("Password kam se kam 6 characters ka hona chahiye.");
+      if (pass !== confirmPass) return showError("Create Password aur Confirm Password match nahi kar rahe.");
+      if (!dept || !stream || !branch) return showError("Kripya Department, Stream aur Branch zaroor chunein.");
+      if (!state || !district || !place) return showError("Kripya apna State, District aur Place poora bharein.");
+      if (!consent) return showError("Register karne se pehle neeche consent checkbox tick karein.");
+
+      let users = JSON.parse(localStorage.getItem("kmcluUsers")) || [];
+      users = users.filter(function (u) {
+        return u.username !== username && u.email !== email && u.mobile !== mobile;
+      });
+
+      let fullCourse = (branch === "General") ? stream : (stream + " - " + branch);
+
+      users.push({
+        name: name, username: username, email: email, emailVerified: true,
+        mobile: mobile, phoneVerified: true, password: pass, gender: gender,
+        stay: stay, dept: dept, stream: stream, branchOnly: branch,
+        branch: fullCourse, sem: sem, batch: batch, enroll: enroll, roll: roll,
+        state: state, district: district, place: place
+      });
+      localStorage.setItem("kmcluUsers", JSON.stringify(users));
+
+      localStorage.setItem("studentName", name);
+      localStorage.setItem("studentUsername", username);
+      localStorage.setItem("studentEmail", email);
+      localStorage.setItem("studentMobile", mobile);
+      localStorage.setItem("studentPassword", pass);
+      localStorage.setItem("studentGender", gender);
+      localStorage.setItem("studentStay", stay);
+      localStorage.setItem("studentDept", dept);
+      localStorage.setItem("studentStream", stream);
+      localStorage.setItem("studentBranchOnly", branch);
+      localStorage.setItem("studentBranch", fullCourse);
+      localStorage.setItem("studentSem", sem);
+      localStorage.setItem("studentBatch", batch);
+      localStorage.setItem("studentEnroll", enroll);
+      localStorage.setItem("studentRoll", roll);
+      localStorage.setItem("studentState", state);
+      localStorage.setItem("studentDistrict", district);
+      localStorage.setItem("studentPlace", place);
+
+      localStorage.setItem("studentAvatar", gender === "Female" ? "👩‍🎓" : "👨‍🎓");
+      localStorage.setItem("studentBus", stay === "Day Scholar" ? "Bus" : stay);
+      localStorage.setItem("profileCompleted", "true");
+
+      window.location.replace("dashboard.html");
+    }
+
+    initStates();
+  </script>
+</body>
+</html>

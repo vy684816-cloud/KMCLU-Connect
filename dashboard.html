@@ -1,0 +1,1213 @@
+ <!DOCTYPE html>
+uujjujjujjujjujj<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Student Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: radial-gradient(circle at top right, #1b3b7a 0%, #0b1c3e 45%, #040917 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 15px 15px 95px;
+    }
+
+    /* 1. Top Header */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd54f, #f59e0b);
+      color: #040917;
+      font-weight: bold;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 213, 79, 0.7);
+      box-shadow: 0 0 12px rgba(255, 202, 40, 0.3);
+      flex-shrink: 0;
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logout-btn {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      padding: 7px 13px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 2. Student Profile Card */
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: linear-gradient(135deg, rgba(30, 64, 135, 0.45), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #173a7a;
+      border: 2px solid #ffd54f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+    }
+    #dashAvatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dashAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-badge {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #ffd54f;
+      color: #040917;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0b1c3e;
+    }
+    .profile-info { min-width: 0; flex: 1; }
+    .profile-info h2 { font-size: 17px; color: #ffd54f; margin-bottom: 3px; }
+    .profile-info p { font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .id-tag {
+      font-size: 10px;
+      background: rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 3px 8px;
+      border-radius: 10px;
+      color: #e2e8f0;
+    }
+    .verified-tag {
+      font-size: 10px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #4ade80;
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+    /* 3. 4 Mini Stats & Quick Strip */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .stat-val { font-size: 13px; font-weight: bold; color: #ffd54f; margin-bottom: 3px; }
+    .stat-lbl { font-size: 10px; color: #94a3b8; }
+
+    .quick-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+    }
+    .q-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .q-pill.sos {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+    }
+
+    /* 4. Core Services, Notice & Schedule */
+    .sec-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .service-card {
+      background: linear-gradient(160deg, rgba(30, 58, 138, 0.35), rgba(15, 23, 42, 0.65));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 15px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .service-card:active { transform: scale(0.96); border-color: #ffd54f; }
+    .service-card.study-accent { border-color: rgba(52, 211, 153, 0.5); }
+    .service-card.highlight { border-color: rgba(56, 189, 248, 0.45); }
+    .service-card.mock-accent { border-color: rgba(168, 85, 247, 0.5); }
+    .service-card.group-accent {
+      grid-column: 1 / -1;
+      border-color: rgba(255, 213, 79, 0.55);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.38), rgba(124, 58, 237, 0.32));
+    }
+    .service-card .icon { font-size: 27px; display: block; margin-bottom: 6px; }
+    .service-card h3 { font-size: 13px; color: #ffffff; margin-bottom: 4px; }
+    .service-card p { font-size: 10px; color: #cbd5e1; line-height: 1.3; }
+
+    .notice-card {
+      background: linear-gradient(90deg, rgba(255, 202, 40, 0.18), rgba(37, 99, 235, 0.28));
+      border: 1px solid rgba(255, 202, 40, 0.48);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .notice-head { font-size: 11px; font-weight: bold; color: #ffd54f; margin-bottom: 5px; }
+    .notice-text { font-size: 13px; font-weight: bold; margin-bottom: 6px; }
+    .notice-sub {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.32);
+      color: #fde68a;
+      padding: 4px 9px;
+      border-radius: 7px;
+      display: inline-block;
+    }
+
+    .schedule-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+    .sched-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .sched-top h4 { font-size: 11px; color: #38bdf8; letter-spacing: 0.4px; }
+    .schedule-card p { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    .schedule-card small { font-size: 11px; color: #4ade80; }
+    .admin-pill {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 14px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .admin-pill.unlocked {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+    .sched-form {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    /* 5. Modals (Portal Helper & SOS) */
+    .hub-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      z-index: 900;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .hub-box {
+      max-width: 440px;
+      margin: 24px auto;
+      background: #0d1f44;
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .hub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 6px;
+    }
+    .hub-head h3 { color: #ffd54f; font-size: 15.5px; }
+    .close-x {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .inp {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 12px;
+    }
+    .gold-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #f59e0b);
+      color: #040917;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .blue-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sos-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .sos-call {
+      background: #22c55e;
+      color: #040917;
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    /* 6. KMCLU AI Pro Widget */
+    .kmclu-desk-wrap {
+      position: relative;
+      margin: 18px auto;
+      max-width: 780px;
+      border-radius: 22px;
+      padding: 2px;
+      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570, #4285f4);
+      background-size: 300% 100%;
+      animation: kmcluDeskGlow 4.5s linear infinite;
+      box-shadow: 0 10px 32px rgba(66, 133, 244, 0.32);
+    }
+    @keyframes kmcluDeskGlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+    .kmclu-desk-card {
+      background: linear-gradient(145deg, #131314, #1b1d24);
+      color: #e3e3e3;
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .kmclu-desk-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kmclu-desk-brand { display: flex; align-items: center; gap: 12px; }
+    .kmclu-desk-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(66, 133, 244, 0.18);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .kmclu-desk-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #6aa6ff, #c58af9, #ff8a95);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .kmclu-desk-sub { margin: 2px 0 0; font-size: 12.5px; color: #9aa0a6; }
+    .kmclu-desk-actions { display: flex; align-items: center; gap: 8px; }
+    .kmclu-desk-keybtn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #3c4043;
+      background: #1e1f20;
+      color: #e3e3e3;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kmclu-desk-openbtn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #4285f4, #9b72cb);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .kmclu-desk-inputbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e1f20;
+      border: 1px solid #333537;
+      border-radius: 16px;
+      padding: 6px 8px 6px 14px;
+      margin-bottom: 12px;
+    }
+    .kmclu-desk-inputbar:focus-within { border-color: #8ab4f8; }
+    .kmclu-desk-inputbar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 14px;
+      min-width: 0;
+    }
+    .kmclu-desk-send {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #4285f4, #9b72cb);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .kmclu-desk-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kmclu-desk-chip {
+      background: #23252a;
+      border: 1px solid #333537;
+      color: #d2d5d9;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .kmclu-desk-modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      place-items: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .kmclu-desk-modal-bg.open { display: grid; }
+    .kmclu-desk-modal {
+      width: 100%;
+      max-width: 420px;
+      background: #1e1f20;
+      color: #e3e3e3;
+      border: 1px solid #3c4043;
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .kmclu-desk-modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .kmclu-desk-modal p { margin: 0 0 12px; font-size: 12.5px; color: #9aa0a6; line-height: 1.5; }
+    .kmclu-desk-modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #3c4043;
+      background: #131314;
+      color: #ffffff;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+    .kmclu-desk-mbtns { display: flex; justify-content: flex-end; gap: 8px; }
+    .kmclu-desk-mbtn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kmclu-desk-mbtn.del { background: #5c2b29; color: #f28b82; margin-right: auto; }
+    .kmclu-desk-mbtn.cancel { background: #282a2c; color: #e3e3e3; }
+    .kmclu-desk-mbtn.save { background: #4285f4; color: #ffffff; }
+
+    /* 7. Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(6, 14, 34, 0.96);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 10px;
+      z-index: 20;
+    }
+    .nav-item { text-align: center; color: #94a3b8; font-size: 11px; cursor: pointer; }
+    .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
+    .nav-item.active { color: #ffd54f; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <!-- 1. Top Header -->
+  <div class="top-header">
+    <div class="brand">
+      <div class="logo-circle">
+        <img src="vishal.png" alt="KMCLU" onerror="this.style.display='none'; this.parentElement.innerText='K';">
+      </div>
+      <div>
+        <h3 style="color: #ffd54f; font-size: 16px;">KMCLU Connect</h3>
+        <p style="font-size: 10px; color: #94a3b8;">Student Dashboard</p>
+      </div>
+    </div>
+    <button class="logout-btn" id="topAuthBtn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- 2. Student Profile Card -->
+  <div class="profile-card" id="profileCardEl" onclick="window.location.href='profile.html'" style="cursor:pointer;">
+     <div class="avatar">
+         
+      <span id="dashAvatar">👨‍🎓</span>
+      <span class="cam-badge">📷</span>
+    </div>
+    <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+    <div class="profile-info">
+      <h2 id="studentName">KMCLU Student</h2>
+      <p id="dashBranch">B.Tech • CSE (AI &amp; DS) • 1st Semester</p>
+      <div class="tags">
+        <span class="id-tag" id="dashDeptTag">🏛️ Campus Hub</span>
+        <span class="id-tag" id="userNum">Mobile: +91 --</span>
+        <span class="verified-tag">Verified &#10003;</span>
+        <span class="id-tag" id="dashLoc">📍 Location: --</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 4 Mini Stats -->
+  <div class="stats-row">
+    <div class="stat-box" onclick="window.location.href='calculattor.html'">
+      <div class="stat-val" id="dashAtt" style="color: #4ade80;">--%</div>
+      <div class="stat-lbl">Attendance</div>
+    </div>
+    <div class="stat-box" onclick="window.location.href='calculattor.html'">
+      <div class="stat-val" id="dashCgpa">⭐ --</div>
+      <div class="stat-lbl">CGPA</div>
+    </div>
+    <div class="stat-box" id="statMarket" onclick="window.location.href='market.html'">
+      <div class="stat-val" id="dashBooks">📖 0</div>
+      <div class="stat-lbl">Buy &amp; Sell</div>
+    </div>
+    <div class="stat-box" id="statBus" onclick="changeBus()">
+      <div class="stat-val" id="dashBus">🚌 Set</div>
+      <div class="stat-lbl">Bus/Hostel</div>
+    </div>
+  </div>
+
+  <!-- Quick Official Links & Emergency SOS -->
+  <div class="quick-pills">
+    <a class="q-pill" href="https://kmclu.samarth.edu.in/" target="_blank" rel="noopener noreferrer">🏛️ Samarth ERP</a>
+    <button type="button" class="q-pill" onclick="openPortalHelper('results')">📄 Results Portal</button>
+    <button type="button" class="q-pill" onclick="openPortalHelper('scholarship')">🎓 UP Scholarship</button>
+    <button type="button" class="q-pill sos" onclick="openSosModal()">🆘 Campus SOS</button>
+  </div>
+  <!-- 4. Core Services (Har Card Apne Alag Page Par Khulega) -->
+  <div class="sec-title">Core Services</div>
+  <div class="services-grid">
+    <div class="service-card" id="cardMarket" onclick="window.location.href='market.html'">
+      <span class="icon">📚</span>
+      <h3>Buy &amp; Sell</h3>
+      <p>5 Photos Zoom &amp; In-App Chat</p>
+    </div>
+    <div class="service-card" id="cardRooms" onclick="window.location.href='rooms.html'">
+      <span class="icon">🏠</span>
+      <h3>Find Room / PG</h3>
+      <p>5 Photos Zoom &amp; Campus Chat</p>
+    </div>
+    <div class="service-card" id="cardCalc" onclick="window.location.href='calculattor.html'">
+      <span class="icon">🧮</span>
+      <h3>Calculator &amp; Tools</h3>
+      <p>CGPA &amp; Attendance Tracker</p>
+    </div>
+    <div class="service-card study-accent" id="cardNotes" onclick="window.location.href='notes.html'">
+      <span class="icon">📘</span>
+      <h3>Notes &amp; PDF Hub</h3>
+      <p>Dept, Course &amp; Branch Notes, PYQs</p>
+    </div>
+    <div class="service-card highlight" id="cardDocs" onclick="window.location.href='assignments.html'">
+      <span class="icon">📂</span>
+      <h3>Assign. &amp; Practical</h3>
+      <p>Branch-wise Assignment, Practical, PDF</p>
+    </div>
+    <div class="service-card mock-accent" id="cardMock" onclick="window.location.href='mocktests.html'">
+      <span class="icon">📝</span>
+      <h3>Mock Tests</h3>
+      <p>Course &amp; Branch MCQ Practice Tests</p>
+    </div>
+     <div
+   class="service-card"
+   id="cardSyllabus"
+   onclick="window.location.href='syllabus.html'"
+   style="grid-column: 1 / -1; border-color: rgba(251, 146, 60, 0.55); background: linear-gradient(135deg, rgba(234, 88, 12, 0.24), rgba(30, 58, 138, 0.42));"
+ >
+   <span class="icon">📋</span>
+   <h3>Syllabus &amp; Course Notifications</h3>
+   <p>Dept, Course, Specialization &amp; Unit-wise Admin Alerts</p>
+ </div>
+ 
+    <div class="service-card group-accent" id="cardStudyGroup" onclick="window.location.href='groupstudy.html'">
+      <span class="icon">👥</span>
+      <h3>Group Study &amp; Doubt Solving Hub</h3>
+      <p>Sabhi students saath padhein • Photo ya PDF upload karke question poochein aur solve karein</p>
+    </div>
+  </div>
+
+  <!-- 5. Important Notice Banner -->
+  <div class="notice-card" onclick="window.location.href='notices.html'">
+    <div class="notice-head">📌 IMPORTANT NOTICE</div>
+    <div class="notice-text" id="dashNoticeTitle">Abhi koi naya notice nahi hai &bull; Tap to view &rarr;</div>
+    <div class="notice-sub" id="dashNoticeMsg">Sabhi official campus updates yahan dikhenge.</div>
+  </div>
+
+  <!-- 6. Admin-Only Today's Schedule / Update -->
+  <div class="schedule-card">
+    <div class="sched-top">
+      <h4>📢 TODAY'S SCHEDULE / UPDATE</h4>
+      <button type="button" id="schedLockBtn" class="admin-pill" onclick="toggleSchedAdmin()">🔒 Admin</button>
+    </div>
+    <p id="todayClass">Abhi admin ne koi update nahi dala hai.</p>
+    <small id="todaySub">&bull; KMCLU Academic Block</small>
+
+    <div id="schedAdminForm" class="sched-form">
+      <input type="text" id="schedMainInput" class="inp" placeholder="Update (e.g. Sunday Holiday / Kal 10 AM C Lab)">
+      <input type="text" id="schedSubInput" class="inp" placeholder="Block / Note (e.g. KMCLU Academic Block • Admin)">
+      <button type="button" class="gold-btn" onclick="saveAdminSchedule()">Save Update</button>
+    </div>
+  </div>
+  <!-- MODAL 1: Results & UP Scholarship Portal Launcher -->
+  <div id="portalModal" class="hub-modal" onclick="if(event.target===this) closeHub('portalModal')">
+    <div class="hub-box">
+      <div class="hub-head">
+        <h3 id="portalModalTitle">🌐 Official Portal</h3>
+        <button type="button" class="close-x" onclick="closeHub('portalModal')">✕</button>
+      </div>
+      <div id="portalModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Campus Emergency SOS -->
+  <div id="sosModal" class="hub-modal" onclick="if(event.target===this) closeHub('sosModal')">
+    <div class="hub-box">
+      <div class="hub-head">
+        <h3>🆘 KMCLU Emergency &amp; Helplines</h3>
+        <button type="button" class="close-x" onclick="closeHub('sosModal')">✕</button>
+      </div>
+      <div class="sos-row"><div><b>Police / Emergency</b><br><small style="color:#94a3b8;">24x7 National Helpline</small></div><a class="sos-call" href="tel:112">Call 112</a></div>
+      <div class="sos-row"><div><b>UGC Anti-Ragging</b><br><small style="color:#94a3b8;">24x7 Toll-Free</small></div><a class="sos-call" href="tel:18001805522">Call</a></div>
+      <div class="sos-row"><div><b>UP Women Power Line</b><br><small style="color:#94a3b8;">24x7 Safety Help</small></div><a class="sos-call" href="tel:1090">Call 1090</a></div>
+      <div class="sos-row"><div><b>KMCLU Medical / Helpline</b><br><small style="color:#94a3b8;">+91-7007076127</small></div><a class="sos-call" href="tel:+917007076127">Call</a></div>
+      <div class="sos-row"><div><b>Chief Proctor (Anti-Ragging)</b><br><small style="color:#94a3b8;">+91-9451383900</small></div><a class="sos-call" href="tel:+919451383900">Call</a></div>
+      <div class="sos-row"><div><b>Student Welfare (DSW)</b><br><small style="color:#94a3b8;">+91-9559840136</small></div><a class="sos-call" href="tel:+919559840136">Call</a></div>
+    </div>
+  </div>
+
+  <!-- KMCLU AI PRO WIDGET -->
+  <div class="kmclu-desk-wrap">
+    <div class="kmclu-desk-card">
+      <div class="kmclu-desk-top">
+        <div class="kmclu-desk-brand">
+          <div class="kmclu-desk-logo">🤖</div>
+          <div>
+            <h3 class="kmclu-desk-title">KMCLU AI Pro ✨</h3>
+            <p class="kmclu-desk-sub">Chat • Image Generate • Coding • Notes Scan</p>
+          </div>
+        </div>
+        <div class="kmclu-desk-actions">
+          <button type="button" class="kmclu-desk-keybtn" id="kmcluDeskKeyBtn" onclick="kmcluDeskOpenKeyModal()">🔑 Key Check...</button>
+          <a href="kmclu-ai.html" class="kmclu-desk-openbtn">Open AI →</a>
+        </div>
+      </div>
+
+      <div class="kmclu-desk-inputbar">
+        <input
+          type="text"
+          id="kmcluDeskQuickInput"
+          placeholder="Yahin se KMCLU AI se kuch poochein ya '/img ...' likhein..."
+          onkeydown="if(event.key==='Enter') kmcluDeskLaunch('chat')"
+        />
+        <button type="button" class="kmclu-desk-send" onclick="kmcluDeskLaunch('chat')" title="Send to KMCLU AI">➤</button>
+      </div>
+
+      <div class="kmclu-desk-chips">
+        <button type="button" class="kmclu-desk-chip" onclick="kmcluDeskLaunch('image')">🎨 Image Banayein</button>
+        <button type="button" class="kmclu-desk-chip" onclick="kmcluDeskLaunch('code')">💻 Code Likhein</button>
+        <button type="button" class="kmclu-desk-chip" onclick="kmcluDeskLaunch('study')">📚 Study &amp; Notes</button>
+        <button type="button" class="kmclu-desk-chip" onclick="kmcluDeskOpenKeyModal()">⚙️ Smart Key Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart API Key Modal (Synced with kmclu-ai.html) -->
+  <div class="kmclu-desk-modal-bg" id="kmcluDeskModal" onclick="if(event.target===this) kmcluDeskCloseKeyModal()">
+    <div class="kmclu-desk-modal">
+      <h3>🔑 KMCLU AI — Smart Key Setup</h3>
+      <p>
+        Yahan save ki gayi Gemini API Key seedha <b>kmclu-ai.html</b> se auto-connect ho jayegi.
+        Free key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:#8ab4f8;">Google AI Studio</a> se lein.
+      </p>
+      <input type="password" id="kmcluDeskKeyInput" placeholder="AIzaSy... apni API Key paste karein" />
+      <div class="kmclu-desk-mbtns">
+        <button type="button" class="kmclu-desk-mbtn del" onclick="kmcluDeskDeleteKey()">Delete</button>
+        <button type="button" class="kmclu-desk-mbtn cancel" onclick="kmcluDeskCloseKeyModal()">Cancel</button>
+        <button type="button" class="kmclu-desk-mbtn save" onclick="kmcluDeskSaveKey()">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span>Home</div>
+    <div class="nav-item" id="navMarket" onclick="window.location.href='market.html'"><span>🛒</span>Buy &amp; Sell</div>
+    <div class="nav-item" id="navCommunity" onclick="window.location.href='groupstudy.html'"><span>👥</span>Group Study</div>
+    <div class="nav-item" id="navProfile" onclick="window.location.href='profile.html'"><span>👤</span>Profile</div>
+  </div>
+
+  <script>
+    // ================= 1. CONFIG & SAFE HELPERS =================
+    const ADMIN_PIN = "2026";
+    const ACTIVE_USER_KEY = "kmclu_current_user";
+    const WINDOW_SESSION_PREFIX = "KMCLU_SESSION:";
+
+    function safeJSON(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    // ================= 2. LOGIN SESSION SYNC (login.html -> dashboard.html) =================
+    function getKmcluSession() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_USER_KEY) || sessionStorage.getItem(ACTIVE_USER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (parsed.username || parsed.email || parsed.name)) return parsed;
+        }
+      } catch (e) {}
+
+      try {
+        if (window.name && window.name.startsWith(WINDOW_SESSION_PREFIX)) {
+          const parsed = JSON.parse(window.name.slice(WINDOW_SESSION_PREFIX.length));
+          if (parsed && (parsed.username || parsed.email || parsed.name)) {
+            try { localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(parsed)); } catch (err) {}
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    const currentUser = getKmcluSession();
+    let isLoggedIn = Boolean(currentUser) || localStorage.getItem("profileCompleted") === "true";
+    let isGuest = !isLoggedIn && localStorage.getItem("guestMode") === "true";
+
+    // Logged-in user milte hi Guest Flag hatayein aur profile keys sync karein
+    if (currentUser) {
+      isLoggedIn = true;
+      isGuest = false;
+      try {
+        localStorage.removeItem("guestMode");
+        localStorage.removeItem("kmclu_guest");
+        localStorage.removeItem("kmclu_guest_mode");
+        sessionStorage.removeItem("guestMode");
+        sessionStorage.removeItem("kmclu_guest");
+        localStorage.setItem("profileCompleted", "true");
+        if (currentUser.name) localStorage.setItem("studentName", currentUser.name);
+        if (currentUser.mobile) localStorage.setItem("studentMobile", currentUser.mobile);
+        if (currentUser.email) localStorage.setItem("studentEmail", currentUser.email);
+        if (currentUser.department) localStorage.setItem("studentDept", currentUser.department);
+        if (currentUser.course) localStorage.setItem("studentCourse", currentUser.course);
+        if (currentUser.branch) localStorage.setItem("studentBranch", currentUser.branch);
+        if (currentUser.semester) localStorage.setItem("studentSem", currentUser.semester);
+        if (currentUser.place) localStorage.setItem("studentPlace", currentUser.place);
+        if (currentUser.district) localStorage.setItem("studentDistrict", currentUser.district);
+        if (currentUser.state) localStorage.setItem("studentState", currentUser.state);
+      } catch (e) {}
+    }
+
+    if (!isLoggedIn && !isGuest) {
+      window.location.replace("login.html");
+    }
+
+    // Student Profile Card Populate
+    const sName = (currentUser && currentUser.name) || localStorage.getItem("studentName") || "KMCLU Student";
+    const sMobile = (currentUser && currentUser.mobile) || localStorage.getItem("studentMobile") || "";
+    const sDept = (currentUser && currentUser.department) || localStorage.getItem("studentDept") || "";
+    const sCourse = (currentUser && currentUser.course) || localStorage.getItem("studentCourse") || "";
+    const sBranch = (currentUser && currentUser.branch) || localStorage.getItem("studentBranch") || "";
+    const sSem = (currentUser && currentUser.semester) || localStorage.getItem("studentSem") || "";
+    const sPlace = (currentUser && currentUser.place) || localStorage.getItem("studentPlace") || "";
+    const sDist = (currentUser && currentUser.district) || localStorage.getItem("studentDistrict") || "";
+    const sState = (currentUser && currentUser.state) || localStorage.getItem("studentState") || "";
+
+    document.getElementById("studentName").innerText = sName;
+    document.getElementById("userNum").innerText = sMobile ? ("Mobile: +91 " + sMobile) : "Guest Mode";
+
+    const courseLine = [sCourse, sBranch, sSem].filter(Boolean).join(" • ");
+    document.getElementById("dashBranch").innerText = courseLine || "KMCLU Student • Campus Hub";
+
+    if (sDept) document.getElementById("dashDeptTag").innerText = "🏛️ " + sDept;
+
+    const locText = [sPlace, sDist, sState].filter(Boolean).join(", ");
+    if (locText) document.getElementById("dashLoc").innerText = "📍 " + locText;
+
+    document.getElementById("dashAvatar").innerText = localStorage.getItem("studentAvatar") || "👨‍🎓";
+
+    function logout() {
+      try {
+        localStorage.removeItem(ACTIVE_USER_KEY);
+        localStorage.removeItem("studentMobile");
+        localStorage.removeItem("profileCompleted");
+        localStorage.removeItem("guestMode");
+        localStorage.removeItem("kmclu_guest");
+        localStorage.removeItem("kmclu_guest_mode");
+        sessionStorage.removeItem(ACTIVE_USER_KEY);
+        window.name = "";
+      } catch (e) {}
+      window.location.href = "LAXEY.html";
+    }
+    // ================= 3. STATS, NOTICES & MARKET COUNT SYNC =================
+    const savedNotices = safeJSON("kmcluNotices", []);
+    if (savedNotices.length > 0) {
+      document.getElementById("dashNoticeTitle").innerText = savedNotices[0].title + " →";
+      document.getElementById("dashNoticeMsg").innerText = savedNotices[0].date + " • " + savedNotices[0].msg;
+    }
+
+    const savedAtt = localStorage.getItem("studentAttendance");
+    const attEl = document.getElementById("dashAtt");
+    if (savedAtt) {
+      attEl.innerText = savedAtt + "%";
+      attEl.style.color = (parseFloat(savedAtt) >= 75) ? "#4ade80" : "#ff6b6b";
+    }
+
+    const savedCgpa = localStorage.getItem("studentCGPA");
+    if (savedCgpa) document.getElementById("dashCgpa").innerText = "⭐ " + savedCgpa;
+
+    // Fast fallback count + live IndexedDB v4 count (same DB version as kmclu-hub.js)
+    const cachedCount = localStorage.getItem("kmcluMarketCount");
+    if (cachedCount !== null) {
+      document.getElementById("dashBooks").innerText = "📖 " + cachedCount;
+    } else {
+      const legacyItems = safeJSON("kmcluMarket", []);
+      document.getElementById("dashBooks").innerText = "📖 " + legacyItems.length;
+    }
+
+    (function syncMarketCountFromDB() {
+      try {
+        const req = indexedDB.open("KMCLU_DOCS_DB", 4);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          ["docs", "notes", "market", "rooms", "studyGroup"].forEach(name => {
+            if (!db.objectStoreNames.contains(name)) {
+              db.createObjectStore(name, { keyPath: "id" });
+            }
+          });
+        };
+        req.onsuccess = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("market")) return;
+          const cntReq = db.transaction("market", "readonly").objectStore("market").count();
+          cntReq.onsuccess = function () {
+            const count = cntReq.result || 0;
+            document.getElementById("dashBooks").innerText = "📖 " + count;
+            try { localStorage.setItem("kmcluMarketCount", String(count)); } catch (err) {}
+          };
+        };
+      } catch (e) {}
+    })();
+
+    let savedBus = localStorage.getItem("studentBus") || "Set";
+    document.getElementById("dashBus").innerText = "🚌 " + savedBus;
+    function changeBus() {
+      const val = prompt("Apna Bus Route ya Hostel likhein (e.g. R-4 ya Hostel):", savedBus === "Set" ? "" : savedBus);
+      if (val && val.trim() !== "") {
+        savedBus = val.trim();
+        localStorage.setItem("studentBus", savedBus);
+        document.getElementById("dashBus").innerText = "🚌 " + savedBus;
+      }
+    }
+
+    // ================= 4. PROFILE PHOTO UPLOAD (TrebEdit Safe) =================
+    function loadSavedPhoto() {
+      const photo = localStorage.getItem("studentPhoto");
+      const av = document.getElementById("dashAvatar");
+      if (photo && av) av.innerHTML = '<img src="' + photo + '" alt="User Photo">';
+    }
+
+    function triggerPhotoUpload(e) {
+      e.stopPropagation();
+      document.getElementById("avatarFileInput").click();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onerror = function () { alert("Kripya sirf valid photo (JPG/PNG) chunein!"); };
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const size = 220;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+          try {
+            localStorage.setItem("studentPhoto", canvas.toDataURL("image/jpeg", 0.78));
+            loadSavedPhoto();
+          } catch (err) {
+            alert("Photo save nahi ho payi. Chhoti size ki photo try karein.");
+          }
+          e.target.value = "";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    loadSavedPhoto();
+    // ================= 5. RESULTS & UP SCHOLARSHIP PORTAL HELPER =================
+    function copyPortalUrl(url, btn) {
+      function done() {
+        const old = btn.innerText;
+        btn.innerText = "Copied ✓";
+        setTimeout(() => { btn.innerText = old; }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+      } else {
+        fallbackCopy(url, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      if (cb) cb();
+    }
+
+    function openPortalHelper(type) {
+      const titleEl = document.getElementById("portalModalTitle");
+      const bodyEl = document.getElementById("portalModalBody");
+
+      if (type === "results") {
+        titleEl.innerText = "📄 KMCLU Results Portal";
+        bodyEl.innerHTML = `
+          <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px; line-height:1.45;">
+            Purana <code>/pages/results</code> link kai baar error deta hai. Apna result dekhne ke liye Samarth ERP ya KMCLU Official Website kholein:
+          </p>
+          <div class="sos-row">
+            <div><b>1. Samarth Student Portal</b><br><small style="color:#94a3b8;">Marksheet, Exam Form &amp; Results</small></div>
+            <a class="sos-call" href="https://kmclu.samarth.edu.in/" target="_blank" rel="noopener noreferrer">Open →</a>
+          </div>
+          <div class="sos-row">
+            <div><b>2. KMCLU Official Website</b><br><small style="color:#94a3b8;">kmclu.ac.in (Examination / Results)</small></div>
+            <a class="sos-call" href="https://kmclu.ac.in/" target="_blank" rel="noopener noreferrer">Open →</a>
+          </div>
+          <button type="button" class="blue-btn" onclick="copyPortalUrl('https://kmclu.samarth.edu.in/', this)">📋 Copy Samarth Link (Chrome me kholein)</button>
+        `;
+      } else {
+        titleEl.innerText = "🎓 UP Scholarship Portal";
+        bodyEl.innerHTML = `
+          <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px; line-height:1.45;">
+            UP Government Scholarship portal in-app WebView (TrebEdit) me aksar hang hota hai. Niche se open karein ya link copy karke <b>Chrome</b> me chalayein:
+          </p>
+          <div class="sos-row">
+            <div><b>UP Scholarship Official</b><br><small style="color:#94a3b8;">scholarship.up.gov.in</small></div>
+            <a class="sos-call" href="https://scholarship.up.gov.in/" target="_blank" rel="noopener noreferrer">Open →</a>
+          </div>
+          <div class="sos-row">
+            <div><b>PFMS Scholarship Status</b><br><small style="color:#94a3b8;">Payment status check karne ke liye</small></div>
+            <a class="sos-call" href="https://pfms.nic.in/" target="_blank" rel="noopener noreferrer">Open →</a>
+          </div>
+          <button type="button" class="blue-btn" onclick="copyPortalUrl('https://scholarship.up.gov.in/', this)">📋 Copy Scholarship Link (Chrome me kholein)</button>
+        `;
+      }
+      document.getElementById("portalModal").style.display = "block";
+    }
+
+    // ================= 6. ADMIN SCHEDULE & SOS HELPERS =================
+    let isSchedAdmin = false;
+    function loadAdminSchedule() {
+      const data = safeJSON("kmcluAdminSchedule", null);
+      if (data && data.main) {
+        document.getElementById("todayClass").innerText = data.main;
+        document.getElementById("todaySub").innerText = "• " + (data.sub || "KMCLU Academic Block");
+      } else {
+        document.getElementById("todayClass").innerText = "Abhi admin ne koi update nahi dala hai.";
+        document.getElementById("todaySub").innerText = "• KMCLU Academic Block";
+      }
+    }
+
+    function toggleSchedAdmin() {
+      const btn = document.getElementById("schedLockBtn");
+      const form = document.getElementById("schedAdminForm");
+      if (!isSchedAdmin) {
+        const pin = prompt("Admin PIN dalein:");
+        if (pin === null) return;
+        if (pin === ADMIN_PIN) {
+          isSchedAdmin = true;
+          btn.innerText = "🔓 Unlock";
+          btn.classList.add("unlocked");
+          form.style.display = "block";
+          const data = safeJSON("kmcluAdminSchedule", {});
+          document.getElementById("schedMainInput").value = data.main || "";
+          document.getElementById("schedSubInput").value = data.sub || "";
+        } else {
+          alert("Galat PIN! Sirf Admin hi update de sakta hai.");
+        }
+      } else {
+        isSchedAdmin = false;
+        btn.innerText = "🔒 Admin";
+        btn.classList.remove("unlocked");
+        form.style.display = "none";
+      }
+    }
+
+    function saveAdminSchedule() {
+      if (!isSchedAdmin) return;
+      const mainText = document.getElementById("schedMainInput").value.trim();
+      const subText = document.getElementById("schedSubInput").value.trim();
+      if (!mainText) return alert("Kripya students ke liye update likhein!");
+      const dTag = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      localStorage.setItem("kmcluAdminSchedule", JSON.stringify({
+        main: mainText,
+        sub: subText || ("KMCLU Academic Block • " + dTag)
+      }));
+      loadAdminSchedule();
+      toggleSchedAdmin();
+    }
+    loadAdminSchedule();
+
+    function openSosModal() { document.getElementById("sosModal").style.display = "block"; }
+    function closeHub(id) { document.getElementById(id).style.display = "none"; }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeHub("portalModal");
+        closeHub("sosModal");
+        if (typeof kmcluDeskCloseKeyModal === "function") kmcluDeskCloseKeyModal();
+      }
+    });
+    // ================= 7. GUEST MODE LOCK (Sirf Get Started Preview ke liye) =================
+    if (isGuest) {
+      document.getElementById("studentName").innerText = "Guest Explorer";
+      document.getElementById("dashBranch").innerText = "Preview Mode • Photo tap karke badal sakte hain";
+      document.getElementById("userNum").innerText = "Guest Mode";
+      document.getElementById("dashDeptTag").innerText = "🔒 Preview";
+      document.getElementById("dashBus").innerText = "🔒 Lock";
+
+      const vTag = document.querySelector(".verified-tag");
+      if (vTag) {
+        vTag.innerText = "Preview Only";
+        vTag.style.color = "#ffd54f";
+        vTag.style.borderColor = "#ffd54f";
+        vTag.style.background = "rgba(255, 202, 40, 0.16)";
+      }
+      const locEl = document.getElementById("dashLoc");
+      if (locEl) locEl.innerText = "📍 KMCLU Campus";
+
+      const modal = document.createElement("div");
+      modal.style.cssText = "display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:999; align-items:center; justify-content:center; padding:18px;";
+      modal.innerHTML = `
+        <div style="width:100%; max-width:340px; background:#0d2149; border:1px solid #ffd54f; border-radius:16px; padding:20px 16px; text-align:center; color:white;">
+          <div style="font-size:34px; margin-bottom:8px;">🔒</div>
+          <h3 style="color:#ffd54f; font-size:17px; margin-bottom:8px;">Login ya Sign Up Zaroori Hai</h3>
+          <p id="guestLockText" style="font-size:12px; color:#cbd5e1; line-height:1.5; margin-bottom:16px;"></p>
+          <button id="gLoginBtn" class="gold-btn" style="margin-bottom:8px;">Login Karein</button>
+          <button id="gSignupBtn" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ffd54f; border-radius:10px; background:rgba(255,202,40,0.14); color:#ffd54f; font-weight:bold; font-size:13px; cursor:pointer;">+ New Account (Sign Up)</button>
+          <button id="gCloseBtn" style="background:none; border:none; color:#94a3b8; font-size:12px; cursor:pointer;">Cancel</button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      function showGuestPopup(reason) {
+        document.getElementById("guestLockText").innerText = reason + " ke liye pehle apna KMCLU account Login ya Sign Up karein.";
+        modal.style.display = "flex";
+      }
+
+      document.getElementById("gLoginBtn").onclick = () => { localStorage.removeItem("guestMode"); window.location.href = "login.html"; };
+      document.getElementById("gSignupBtn").onclick = () => { localStorage.removeItem("guestMode"); window.location.href = "login.html?tab=signup"; };
+      document.getElementById("gCloseBtn").onclick = () => { modal.style.display = "none"; };
+
+      function lockById(id, reason) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.removeAttribute("onclick");
+        el.onclick = () => showGuestPopup(reason);
+      }
+
+      const outBtn = document.getElementById("topAuthBtn");
+      if (outBtn) {
+        outBtn.innerText = "Login / Sign Up";
+        outBtn.style.color = "#ffd54f";
+        outBtn.style.borderColor = "#ffd54f";
+        outBtn.style.background = "rgba(255, 202, 40, 0.15)";
+        lockById("topAuthBtn", "Full access");
+      }
+      lockById("profileCardEl", "Profile aur Digital ID dekhne");
+      lockById("cardMarket", "Buy & Sell (5 Photos + Chat) kholne");
+      lockById("cardRooms", "Room / PG dekhne aur post karne");
+      lockById("cardNotes", "Notes, PDF, Syllabus & PYQs kholne");
+      lockById("cardDocs", "Assignments, Practical aur PDFs open karne");
+      lockById("cardMock", "Mock Tests attempt karne");
+      lockById("cardStudyGroup", "Group Study & Doubts join karne");
+      lockById("statMarket", "Buy & Sell kholne");
+      lockById("statBus", "Bus / Hostel update karne");
+      lockById("navMarket", "Buy & Sell kholne");
+      lockById("navCommunity", "Group Study kholne");
+      lockById("navProfile", "Profile aur Digital ID kholne");
+    }
+
+    // ================= 8. KMCLU AI PRO WIDGET SYNC =================
+    (function () {
+      const KMCLU_KEY_STORAGE = "KMCLU_AI_SEPARATE_API_KEY";
+      const KMCLU_AI_PAGE = "kmclu-ai.html";
+
+      function updateDeskKeyBadge() {
+        const btn = document.getElementById("kmcluDeskKeyBtn");
+        if (!btn) return;
+        const key = localStorage.getItem(KMCLU_KEY_STORAGE);
+        if (key && key.trim().length > 10) {
+          btn.innerHTML = "🟢 Key Active";
+          btn.style.borderColor = "#34a853";
+        } else {
+          btn.innerHTML = "🔴 Set Key";
+          btn.style.borderColor = "#ea4335";
+        }
+      }
+
+      window.kmcluDeskOpenKeyModal = function () {
+        document.getElementById("kmcluDeskKeyInput").value = localStorage.getItem(KMCLU_KEY_STORAGE) || "";
+        document.getElementById("kmcluDeskModal").classList.add("open");
+      };
+
+      window.kmcluDeskCloseKeyModal = function () {
+        document.getElementById("kmcluDeskModal").classList.remove("open");
+      };
+
+      window.kmcluDeskSaveKey = function () {
+        const val = document.getElementById("kmcluDeskKeyInput").value.trim();
+        if (!val) { alert("Kripya valid Gemini API Key paste karein."); return; }
+        localStorage.setItem(KMCLU_KEY_STORAGE, val);
+        updateDeskKeyBadge();
+        kmcluDeskCloseKeyModal();
+      };
+
+      window.kmcluDeskDeleteKey = function () {
+        localStorage.removeItem(KMCLU_KEY_STORAGE);
+        updateDeskKeyBadge();
+        kmcluDeskCloseKeyModal();
+      };
+
+      window.kmcluDeskLaunch = function (mode) {
+        const input = document.getElementById("kmcluDeskQuickInput");
+        const query = input ? input.value.trim() : "";
+        const params = new URLSearchParams();
+        if (mode) params.set("mode", mode);
+        if (query) params.set("q", query);
+        window.location.href = `${KMCLU_AI_PAGE}?${params.toString()}`;
+      };
+
+      updateDeskKeyBadge();
+      window.addEventListener("focus", updateDeskKeyBadge);
+      window.addEventListener("storage", updateDeskKeyBadge);
+    })();
+  </script>
+</body>
+</html>

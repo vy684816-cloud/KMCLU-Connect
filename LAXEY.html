@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Campus Connect</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <img src="vishal.png" alt="KMCLU Logo" width="80">
+
+  <h1>KMCLU <span style="color: #ffffff;">Campus Connect</span></h1>
+  <p class="subtitle">Your All-in-One Campus Companion</p>
+  <p class="motto">Learn &bull; Connect &bull; Grow</p>
+
+  <ul>
+    <li>📚 Buy &amp; Sell Books</li>
+    <li>🏠 Find Room / PG Online</li>
+    <li>🧮 Calculator &amp; Tools</li>
+    <li>➕ More Services</li>
+  </ul>
+
+  <img src="./Laxey.png" alt="KMCLU Students" width="300" class="banner-img">
+
+  <h3>Smart Campus &bull; Smart You.</h3>
+
+  <div class="bottom-box">
+    <button type="button" class="start-btn" onclick="openGuestOrDash()"
+    >Get Started &rarr;</button>
+    <p class="or-text">OR</p>
+    <button type="button" class="auth-btn" onclick="window.location.href='login.html'"
+    >👤 Login</button>
+    <button type="button" class="auth-btn" onclick="window.location.href='login.html?tab=signup'">👤 + Sign Up</button>
+  </div>
+
+  <p class="footer-text">&mdash; KMCLU University Campus Hub &mdash;</p>
+
+  <div id="loginBox" class="popup">
+    <div class="popup-card">
+      <span class="close-btn" onclick="closeLogin()">&times;</span>
+      <h3>🔒 KMCLU Student Login</h3>
+      <input type="tel" id="mobile" maxlength="10" placeholder="Enter 10-digit Mobile Number">
+      <button type="button" class="otp-btn" onclick="sendOTP()">Send OTP</button>
+      <input type="number" id="otpInput" placeholder="Enter 4-digit OTP">
+      <button type="button" class="verify-btn" onclick="checkLogin()">Verify &amp; Login &rarr;</button>
+      <p id="msg"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+  function openGuestOrDash() {
+    // Agar student pehle se logged in hai, to seedha uska apna Dashboard khulega
+    if (localStorage.getItem("profileCompleted") === "true") {
+      localStorage.removeItem("guestMode");
+      window.location.href = "dashboard.html";
+      return;
+    }
+    // Warna Guest / Explore Mode mein Dashboard khulega
+    localStorage.setItem("guestMode", "true");
+    window.location.href = "dashboard.html";
+  }
+</script>
+
+</body>
+</html>

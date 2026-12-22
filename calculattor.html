@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Calculator &amp; Tools</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* 1. Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    /* 2. Switch Tabs (Attendance / CGPA) */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      border-color: #ffca28;
+    }
+
+    /* 3. Calculator Card Box */
+    .calc-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 202, 40, 0.35);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .calc-box h4 {
+      color: #ffca28;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    .calc-box label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .calc-box input {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.35);
+      color: white;
+      font-size: 14px;
+    }
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .result-box {
+      display: none;
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Header -->
+  <div class="header">
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <h3 style="color: #ffca28; font-size: 17px;">Calculator &amp; Tools</h3>
+    <span style="width: 60px;"></span>
+  </div>
+
+  <!-- 2. Switch Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('attBox', this)">📊 Attendance</button>
+    <button class="tab-btn" onclick="openTab('cgpaBox', this)">🎓 CGPA</button>
+  </div>
+  <!-- 3. Attendance Calculator Box -->
+  <div id="attBox" class="calc-box">
+    <h4>📊 75% Attendance Tracker</h4>
+
+    <label>Total Classes Hui (Total Held):</label>
+    <input type="number" id="totalClasses" placeholder="e.g. 40">
+
+    <label>Aapne Kitni Attend Ki (Attended):</label>
+    <input type="number" id="attendedClasses" placeholder="e.g. 28">
+
+    <button class="action-btn" onclick="calcAttendance()">Calculate Attendance</button>
+
+    <!-- Result dikhane ka dabba -->
+    <div id="attResult" class="result-box"></div>
+  </div>
+  <!-- 4. CGPA Calculator Box -->
+  <div id="cgpaBox" class="calc-box" style="display: none;">
+    <h4>🎓 CGPA &amp; Percentage Calculator</h4>
+
+    <div id="semInputs">
+      <label>Semester 1 SGPA (out of 10):</label>
+      <input type="number" step="0.01" class="sgpa-input" placeholder="e.g. 8.2">
+
+      <label>Semester 2 SGPA (out of 10):</label>
+      <input type="number" step="0.01" class="sgpa-input" placeholder="e.g. 8.6">
+    </div>
+
+    <button type="button" onclick="addSem()" style="width:100%; padding:9px; margin-bottom:10px; border-radius:10px; border:1px dashed #ffca28; background:transparent; color:#ffca28; font-weight:bold; cursor:pointer;">+ Add Semester</button>
+
+    <button type="button" class="action-btn" onclick="calcCGPA()">Calculate CGPA</button>
+
+    <!-- CGPA Result dikhane ka dabba -->
+    <div id="cgpaResult" class="result-box"></div>
+  </div>
+
+  <script>
+    // 1. Attendance aur CGPA tabs switch karna
+    function openTab(tabId, btn) {
+      let target = document.getElementById(tabId);
+      if (!target) {
+        alert("CGPA Calculator Step 3 mein judega!");
+        return;
+      }
+
+      document.querySelectorAll(".calc-box").forEach(function (box) {
+        box.style.display = "none";
+      });
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        b.classList.remove("active");
+      });
+
+      target.style.display = "block";
+      btn.classList.add("active");
+    }
+
+    // 2. Attendance Calculate karne ka logic
+    function calcAttendance() {
+      let total = parseInt(document.getElementById("totalClasses").value);
+      let attended = parseInt(document.getElementById("attendedClasses").value);
+      let resBox = document.getElementById("attResult");
+
+      // Galat input check karna
+      if (isNaN(total) || isNaN(attended) || total <= 0 || attended < 0 || attended > total) {
+        alert("Sahi number bharein! Attended classes, Total classes se zyada nahi ho sakti.");
+        return;
+      }
+
+      // Percentage nikalna
+            let percent = ((attended / total) * 100).toFixed(1);
+      localStorage.setItem("studentAttendance", percent);
+      
+      
+      resBox.style.display = "block";
+
+      if (percent >= 75) {
+        // Safe zone: kitni classes chhod sakte hain
+        let canMiss = Math.floor((4 * attended - 3 * total) / 3);
+        resBox.innerHTML = `
+          <h2 style="color:#4ade80; font-size:28px;">${percent}%</h2>
+          <p style="color:#4ade80; font-weight:bold; margin:6px 0;">✅ Safe Zone (75%+)</p>
+          <p style="font-size:13px; color:#cbd5e1;">
+            Aap agli <b>${canMiss}</b> classes chhod sakte hain, tab bhi 75% safe rahegi.
+          </p>
+        `;
+      } else {
+        // Danger zone: 75% tak pahunchne ke liye kitni lagatar classes chahiye
+        let needed = Math.ceil(3 * total - 4 * attended);
+        resBox.innerHTML = `
+          <h2 style="color:#ff6b6b; font-size:28px;">${percent}%</h2>
+          <p style="color:#ff6b6b; font-weight:bold; margin:6px 0;">⚠️ Low Attendance (75% se kam)</p>
+          <p style="font-size:13px; color:#cbd5e1;">
+            75% poora karne ke liye aapko lagatar <b>${needed}</b> classes attend karni hongi.
+          </p>
+        `;
+      }
+    }
+        // 3. Naya Semester input box jodna (Max 8 Semesters)
+    let semCount = 2;
+    function addSem() {
+      if (semCount >= 8) {
+        alert("Maximum 8 semesters tak hi add kar sakte hain!");
+        return;
+      }
+      semCount++;
+      let box = document.getElementById("semInputs");
+      box.insertAdjacentHTML("beforeend", `
+        <label>Semester ${semCount} SGPA (out of 10):</label>
+        <input type="number" step="0.01" class="sgpa-input" placeholder="e.g. 8.5">
+      `);
+    }
+
+    // 4. CGPA aur Approx. Percentage calculate karna
+    function calcCGPA() {
+      let inputs = document.querySelectorAll(".sgpa-input");
+      let total = 0;
+      let count = 0;
+
+      for (let i = 0; i < inputs.length; i++) {
+        let val = inputs[i].value.trim();
+        if (val !== "") {
+          let num = parseFloat(val);
+          if (isNaN(num) || num < 0 || num > 10) {
+            alert("SGPA 0 se 10 ke beech mein hona chahiye!");
+            return;
+          }
+          total += num;
+          count++;
+        }
+      }
+
+      if (count === 0) {
+        alert("Kam se kam ek semester ka SGPA bharein!");
+        return;
+      }
+
+      let cgpaNum = total / count;
+      let cgpa = cgpaNum.toFixed(2);
+     
+      localStorage.setItem("studentCGPA", cgpa);
+      
+      let percent = (cgpaNum * 9.5).toFixed(1);
+      let resBox = document.getElementById("cgpaResult");
+
+      resBox.style.display = "block";
+      resBox.innerHTML = `
+        <h2 style="color:#ffca28; font-size:30px;">${cgpa} CGPA</h2>
+        <p style="color:#4ade80; font-weight:bold; margin:6px 0;">Approx. Percentage: ${percent}%</p>
+        <p style="font-size:12px; color:#cbd5e1;">
+          ${count} semester(s) ke average se (approx. 9.5 multiplier).
+        </p>
+      `;
+    }
+
+  </script>
+
+</body>
+</html>

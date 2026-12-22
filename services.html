@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Syllabus, PYQs &amp; Notes</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* 1. Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .add-top-btn {
+      display: none;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lock-btn.unlocked {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    /* 2. Quick Campus Links */
+    .quick-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .quick-card {
+      background: rgba(255, 202, 40, 0.1);
+      border: 1px solid rgba(255, 202, 40, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-decoration: none;
+      color: white;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-card span {
+      font-size: 18px;
+    }
+
+    /* 3. Category Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .tab {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffca28;
+      color: #040b1a;
+      font-weight: bold;
+      border-color: #ffca28;
+    }
+
+    /* 4. Admin Upload Form */
+    .form-box {
+      display: none;
+      background: #10254a;
+      border: 1px solid #ffca28;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+    .form-box h4 {
+      color: #ffca28;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .form-box label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .form-box input, .form-box select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.35);
+      color: white;
+      font-size: 13px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 5. Study Material Cards */
+    .mat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 202, 40, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .mat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .badge {
+      font-size: 11px;
+      background: rgba(41, 121, 255, 0.35);
+      color: #90caf9;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    .sem-tag {
+      font-size: 11px;
+      color: #ffca28;
+      font-weight: bold;
+    }
+    .mat-card h4 {
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+    .mat-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .mat-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .open-btn {
+      flex: 1;
+      background: linear-gradient(90deg, #2979ff, #1565c0);
+      color: white;
+      border: none;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .del-btn {
+      background: rgba(255, 77, 77, 0.2);
+      color: #ff8a8a;
+      border: 1px solid #ff4d4d;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Header -->
+  <div class="header">
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <h3 style="color: #ffca28; font-size: 17px;">Study Hub</h3>
+    <div class="header-right">
+      <button id="adminUploadBtn" class="add-top-btn" onclick="toggleMatForm()">+ Upload PDF</button>
+      <button id="adminLockBtn" class="lock-btn" onclick="toggleAdmin()" title="Admin Only">🔒</button>
+    </div>
+  </div>
+
+  <!-- 2. Quick Campus Links -->
+  <div class="quick-strip">
+         <a class="quick-card" href="https://kmclu.ac.in/">
+             
+      <span>🌐</span>
+      <div><b>KMCLU Website</b><br><small style="color:#cbd5e1;">Official Portal</small></div>
+    </a>
+    <a class="quick-card" href="calculattor.html">
+      <span>🧮</span>
+      <div><b>CGPA / Attend.</b><br><small style="color:#cbd5e1;">Quick Calculator</small></div>
+    </a>
+  </div>
+
+  <!-- 3. Filter Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="filterMat('All', this)">All</button>
+    <button class="tab" onclick="filterMat('Syllabus', this)">📘 Syllabus</button>
+    <button class="tab" onclick="filterMat('PYQ', this)">📝 PYQs</button>
+    <button class="tab" onclick="filterMat('Notes', this)">📓 Notes</button>
+  </div>
+
+  <!-- 4. Admin Only PDF Upload Form -->
+  <div id="matForm" class="form-box">
+    <h4>Admin Panel: PDF Upload Karein</h4>
+    <input type="text" id="matTitle" placeholder="Title (e.g. Engineering Maths Unit-1 Notes)">
+    <select id="matCat">
+      <option value="Syllabus">📘 Syllabus</option>
+      <option value="PYQ">📝 PYQs</option>
+      <option value="Notes">📓 Notes</option>
+    </select>
+    <select id="matSem">
+      <option value="1st Sem">1st Semester</option>
+      <option value="2nd Sem">2nd Semester</option>
+      <option value="3rd Sem">3rd Semester</option>
+      <option value="4th Sem">4th Semester</option>
+      <option value="5th Sem">5th Semester</option>
+      <option value="6th Sem">6th Semester</option>
+      <option value="7th Sem">7th Semester</option>
+      <option value="8th Sem">8th Semester</option>
+    </select>
+    <input type="text" id="matDesc" placeholder="Short Info (e.g. B.Tech CSE • Official PDF)">
+    <label>📄 Phone se PDF File chunein:</label>
+    <input type="file" id="matPdfFile" accept="application/pdf,.pdf">
+    <label>Ya Google Drive / Online PDF Link dalein (Optional):</label>
+    <input type="url" id="matLink" placeholder="https://drive.google.com/...">
+    <button class="submit-btn" onclick="addMaterial()">Upload PDF</button>
+  </div>
+
+  <!-- 5. Study Materials List (Read-Only for Students) -->
+  <div id="matList"></div>
+
+  <script>
+    // APNA SECRET ADMIN PIN YAHAN BADAL SAKTE HAIN
+    const ADMIN_PIN = "2026";
+
+    let isAdmin = false;
+    let currentMatCat = "All";
+    let uploadedMaterials = [];
+
+    // Sabhi students ko dikhne wale permanent PDFs (app share karte waqt yahan links ya pdfs/file.pdf jod sakte hain)
+    const fixedMaterials = [
+      // Example:
+      // { id: 1, title: "B.Tech 1st Sem Chemistry Syllabus", cat: "Syllabus", sem: "1st Sem", desc: "KMCLU Official PDF", link: "pdfs/chemistry-syllabus.pdf", isFixed: true }
+    ];
+
+    // 1. IndexedDB kholna (Bade PDF files save karne ke liye)
+    function openDB(callback) {
+      let req = indexedDB.open("KMCLU_PDF_DB", 1);
+      req.onupgradeneeded = function (e) {
+        let db = e.target.result;
+        if (!db.objectStoreNames.contains("pdfs")) {
+          db.createObjectStore("pdfs", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function (e) {
+        callback(e.target.result);
+      };
+      req.onerror = function () {
+        alert("PDF database open nahi ho paya.");
+      };
+    }
+
+    // 2. Saved PDFs load karna
+    function loadUploadedPDFs() {
+      openDB(function (db) {
+        let tx = db.transaction("pdfs", "readonly");
+        let store = tx.objectStore("pdfs");
+        let req = store.getAll();
+        req.onsuccess = function () {
+          uploadedMaterials = req.result.reverse();
+          showMaterials();
+        };
+      });
+    }
+
+    // 3. Admin Lock / Unlock (Sirf aapke liye)
+    function toggleAdmin() {
+      let uploadBtn = document.getElementById("adminUploadBtn");
+      let lockBtn = document.getElementById("adminLockBtn");
+      let formBox = document.getElementById("matForm");
+
+      if (!isAdmin) {
+        let pin = prompt("Admin PIN dalein:");
+        if (pin === null) return;
+        if (pin === ADMIN_PIN) {
+          isAdmin = true;
+          uploadBtn.style.display = "inline-block";
+          lockBtn.innerText = "🔓";
+          lockBtn.classList.add("unlocked");
+          showMaterials();
+        } else {
+          alert("Galat PIN! Sirf Admin hi PDF upload kar sakte hain.");
+        }
+      } else {
+        isAdmin = false;
+        uploadBtn.style.display = "none";
+        formBox.style.display = "none";
+        lockBtn.innerText = "🔒";
+        lockBtn.classList.remove("unlocked");
+        showMaterials();
+      }
+    }
+
+    // 4. Upload Form kholna / band karna
+    function toggleMatForm() {
+      if (!isAdmin) return;
+      let box = document.getElementById("matForm");
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    // 5. Naya PDF Upload aur Save karna
+    function addMaterial() {
+      if (!isAdmin) return;
+
+      let title = document.getElementById("matTitle").value.trim();
+      let cat = document.getElementById("matCat").value;
+      let sem = document.getElementById("matSem").value;
+      let desc = document.getElementById("matDesc").value.trim();
+      let pdfFile = document.getElementById("matPdfFile").files[0];
+      let link = document.getElementById("matLink").value.trim();
+
+      if (!title) {
+        alert("PDF ka Title likhna zaroori hai!");
+        return;
+      }
+
+      if (!pdfFile && !link) {
+        alert("Phone se PDF file chunein ya PDF ka link dalein!");
+        return;
+      }
+
+      if (pdfFile && pdfFile.type !== "application/pdf" && !pdfFile.name.toLowerCase().endsWith(".pdf")) {
+        alert("Sirf PDF (.pdf) file hi upload karein!");
+        return;
+      }
+
+      if (!pdfFile && !link.startsWith("http://") && !link.startsWith("https://")) {
+        alert("Sahi link dalein jo https:// se shuru hota ho!");
+        return;
+      }
+
+      let record = {
+        id: Date.now(),
+        title: title,
+        cat: cat,
+        sem: sem,
+        desc: desc || "KMCLU Official Study Material",
+        fileBlob: pdfFile || null,
+        link: pdfFile ? "" : link
+      };
+
+      openDB(function (db) {
+        let tx = db.transaction("pdfs", "readwrite");
+        tx.objectStore("pdfs").add(record);
+        tx.oncomplete = function () {
+          document.getElementById("matTitle").value = "";
+          document.getElementById("matDesc").value = "";
+          document.getElementById("matPdfFile").value = "";
+          document.getElementById("matLink").value = "";
+          toggleMatForm();
+          loadUploadedPDFs();
+        };
+      });
+    }
+
+    // 6. PDF Read / Open karna (Sabhi students ke liye)
+    function openPDF(id) {
+      let allItems = uploadedMaterials.concat(fixedMaterials);
+      let item = allItems.find(function (m) { return m.id === id; });
+      if (!item) return;
+
+      if (item.fileBlob) {
+        let pdfUrl = URL.createObjectURL(item.fileBlob);
+        let win = window.open(pdfUrl, "_blank");
+        if (!win) {
+          let a = document.createElement("a");
+          a.href = pdfUrl;
+          a.target = "_blank";
+          a.click();
+        }
+      } else if (item.link) {
+        window.open(item.link, "_blank");
+      }
+    }
+
+    // 7. PDF Delete karna (Sirf Admin ke liye)
+    function deleteMaterial(id) {
+      if (!isAdmin) return;
+      openDB(function (db) {
+        let tx = db.transaction("pdfs", "readwrite");
+        tx.objectStore("pdfs").delete(id);
+        tx.oncomplete = function () {
+          loadUploadedPDFs();
+        };
+      });
+    }
+
+    // 8. Filter Tabs chalana
+    function filterMat(cat, btn) {
+      currentMatCat = cat;
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.classList.remove("active");
+      });
+      btn.classList.add("active");
+      showMaterials();
+    }
+
+    // 9. Screen par PDF Cards dikhana
+    function showMaterials() {
+      let list = document.getElementById("matList");
+      list.innerHTML = "";
+
+      let allItems = uploadedMaterials.concat(fixedMaterials);
+      let filtered = (currentMatCat === "All")
+        ? allItems
+        : allItems.filter(function (m) { return m.cat === currentMatCat; });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
+            <p style="font-size:15px; margin-bottom:8px;">Abhi koi PDF upload nahi hui hai.</p>
+            <p style="font-size:12px;">Admin dwara upload kiye gaye Syllabus, PYQs aur Notes yahan dikhenge.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(function (item) {
+        let badgeText = "📓 Notes";
+        if (item.cat === "Syllabus") badgeText = "📘 Syllabus";
+        else if (item.cat === "PYQ") badgeText = "📝 PYQs";
+
+        let deleteBtnHtml = (isAdmin && !item.isFixed)
+          ? `<button class="del-btn" onclick="deleteMaterial(${item.id})">Delete</button>`
+          : "";
+
+        list.innerHTML += `
+          <div class="mat-card">
+            <div class="mat-top">
+              <span class="badge">${badgeText}</span>
+              <span class="sem-tag">${item.sem}</span>
+            </div>
+            <h4>${item.title}</h4>
+            <p class="mat-desc">${item.desc}</p>
+            <div class="mat-actions">
+              <button class="open-btn" onclick="openPDF(${item.id})">📖 Read PDF</button>
+              ${deleteBtnHtml}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // Page khulte hi PDFs load karo
+    loadUploadedPDFs();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Mock Tests</title>
+  <link rel="stylesheet" href="kmclu-hub.css">
+</head>
+<body>
+  <div class="page-top">
+    <a class="back-pill" href="dashboard.html">← Back</a>
+    <div class="page-title">📝 KMCLU Mock Tests</div>
+    <div class="top-actions">
+      <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Add Test</button>
+      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div id="mockFilterBar" class="acad-filter-box">
+      <div class="acad-filter-head">
+        <span>🎯 Filter Tests by Dept / Course / Branch</span>
+        <div class="acad-quick-btns">
+          <button type="button" class="mini-chip-btn gold" onclick="applyMine()">My Course</button>
+          <button type="button" class="mini-chip-btn" onclick="resetFilter()">All</button>
+        </div>
+      </div>
+      <div class="acad-grid">
+        <select id="mfDept" class="inp"></select>
+        <select id="mfCourse" class="inp"></select>
+        <select id="mfBranch" class="inp"></select>
+        <select id="mfSem" class="inp"></select>
+      </div>
+    </div>
+
+    <div id="mockForm" class="form-box">
+      <h4>Admin Panel: Naya Course / Branch Mock Test</h4>
+      <input type="text" id="mtTitle" class="inp" placeholder="Test Title (e.g. C Programming Unit-1 Mock)">
+      <div class="acad-grid" style="margin-bottom:9px;">
+        <select id="mtDept" class="inp"></select>
+        <select id="mtCourse" class="inp"></select>
+        <select id="mtBranch" class="inp"></select>
+        <select id="mtSem" class="inp"></select>
+      </div>
+      <input type="text" id="mtSub" class="inp" placeholder="Subject / Info (e.g. Programming in C • 10 Mins)">
+      <input type="url" id="mtLink" class="inp" placeholder="Google Form / Quiz Link (Optional)">
+
+      <div style="border-top:1px dashed #475569; padding-top:9px; margin-top:4px;">
+        <p style="font-size:11.5px; color:#7dd3fc; margin-bottom:7px; font-weight:700;">Ya App ke Andar MCQ Questions Jodein:</p>
+        <input type="text" id="mqText" class="inp" placeholder="Question likhein...">
+        <input type="text" id="mqA" class="inp" placeholder="Option A">
+        <input type="text" id="mqB" class="inp" placeholder="Option B">
+        <input type="text" id="mqC" class="inp" placeholder="Option C">
+        <input type="text" id="mqD" class="inp" placeholder="Option D">
+        <select id="mqAns" class="inp">
+          <option value="0">Correct Answer: Option A</option>
+          <option value="1">Correct Answer: Option B</option>
+          <option value="2">Correct Answer: Option C</option>
+          <option value="3">Correct Answer: Option D</option>
+        </select>
+        <button type="button" class="blue-btn" style="width:100%; margin-bottom:8px;" onclick="addDraftQ()">+ Add Question</button>
+        <p id="mqDraftInfo" style="font-size:11.5px; color:#4ade80; margin-bottom:9px;">Added Questions: 0</p>
+      </div>
+
+      <button type="button" class="gold-btn" onclick="publishTest()">Publish Mock Test</button>
+    </div>
+
+    <div id="mockList"></div>
+
+    <div id="quizPlayBox" style="display:none;">
+      <button type="button" class="back-pill" style="margin-bottom:10px;" onclick="backToList()">← All Mock Tests</button>
+      <h4 id="quizPlayTitle" style="color:#ffd54f; font-size:16px; margin-bottom:10px;"></h4>
+      <div id="quizPlayBody"></div>
+      <div id="quizScoreBox" style="display:none; padding:13px; border-radius:12px; background:rgba(34,197,94,0.18); border:1px solid #4ade80; text-align:center; margin-bottom:10px;"></div>
+      <button type="button" id="quizSubmitBtn" class="gold-btn" onclick="submitQuiz()">Submit &amp; Check Score</button>
+    </div>
+  </div>
+
+  <script src="kmclu-hub.js"></script>
+  <script>
+    const student = getKmcluStudent();
+    let isAdmin = false;
+    let draftQs = [];
+    let activeQuiz = null;
+
+    initAcademicCascade("mfDept", "mfCourse", "mfBranch", "mfSem", renderTests);
+    initAcademicCascade("mtDept", "mtCourse", "mtBranch", "mtSem", null);
+
+    function applyMine() {
+      setCascadeValues("mfDept", "mfCourse", "mfBranch", "mfSem", student.dept, student.course, student.branch, student.sem);
+      renderTests();
+    }
+    function resetFilter() {
+      setCascadeValues("mfDept", "mfCourse", "mfBranch", "mfSem", "All", "All", "All", "All");
+      renderTests();
+    }
+    function toggleAdmin() {
+      const btn = document.getElementById("lockBtn");
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("mockForm");
+      if (!isAdmin) {
+        if (prompt("Admin PIN dalein:") === ADMIN_PIN) {
+          isAdmin = true;
+          btn.innerText = "🔓"; btn.classList.add("unlocked");
+          addBtn.style.display = "inline-block";
+          setCascadeValues("mtDept", "mtCourse", "mtBranch", "mtSem",
+            document.getElementById("mfDept").value, document.getElementById("mfCourse").value,
+            document.getElementById("mfBranch").value, document.getElementById("mfSem").value);
+          renderTests();
+        } else alert("Galat PIN!");
+      } else {
+        isAdmin = false;
+        btn.innerText = "🔒"; btn.classList.remove("unlocked");
+        addBtn.style.display = "none"; form.style.display = "none";
+        renderTests();
+      }
+    }
+    function toggleForm() {
+      const f = document.getElementById("mockForm");
+      f.style.display = (f.style.display === "block") ? "none" : "block";
+    }
+    function addDraftQ() {
+      const q = document.getElementById("mqText").value.trim();
+      const a = document.getElementById("mqA").value.trim();
+      const b = document.getElementById("mqB").value.trim();
+      const c = document.getElementById("mqC").value.trim();
+      const d = document.getElementById("mqD").value.trim();
+      const ans = parseInt(document.getElementById("mqAns").value, 10);
+      if (!q || !a || !b || !c || !d) return alert("Question aur charon options bharein!");
+      draftQs.push({ q, opts: [a, b, c, d], ans });
+      ["mqText", "mqA", "mqB", "mqC", "mqD"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("mqDraftInfo").innerText = "Added Questions: " + draftQs.length;
+    }
+    function publishTest() {
+      if (!isAdmin) return;
+      const title = document.getElementById("mtTitle").value.trim();
+      const dept = document.getElementById("mtDept").value;
+      const course = document.getElementById("mtCourse").value;
+      const branch = document.getElementById("mtBranch").value;
+      const sem = document.getElementById("mtSem").value;
+      const sub = document.getElementById("mtSub").value.trim();
+      const link = document.getElementById("mtLink").value.trim();
+      if (!title) return alert("Mock Test ka Title likhein!");
+      if (!draftQs.length && !link) return alert("Kam se kam 1 MCQ jodein ya Quiz Link dalein!");
+      if (link && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
+
+      const tests = safeJSON("kmcluMockTests", []);
+      tests.unshift({
+        id: Date.now(), title, dept, course, branch, sem,
+        sub: sub || "KMCLU Practice Test",
+        link: draftQs.length ? "" : link,
+        questions: draftQs.slice()
+      });
+      localStorage.setItem("kmcluMockTests", JSON.stringify(tests));
+      draftQs = [];
+      ["mtTitle", "mtSub", "mtLink"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("mqDraftInfo").innerText = "Added Questions: 0";
+      toggleForm();
+      renderTests();
+    }
+    function deleteTest(id) {
+      if (!isAdmin) return;
+      const tests = safeJSON("kmcluMockTests", []).filter(t => t.id !== id);
+      localStorage.setItem("kmcluMockTests", JSON.stringify(tests));
+      renderTests();
+    }
+    function renderTests() {
+      const list = document.getElementById("mockList");
+      const tests = safeJSON("kmcluMockTests", []).filter(t =>
+        matchesAcademicFilter(t, document.getElementById("mfDept").value, document.getElementById("mfCourse").value,
+          document.getElementById("mfBranch").value, document.getElementById("mfSem").value)
+      );
+      if (!tests.length) {
+        list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Mock Test publish nahi hua hai.</div>';
+        return;
+      }
+      list.innerHTML = tests.map(t => {
+        const badge = (t.questions && t.questions.length) ? (t.questions.length + " MCQs") : "Online Test";
+        return `
+          <div class="item-card">
+            <div class="item-top"><span class="tag-blue">${badge}</span><span style="color:#c084fc; font-weight:700;">${esc(t.sem !== "All" ? t.sem : "All Sem")}</span></div>
+            <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(t.title)}</h4>
+            <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(t.sub)}</p>
+            ${renderMetaBadges(t)}
+            <div style="display:flex; gap:8px;">
+              <button class="blue-btn" onclick="startTest(${t.id})">▶ Start Test</button>
+              ${isAdmin ? `<button class="red-btn" onclick="deleteTest(${t.id})">Delete</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+    function startTest(id) {
+      const test = safeJSON("kmcluMockTests", []).find(t => t.id === id);
+      if (!test) return;
+      if (test.link && (!test.questions || !test.questions.length)) {
+        window.open(test.link, "_blank", "noopener,noreferrer");
+        return;
+      }
+      activeQuiz = test;
+      document.getElementById("mockFilterBar").style.display = "none";
+      document.getElementById("mockList").style.display = "none";
+      document.getElementById("mockForm").style.display = "none";
+      document.getElementById("quizPlayBox").style.display = "block";
+      document.getElementById("quizScoreBox").style.display = "none";
+      document.getElementById("quizSubmitBtn").style.display = "block";
+      document.getElementById("quizPlayTitle").innerText = test.title;
+      document.getElementById("quizPlayBody").innerHTML = test.questions.map((item, idx) => `
+        <div class="q-block">
+          <p style="font-size:13px; font-weight:700;">Q${idx + 1}. ${esc(item.q)}</p>
+          ${item.opts.map((op, oi) => `<label class="opt-lbl" id="q_${idx}_o_${oi}"><input type="radio" name="q_${idx}" value="${oi}" style="margin-right:7px;"> ${esc(op)}</label>`).join("")}
+        </div>`).join("");
+    }
+    function submitQuiz() {
+      if (!activeQuiz) return;
+      let score = 0;
+      const total = activeQuiz.questions.length;
+      activeQuiz.questions.forEach((item, idx) => {
+        const sel = document.querySelector('input[name="q_' + idx + '"]:checked');
+        const cLbl = document.getElementById("q_" + idx + "_o_" + item.ans);
+        if (cLbl) cLbl.style.borderColor = "#4ade80";
+        if (sel) {
+          const chosen = parseInt(sel.value, 10);
+          if (chosen === item.ans) score++;
+          else {
+            const wLbl = document.getElementById("q_" + idx + "_o_" + chosen);
+            if (wLbl) wLbl.style.borderColor = "#f87171";
+          }
+        }
+      });
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      const box = document.getElementById("quizScoreBox");
+      box.innerHTML = `<b style="color:#ffd54f; font-size:18px;">Score: ${score} / ${total} (${pct}%)</b><br><small style="color:#bbf7d0;">Green border = Sahi jawab</small>`;
+      box.style.display = "block";
+      document.getElementById("quizSubmitBtn").style.display = "none";
+    }
+    function backToList() {
+      activeQuiz = null;
+      document.getElementById("mockFilterBar").style.display = "block";
+      document.getElementById("quizPlayBox").style.display = "none";
+      document.getElementById("mockList").style.display = "block";
+      renderTests();
+    }
+
+    applyMine();
+  </script>
+</body>
+</html>

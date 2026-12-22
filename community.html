@@ -1,0 +1,607 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Student Community</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* 1. Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 6px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 12px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .post-btn {
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lock-btn.unlocked {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    /* 2. Category Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .tab {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 13px;
+      border-radius: 20px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffca28;
+      color: #040b1a;
+      font-weight: bold;
+      border-color: #ffca28;
+    }
+
+    /* 3. New Post Form */
+    .form-box {
+      display: none;
+      background: #10254a;
+      border: 1px solid #ffca28;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+    .form-box h4 {
+      color: #ffca28;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .form-box input, .form-box select, .form-box textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.35);
+      color: white;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+    }
+    .form-box textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .photo-label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 4. Community Post Cards */
+    .post-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .avatar-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #173a7a;
+      border: 1px solid #ffca28;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: bold;
+      color: #ffca28;
+    }
+    .author-name {
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .post-time {
+      font-size: 10px;
+      color: #9fb3d4;
+    }
+    .badge {
+      font-size: 10px;
+      background: rgba(41, 121, 255, 0.35);
+      color: #90caf9;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .post-title {
+      font-size: 15px;
+      color: #ffca28;
+      margin-bottom: 5px;
+    }
+    .post-msg {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+    .post-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* 5. Action Buttons (Like, Reply, Delete) */
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 10px;
+    }
+    .act-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .act-btn.liked {
+      background: rgba(255, 202, 40, 0.2);
+      border-color: #ffca28;
+      color: #ffca28;
+      font-weight: bold;
+    }
+    .del-btn {
+      margin-left: auto;
+      background: rgba(255, 77, 77, 0.2);
+      color: #ff8a8a;
+      border: 1px solid #ff4d4d;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* 6. Replies Section */
+    .replies-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+    .reply-item {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .reply-item b {
+      color: #ffca28;
+      font-size: 11px;
+    }
+    .reply-item p {
+      color: #dbe7ff;
+      margin-top: 2px;
+    }
+    .reply-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .reply-input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.4);
+      color: white;
+      font-size: 12px;
+    }
+    .reply-send-btn {
+      background: #ffca28;
+      color: #040b1a;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Header -->
+  <div class="header">
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <h3 style="color: #ffca28; font-size: 16px;">Community</h3>
+    <div class="header-right">
+      <button class="post-btn" onclick="togglePostForm()">+ Post</button>
+      <button id="adminLockBtn" class="lock-btn" onclick="toggleAdmin()" title="Admin Moderation">🔒</button>
+    </div>
+  </div>
+
+  <!-- 2. Filter Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="filterPosts('All', this)">All</button>
+    <button class="tab" onclick="filterPosts('Doubt', this)">❓ Doubts</button>
+    <button class="tab" onclick="filterPosts('LostFound', this)">🔍 Lost &amp; Found</button>
+    <button class="tab" onclick="filterPosts('StudyGroup', this)">🤝 Study Group</button>
+    <button class="tab" onclick="filterPosts('Buzz', this)">💡 Campus Buzz</button>
+  </div>
+
+  <!-- 3. Naya Post Likhne ka Form -->
+  <div id="postForm" class="form-box">
+    <h4>Apna Sawal ya Update Post Karein</h4>
+    <select id="postCat">
+      <option value="Doubt">❓ Study / Exam Doubt</option>
+      <option value="LostFound">🔍 Lost &amp; Found</option>
+      <option value="StudyGroup">🤝 Study Group / Coding Team</option>
+      <option value="Buzz">💡 Campus Buzz / Discussion</option>
+    </select>
+    <input type="text" id="postTitle" placeholder="Topic / Heading (e.g. C++ Pointer samajh nahi aa raha)">
+    <textarea id="postMsg" placeholder="Poori baat yahan likhein..."></textarea>
+    <label class="photo-label">📷 Photo Upload Karein (Optional — Notebook doubt ya Lost item):</label>
+    <input type="file" id="postPhoto" accept="image/*">
+    <button class="submit-btn" onclick="addPost()">Publish Post</button>
+  </div>
+
+  <!-- 4. Posts Feed -->
+  <div id="postList"></div>
+
+  <script>
+    const ADMIN_PIN = "2026";
+    let isAdmin = false;
+    let currentCat = "All";
+    let posts = JSON.parse(localStorage.getItem("kmcluCommunity")) || [];
+
+    function getCurrentUser() {
+      return localStorage.getItem("studentName") || "KMCLU Student";
+    }
+
+    function safeText(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // 1. Admin Moderation Lock (Spam delete karne ke liye)
+    function toggleAdmin() {
+      let lockBtn = document.getElementById("adminLockBtn");
+      if (!isAdmin) {
+        let pin = prompt("Admin Moderation PIN dalein:");
+        if (pin === null) return;
+        if (pin === ADMIN_PIN) {
+          isAdmin = true;
+          lockBtn.innerText = "🔓";
+          lockBtn.classList.add("unlocked");
+          showPosts();
+        } else {
+          alert("Galat PIN!");
+        }
+      } else {
+        isAdmin = false;
+        lockBtn.innerText = "🔒";
+        lockBtn.classList.remove("unlocked");
+        showPosts();
+      }
+    }
+
+    // 2. Post Form kholna / band karna
+    function togglePostForm() {
+      let box = document.getElementById("postForm");
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    // 3. Post data save karna aur form reset karna
+    function savePostData(cat, title, msg, photoData) {
+      let now = new Date();
+      let timeStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) +
+                    " • " +
+                    now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      posts.unshift({
+        id: Date.now(),
+        author: getCurrentUser(),
+        cat: cat,
+        title: title,
+        msg: msg,
+        photo: photoData,
+        time: timeStr,
+        likes: 0,
+        likedByMe: false,
+        replies: []
+      });
+
+      try {
+        localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
+      } catch (e) {
+        posts.shift();
+        alert("Phone storage full ho gaya hai, purane photo posts delete karein!");
+        return;
+      }
+
+      document.getElementById("postTitle").value = "";
+      document.getElementById("postMsg").value = "";
+      document.getElementById("postPhoto").value = "";
+      togglePostForm();
+      showPosts();
+    }
+
+    // 4. Publish Post button dabane par (Photo optional + compression)
+    function addPost() {
+      let cat = document.getElementById("postCat").value;
+      let title = document.getElementById("postTitle").value.trim();
+      let msg = document.getElementById("postMsg").value.trim();
+      let photoFile = document.getElementById("postPhoto").files[0];
+
+      if (!title || !msg) {
+        alert("Topic aur message dono likhna zaroori hai!");
+        return;
+      }
+
+      // Bina photo ka post
+      if (!photoFile) {
+        savePostData(cat, title, msg, "");
+        return;
+      }
+
+      // Photo select ki hai to chhota (compress) karke save karo
+      let reader = new FileReader();
+      reader.onload = function (e) {
+        let img = new Image();
+        img.onload = function () {
+          let canvas = document.createElement("canvas");
+          let maxW = 480;
+          let scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+
+          let ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          let smallPhoto = canvas.toDataURL("image/jpeg", 0.7);
+          savePostData(cat, title, msg, smallPhoto);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(photoFile);
+    }
+
+    // 5. Like / Unlike Toggle
+    function toggleLike(id) {
+      let post = posts.find(function (p) { return p.id === id; });
+      if (!post) return;
+
+      if (post.likedByMe) {
+        post.likes--;
+        post.likedByMe = false;
+      } else {
+        post.likes++;
+        post.likedByMe = true;
+      }
+
+      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
+      showPosts();
+    }
+
+    // 6. Replies box kholna / band karna
+    function toggleReplies(id) {
+      let box = document.getElementById("repBox-" + id);
+      if (!box) return;
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    // 7. Kisi post par naya Reply jodna
+    function addReply(id) {
+      let input = document.getElementById("repInput-" + id);
+      let text = input.value.trim();
+      if (!text) return;
+
+      let post = posts.find(function (p) { return p.id === id; });
+      if (!post) return;
+
+      post.replies.push({
+        author: getCurrentUser(),
+        text: text
+      });
+
+      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
+      showPosts();
+
+      let box = document.getElementById("repBox-" + id);
+      if (box) box.style.display = "block";
+    }
+
+    // 8. Post Delete karna (Author ya Admin)
+    function deletePost(id) {
+      posts = posts.filter(function (p) { return p.id !== id; });
+      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
+      showPosts();
+    }
+
+    // 9. Category Filter
+    function filterPosts(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.classList.remove("active");
+      });
+      btn.classList.add("active");
+      showPosts();
+    }
+
+    // 10. Screen par saare Posts dikhana
+    function showPosts() {
+      let list = document.getElementById("postList");
+      list.innerHTML = "";
+
+      let filtered = (currentCat === "All")
+        ? posts
+        : posts.filter(function (p) { return p.cat === currentCat; });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
+            <p style="font-size:15px; margin-bottom:8px;">Abhi koi post nahi hai.</p>
+            <p style="font-size:12px;">Upar <b>+ Post</b> daba kar apna doubt ya photo ke saath update share karein!</p>
+          </div>
+        `;
+        return;
+      }
+
+      let me = getCurrentUser();
+
+      filtered.forEach(function (post) {
+        let badgeText = "💡 Campus Buzz";
+        if (post.cat === "Doubt") badgeText = "❓ Doubt";
+        else if (post.cat === "LostFound") badgeText = "🔍 Lost & Found";
+        else if (post.cat === "StudyGroup") badgeText = "🤝 Study Group";
+
+        let initial = post.author.charAt(0).toUpperCase();
+        let canDelete = isAdmin || (post.author === me);
+        let delHtml = canDelete
+          ? `<button class="del-btn" onclick="deletePost(${post.id})">Delete</button>`
+          : "";
+
+        let photoHtml = post.photo
+          ? `<img src="${post.photo}" class="post-img" alt="Post Photo">`
+          : "";
+
+        let repliesHtml = post.replies.length === 0
+          ? `<p style="font-size:11px; color:#9fb3d4; margin-bottom:6px;">Abhi koi reply nahi hai. Pehla jawab aap dein!</p>`
+          : post.replies.map(function (r) {
+              return `
+                <div class="reply-item">
+                  <b>${safeText(r.author)}</b>
+                  <p>${safeText(r.text)}</p>
+                </div>
+              `;
+            }).join("");
+
+        list.innerHTML += `
+          <div class="post-card">
+            <div class="post-head">
+              <div class="author-info">
+                <div class="avatar-dot">${initial}</div>
+                <div>
+                  <div class="author-name">${safeText(post.author)}</div>
+                  <div class="post-time">${post.time}</div>
+                </div>
+              </div>
+              <span class="badge">${badgeText}</span>
+            </div>
+
+            <div class="post-title">${safeText(post.title)}</div>
+            <div class="post-msg">${safeText(post.msg)}</div>
+            ${photoHtml}
+
+            <div class="post-actions">
+              <button class="act-btn ${post.likedByMe ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+                👍 ${post.likes}
+              </button>
+              <button class="act-btn" onclick="toggleReplies(${post.id})">
+                💬 Replies (${post.replies.length})
+              </button>
+              ${delHtml}
+            </div>
+
+            <div id="repBox-${post.id}" class="replies-box">
+              ${repliesHtml}
+              <div class="reply-input-row">
+                <input type="text" id="repInput-${post.id}" placeholder="Apna reply likhein...">
+                <button class="reply-send-btn" onclick="addReply(${post.id})">Send</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    showPosts();
+  </script>
+
+</body>
+</html>

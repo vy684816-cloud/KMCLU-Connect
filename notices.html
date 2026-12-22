@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Important Notices</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    /* 1. Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 8px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .add-top-btn {
+      display: none;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lock-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lock-btn.unlocked {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    /* 2. Category Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .tab {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffca28;
+      color: #040b1a;
+      font-weight: bold;
+      border-color: #ffca28;
+    }
+
+    /* 3. Admin Only Notice Form */
+    .form-box {
+      display: none;
+      background: #10254a;
+      border: 1px solid #ffca28;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+    .form-box h4 {
+      color: #ffca28;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .form-box input, .form-box select, .form-box textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.35);
+      color: white;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+    }
+    .form-box textarea {
+      min-height: 85px;
+      resize: vertical;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 4. Notice Cards */
+    .notice-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 202, 40, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .notice-card.urgent {
+      border-color: rgba(255, 107, 107, 0.75);
+      background: rgba(255, 77, 77, 0.1);
+    }
+    .notice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      background: rgba(41, 121, 255, 0.35);
+      color: #90caf9;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    .badge.urgent-badge {
+      background: rgba(255, 77, 77, 0.25);
+      color: #ff8a8a;
+    }
+    .date-tag {
+      font-size: 11px;
+      color: #9fb3d4;
+    }
+    .notice-card h4 {
+      font-size: 15px;
+      color: #ffca28;
+      margin-bottom: 6px;
+    }
+    .notice-msg {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+    .notice-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .link-btn {
+      flex: 1;
+      background: linear-gradient(90deg, #2979ff, #1565c0);
+      color: white;
+      text-decoration: none;
+      text-align: center;
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .del-btn {
+      background: rgba(255, 77, 77, 0.2);
+      color: #ff8a8a;
+      border: 1px solid #ff4d4d;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Header -->
+  <div class="header">
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <h3 style="color: #ffca28; font-size: 17px;">Important Notices</h3>
+    <div class="header-right">
+      <button id="adminPostBtn" class="add-top-btn" onclick="toggleNoticeForm()">+ Post Notice</button>
+      <button id="adminLockBtn" class="lock-btn" onclick="toggleAdmin()" title="Admin Only">🔒</button>
+    </div>
+  </div>
+
+  <!-- 2. Filter Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="filterNotices('All', this)">All</button>
+    <button class="tab" onclick="filterNotices('Urgent', this)">🚨 Urgent</button>
+    <button class="tab" onclick="filterNotices('Exam', this)">📝 Exam</button>
+    <button class="tab" onclick="filterNotices('Event', this)">🎉 Event</button>
+    <button class="tab" onclick="filterNotices('Info', this)">📢 Info</button>
+  </div>
+
+  <!-- 3. Admin Only Notice Form -->
+  <div id="noticeForm" class="form-box">
+    <h4>Admin Panel: Naya Notice Post Karein</h4>
+    <input type="text" id="noticeTitle" placeholder="Notice Heading (e.g. Exam Form Last Date Extended)">
+    <select id="noticeCat">
+      <option value="Urgent">🚨 Urgent Notice</option>
+      <option value="Exam">📝 Exam / Schedule</option>
+      <option value="Event">🎉 Campus Event</option>
+      <option value="Info">📢 General Information</option>
+    </select>
+    <textarea id="noticeMsg" placeholder="Poori information yahan likhein..."></textarea>
+    <input type="url" id="noticeLink" placeholder="PDF ya Form Link (Optional - https://...)">
+    <button class="submit-btn" onclick="addNotice()">Publish Notice</button>
+  </div>
+
+  <!-- 4. Notices List (Read-Only for Students) -->
+  <div id="noticeList"></div>
+
+  <script>
+    // APNA SECRET ADMIN PIN YAHAN BADAL SAKTE HAIN
+    const ADMIN_PIN = "2026";
+
+    let isAdmin = false;
+    let currentCat = "All";
+    let notices = JSON.parse(localStorage.getItem("kmcluNotices")) || [];
+
+    // 1. Admin Mode Lock / Unlock
+    function toggleAdmin() {
+      let postBtn = document.getElementById("adminPostBtn");
+      let lockBtn = document.getElementById("adminLockBtn");
+      let formBox = document.getElementById("noticeForm");
+
+      if (!isAdmin) {
+        let pin = prompt("Admin PIN dalein:");
+        if (pin === null) return;
+        if (pin === ADMIN_PIN) {
+          isAdmin = true;
+          postBtn.style.display = "inline-block";
+          lockBtn.innerText = "🔓";
+          lockBtn.classList.add("unlocked");
+          showNotices();
+        } else {
+          alert("Galat PIN! Sirf Admin hi notice post kar sakte hain.");
+        }
+      } else {
+        isAdmin = false;
+        postBtn.style.display = "none";
+        formBox.style.display = "none";
+        lockBtn.innerText = "🔒";
+        lockBtn.classList.remove("unlocked");
+        showNotices();
+      }
+    }
+
+    // 2. Notice Form kholna / band karna
+    function toggleNoticeForm() {
+      if (!isAdmin) return;
+      let box = document.getElementById("noticeForm");
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+    }
+
+    // 3. Naya Notice Publish karna
+    function addNotice() {
+      if (!isAdmin) return;
+
+      let title = document.getElementById("noticeTitle").value.trim();
+      let cat = document.getElementById("noticeCat").value;
+      let msg = document.getElementById("noticeMsg").value.trim();
+      let link = document.getElementById("noticeLink").value.trim();
+
+      if (!title || !msg) {
+        alert("Notice heading aur message dono likhna zaroori hai!");
+        return;
+      }
+
+      if (link && !link.startsWith("http://") && !link.startsWith("https://")) {
+        alert("Sahi link dalein jo https:// se shuru hota ho!");
+        return;
+      }
+
+      let now = new Date();
+      let dateStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+      notices.unshift({
+        id: Date.now(),
+        title: title,
+        cat: cat,
+        msg: msg,
+        link: link,
+        date: dateStr
+      });
+
+      localStorage.setItem("kmcluNotices", JSON.stringify(notices));
+
+      document.getElementById("noticeTitle").value = "";
+      document.getElementById("noticeMsg").value = "";
+      document.getElementById("noticeLink").value = "";
+      toggleNoticeForm();
+      showNotices();
+    }
+
+    // 4. Notice Delete karna (Sirf Admin ke liye)
+    function deleteNotice(id) {
+      if (!isAdmin) return;
+      notices = notices.filter(function (n) {
+        return n.id !== id;
+      });
+      localStorage.setItem("kmcluNotices", JSON.stringify(notices));
+      showNotices();
+    }
+
+    // 5. Filter Tabs
+    function filterNotices(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.classList.remove("active");
+      });
+      btn.classList.add("active");
+      showNotices();
+    }
+
+    // 6. Screen par saare Notices dikhana
+    function showNotices() {
+      let list = document.getElementById("noticeList");
+      list.innerHTML = "";
+
+      let filtered = (currentCat === "All")
+        ? notices
+        : notices.filter(function (n) { return n.cat === currentCat; });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
+            <p style="font-size:15px; margin-bottom:8px;">Abhi koi Important Notice nahi hai.</p>
+            <p style="font-size:12px;">Campus aur Exam se jude official updates yahan dikhenge.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(function (item) {
+        let badgeText = "📢 Info";
+        let badgeClass = "badge";
+        let cardClass = "notice-card";
+
+        if (item.cat === "Urgent") {
+          badgeText = "🚨 Urgent";
+          badgeClass = "badge urgent-badge";
+          cardClass = "notice-card urgent";
+        } else if (item.cat === "Exam") {
+          badgeText = "📝 Exam";
+        } else if (item.cat === "Event") {
+          badgeText = "🎉 Event";
+        }
+
+        let linkHtml = item.link
+          ? `<a class="link-btn" href="${item.link}" target="_blank">View Details / PDF &rarr;</a>`
+          : "";
+
+        let delHtml = isAdmin
+          ? `<button class="del-btn" onclick="deleteNotice(${item.id})">Delete</button>`
+          : "";
+
+        let actionsHtml = (linkHtml || delHtml)
+          ? `<div class="notice-actions">${linkHtml}${delHtml}</div>`
+          : "";
+
+        list.innerHTML += `
+          <div class="${cardClass}">
+            <div class="notice-top">
+              <span class="${badgeClass}">${badgeText}</span>
+              <span class="date-tag">📅 ${item.date}</span>
+            </div>
+            <h4>${item.title}</h4>
+            <p class="notice-msg">${item.msg}</p>
+            ${actionsHtml}
+          </div>
+        `;
+      });
+    }
+
+    showNotices();
+  </script>
+
+</body>
+</html>

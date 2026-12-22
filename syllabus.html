@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Syllabus &amp; Academic Notifications</title>
+  <link rel="stylesheet" href="kmclu-hub.css">
+  <style>
+    .tag-urgent {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      padding: 3px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    .tag-orange {
+      background: rgba(251, 146, 60, 0.2);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      padding: 3px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    .syl-subj-line {
+      font-size: 11.5px;
+      color: #7dd3fc;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .notif-msg {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+    .notif-card.urgent-border {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: linear-gradient(150deg, rgba(127, 29, 29, 0.26), rgba(15, 28, 58, 0.78));
+    }
+  </style>
+</head>
+<body>
+  <div class="page-top">
+    <a class="back-pill" href="dashboard.html">← Back</a>
+    <div class="page-title">📋 Syllabus Updates</div>
+    <div class="top-actions">
+      <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Notify</button>
+      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- Department / Course / Specialization / Semester Filter -->
+    <div class="acad-filter-box">
+      <div class="acad-filter-head">
+        <span>🎯 Filter Syllabus Alerts (Dept / Course / Branch)</span>
+        <div class="acad-quick-btns">
+          <button type="button" class="mini-chip-btn gold" onclick="applyMine()">My Course</button>
+          <button type="button" class="mini-chip-btn" onclick="resetFilter()">All</button>
+        </div>
+      </div>
+      <div class="acad-grid">
+        <select id="sfDept" class="inp"></select>
+        <select id="sfCourse" class="inp"></select>
+        <select id="sfBranch" class="inp"></select>
+        <select id="sfSem" class="inp"></select>
+      </div>
+    </div>
+
+    <!-- Search by Subject / Unit / Keyword -->
+    <input
+      type="text"
+      id="sylSearch"
+      class="inp"
+      placeholder="🔍 Subject, Unit ya notification search karein..."
+      oninput="renderNotifs()"
+    >
+
+    <!-- Syllabus Type Category Tabs -->
+    <div class="tab-row">
+      <button class="f-tab active" onclick="filterType('All', this)">All</button>
+      <button class="f-tab" onclick="filterType('Urgent', this)">🚨 Urgent</button>
+      <button class="f-tab" onclick="filterType('Full Syllabus', this)">📋 Full Syllabus</button>
+      <button class="f-tab" onclick="filterType('Unit Update', this)">📖 Unit Update</button>
+      <button class="f-tab" onclick="filterType('Exam / Pattern', this)">📅 Exam / Pattern</button>
+      <button class="f-tab" onclick="filterType('Lab Syllabus', this)">🧪 Lab Syllabus</button>
+    </div>
+
+    <!-- Admin Publish Syllabus Notification Form -->
+    <div id="notifForm" class="form-box">
+      <h4>📢 Admin: Syllabus Notification Publish Karein</h4>
+
+      <div class="acad-grid" style="margin-bottom:9px;">
+        <select id="snDept" class="inp"></select>
+        <select id="snCourse" class="inp"></select>
+        <select id="snBranch" class="inp"></select>
+        <select id="snSem" class="inp"></select>
+      </div>
+
+      <div class="acad-grid" style="margin-bottom:9px;">
+        <select id="snType" class="inp">
+          <option value="Full Syllabus">📋 Full Syllabus</option>
+          <option value="Unit Update">📖 Unit Update</option>
+          <option value="Exam / Pattern">📅 Exam / Pattern</option>
+          <option value="Lab Syllabus">🧪 Lab Syllabus</option>
+          <option value="Urgent">🚨 Urgent</option>
+        </select>
+        <input type="text" id="snUnit" class="inp" placeholder="Unit / Part (e.g. Unit 1-3)">
+      </div>
+
+      <input type="text" id="snSubject" class="inp" placeholder="Subject Name / Code (e.g. Programming in C / Chemistry AS-101)">
+      <input type="text" id="snTitle" class="inp" placeholder="Notification Title (e.g. Mid-Sem Syllabus Revised)">
+      <textarea id="snMsg" class="inp" placeholder="Notification ki poori jankari likhein (kaun-kaun se topics aayenge, kya change hua hai)..."></textarea>
+
+      <label class="file-pick-lbl">
+        <span id="snFileLbl">📎 Optional: Syllabus PDF ya Notice Photo chunein</span>
+        <input type="file" id="snFile" accept="application/pdf,.pdf,image/*" onchange="updateFileLabel(this)">
+      </label>
+
+      <input type="url" id="snLink" class="inp" placeholder="Optional: Official Syllabus / Drive Link (https://...)">
+
+      <button type="button" class="gold-btn" onclick="publishNotif()">📢 Publish Notification</button>
+    </div>
+
+    <div id="notifList"></div>
+  </div>
+
+  <script src="kmclu-hub.js"></script>
+  <script>
+    const student = getKmcluStudent();
+    let isAdmin = false;
+    let currentType = "All";
+    let allNotifs = [];
+
+    // Dedicated IndexedDB for Syllabus Notifications (does not conflict with KMCLU_DOCS_DB)
+    function openSyllabusDB(cb) {
+      const req = indexedDB.open("KMCLU_SYLLABUS_DB", 1);
+      req.onupgradeneeded = function (e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("syllabusNotifs")) {
+          db.createObjectStore("syllabusNotifs", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = function (e) { cb(e.target.result); };
+      req.onerror = function () { alert("Syllabus database open nahi ho paya."); };
+    }
+
+    initAcademicCascade("sfDept", "sfCourse", "sfBranch", "sfSem", renderNotifs);
+    initAcademicCascade("snDept", "snCourse", "snBranch", "snSem", null);
+
+    function applyMine() {
+      if (!student) return;
+      setCascadeValues("sfDept", "sfCourse", "sfBranch", "sfSem", student.dept, student.course, student.branch, student.sem);
+      renderNotifs();
+    }
+
+    function resetFilter() {
+      setCascadeValues("sfDept", "sfCourse", "sfBranch", "sfSem", "All", "All", "All", "All");
+      renderNotifs();
+    }
+
+    function toggleAdmin() {
+      const btn = document.getElementById("lockBtn");
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("notifForm");
+
+      if (!isAdmin) {
+        const pin = prompt("Admin PIN dalein:");
+        if (pin === null) return;
+        if (pin === ADMIN_PIN) {
+          isAdmin = true;
+          btn.innerText = "🔓";
+          btn.classList.add("unlocked");
+          addBtn.style.display = "inline-block";
+          setCascadeValues("snDept", "snCourse", "snBranch", "snSem",
+            document.getElementById("sfDept").value,
+            document.getElementById("sfCourse").value,
+            document.getElementById("sfBranch").value,
+            document.getElementById("sfSem").value);
+          renderNotifs();
+        } else {
+          alert("Galat PIN! Sirf Admin hi syllabus notification de sakta hai.");
+        }
+      } else {
+        isAdmin = false;
+        btn.innerText = "🔒";
+        btn.classList.remove("unlocked");
+        addBtn.style.display = "none";
+        form.style.display = "none";
+        renderNotifs();
+      }
+    }
+
+    function toggleForm() {
+      const f = document.getElementById("notifForm");
+      f.style.display = (f.style.display === "block") ? "none" : "block";
+    }
+
+    function filterType(type, btn) {
+      currentType = type;
+      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderNotifs();
+    }
+
+    function updateFileLabel(inp) {
+      const lbl = document.getElementById("snFileLbl");
+      lbl.innerText = (inp.files && inp.files[0])
+        ? ("✓ Attached: " + inp.files[0].name)
+        : "📎 Optional: Syllabus PDF ya Notice Photo chunein";
+    }
+
+    async function publishNotif() {
+      if (!isAdmin) return;
+      const dept = document.getElementById("snDept").value;
+      const course = document.getElementById("snCourse").value;
+      const branch = document.getElementById("snBranch").value;
+      const sem = document.getElementById("snSem").value;
+      const sylType = document.getElementById("snType").value;
+      const unit = document.getElementById("snUnit").value.trim();
+      const subject = document.getElementById("snSubject").value.trim();
+      const title = document.getElementById("snTitle").value.trim();
+      const message = document.getElementById("snMsg").value.trim();
+      const file = document.getElementById("snFile").files[0];
+      const link = document.getElementById("snLink").value.trim();
+
+      if (!title) return alert("Notification ka Title likhein!");
+      if (!message && !file && !link) return alert("Notification message likhein ya PDF/Photo/Link attach karein!");
+      if (link && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
+
+      let photoData = "";
+      let pdfBlob = null;
+      let fileName = "";
+
+      if (file) {
+        fileName = file.name || "attachment";
+        const isPdf = (file.type && file.type.toLowerCase().includes("pdf")) || /\.pdf$/i.test(fileName);
+        if (isPdf) {
+          pdfBlob = file;
+        } else {
+          try {
+            photoData = await compressImageToDataURL(file, 1000, 0.8);
+          } catch (err) {
+            pdfBlob = file; // Fallback if non-image file
+          }
+        }
+      }
+
+      const rec = {
+        id: Date.now(),
+        dept, course, branch, sem,
+        sylType,
+        unit: unit || "General",
+        subject: subject || "All Subjects",
+        title,
+        message: message || "Attached syllabus file / link dekhein.",
+        photo: photoData,
+        pdfBlob,
+        fileName,
+        link,
+        postedAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      };
+
+      openSyllabusDB(db => {
+        const tx = db.transaction("syllabusNotifs", "readwrite");
+        tx.objectStore("syllabusNotifs").add(rec);
+        tx.oncomplete = () => {
+          ["snUnit", "snSubject", "snTitle", "snMsg", "snLink"].forEach(id => {
+            document.getElementById(id).value = "";
+          });
+          document.getElementById("snFile").value = "";
+          document.getElementById("snFileLbl").innerText = "📎 Optional: Syllabus PDF ya Notice Photo chunein";
+          toggleForm();
+          loadNotifs();
+        };
+      });
+    }
+
+    function loadNotifs() {
+      openSyllabusDB(db => {
+        const req = db.transaction("syllabusNotifs", "readonly").objectStore("syllabusNotifs").getAll();
+        req.onsuccess = () => {
+          allNotifs = req.result.reverse();
+          renderNotifs();
+        };
+      });
+    }
+
+    function openNotifPhoto(id) {
+      const it = allNotifs.find(x => x.id === id);
+      if (it && it.photo) openPhotoViewer([it.photo], 0, it.title);
+    }
+
+    function openNotifPdf(id) {
+      const it = allNotifs.find(x => x.id === id);
+      if (it && it.pdfBlob) openBlobOrLink(it.pdfBlob, "", it.fileName || "syllabus.pdf");
+    }
+
+    function deleteNotif(id) {
+      if (!isAdmin) return;
+      openSyllabusDB(db => {
+        const tx = db.transaction("syllabusNotifs", "readwrite");
+        tx.objectStore("syllabusNotifs").delete(id);
+        tx.oncomplete = () => loadNotifs();
+      });
+    }
+
+    function renderNotifs() {
+      const list = document.getElementById("notifList");
+      const q = (document.getElementById("sylSearch").value || "").trim().toLowerCase();
+      const dF = document.getElementById("sfDept").value;
+      const cF = document.getElementById("sfCourse").value;
+      const bF = document.getElementById("sfBranch").value;
+      const sF = document.getElementById("sfSem").value;
+
+      const items = allNotifs.filter(it => {
+        const typeOk = (currentType === "All" || it.sylType === currentType);
+        const acadOk = matchesAcademicFilter(it, dF, cF, bF, sF);
+        const searchOk = !q || (it.title + " " + it.subject + " " + it.unit + " " + it.message + " " + it.sylType).toLowerCase().includes(q);
+        return typeOk && acadOk && searchOk;
+      });
+
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-msg">Is Department / Course / Specialization ke syllabus ke liye abhi koi notification nahi hai.<br>Upar <b>All</b> par tap karein ya Admin 🔒 se naya update dalein.</div>';
+        return;
+      }
+
+      list.innerHTML = items.map(it => {
+        const isUrgent = it.sylType === "Urgent";
+        const badgeClass = isUrgent ? "tag-urgent" : (it.sylType === "Exam / Pattern" ? "tag-orange" : "tag-blue");
+        const semLabel = (it.sem && it.sem !== "All") ? it.sem : "All Sem";
+
+        return `
+          <div class="item-card notif-card ${isUrgent ? 'urgent-border' : ''}">
+            <div class="item-top">
+              <span class="${badgeClass}">${esc(it.sylType)}</span>
+              <span style="color:#ffd54f; font-weight:700;">${esc(semLabel)} • ${esc(it.postedAt)}</span>
+            </div>
+
+            <div class="syl-subj-line">📚 ${esc(it.subject)} &bull; ${esc(it.unit)}</div>
+            <h4 style="font-size:15px; margin-bottom:5px; color:#ffffff;">${esc(it.title)}</h4>
+            <p class="notif-msg">${esc(it.message)}</p>
+
+            ${renderMetaBadges(it)}
+
+            ${it.photo ? `<img src="${it.photo}" class="doubt-photo-preview" onclick="openNotifPhoto(${it.id})" alt="Syllabus Notice">` : ""}
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${it.pdfBlob ? `<button class="blue-btn" onclick="openNotifPdf(${it.id})">📄 Open PDF: ${esc(it.fileName || 'Syllabus.pdf')}</button>` : ""}
+              ${it.link ? `<a class="green-btn" style="text-align:center; text-decoration:none;" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">🔗 Open Official Link</a>` : ""}
+              ${isAdmin ? `<button class="red-btn" onclick="deleteNotif(${it.id})">Delete</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    if (student) {
+      applyMine();
+      loadNotifs();
+    }
+  </script>
+</body>
+</html>

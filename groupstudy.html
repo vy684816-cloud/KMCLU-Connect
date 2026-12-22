@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Group Study &amp; Doubts</title>
+  <link rel="stylesheet" href="kmclu-hub.css">
+</head>
+<body>
+  <div class="page-top">
+    <a class="back-pill" href="dashboard.html">← Back</a>
+    <div class="page-title">👥 Group Study &amp; Doubts</div>
+    <div class="top-actions">
+      <button type="button" class="admin-pill unlocked" onclick="togglePostForm()">+ Ask Doubt</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="acad-filter-box">
+      <div class="acad-filter-head">
+        <span>🎯 Study Group Filter (Dept / Course / Branch)</span>
+        <div class="acad-quick-btns">
+          <button type="button" class="mini-chip-btn gold" onclick="applyMine()">My Group</button>
+          <button type="button" class="mini-chip-btn" onclick="resetFilter()">All Campus</button>
+        </div>
+      </div>
+      <div class="acad-grid">
+        <select id="sgfDept" class="inp"></select>
+        <select id="sgfCourse" class="inp"></select>
+        <select id="sgfBranch" class="inp"></select>
+        <select id="sgfSem" class="inp"></select>
+      </div>
+    </div>
+
+    <div id="postForm" class="form-box">
+      <h4>❓ Doubt Poochein (Text + Photo + PDF)</h4>
+      <div class="acad-grid" style="margin-bottom:9px;">
+        <select id="sgDept" class="inp"></select>
+        <select id="sgCourse" class="inp"></select>
+        <select id="sgBranch" class="inp"></select>
+        <select id="sgSem" class="inp"></select>
+      </div>
+      <input type="text" id="sgSubject" class="inp" placeholder="Subject / Topic (e.g. Engineering Maths • Matrix)">
+      <textarea id="sgQuestion" class="inp" placeholder="Apna question ya study topic likhein..."></textarea>
+
+      <label class="file-pick-lbl">
+        <span id="sgPhotoLbl">📷 Question ki Photo chunein (Optional)</span>
+        <input type="file" id="sgPhotoInput" accept="image/*" onchange="document.getElementById('sgPhotoLbl').innerText = this.files[0] ? ('✓ Photo: ' + this.files[0].name) : '📷 Question ki Photo chunein (Optional)'">
+      </label>
+
+      <label class="file-pick-lbl" style="border-color:rgba(255,213,79,0.55); color:#fde68a;">
+        <span id="sgPdfLbl">📄 Question / Notes PDF chunein (Optional)</span>
+        <input type="file" id="sgPdfInput" accept="application/pdf,.pdf" onchange="document.getElementById('sgPdfLbl').innerText = this.files[0] ? ('✓ PDF: ' + this.files[0].name) : '📄 Question / Notes PDF chunein (Optional)'">
+      </label>
+
+      <button type="button" class="gold-btn" onclick="publishPost()">Post in Group Study</button>
+    </div>
+
+    <div id="sgList"></div>
+  </div>
+
+  <script src="kmclu-hub.js"></script>
+  <script>
+    const student = getKmcluStudent();
+    let allPosts = [];
+
+    initAcademicCascade("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", renderPosts);
+    initAcademicCascade("sgDept", "sgCourse", "sgBranch", "sgSem", null);
+
+    function applyMine() {
+      setCascadeValues("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", student.dept, student.course, student.branch, student.sem);
+      renderPosts();
+    }
+    function resetFilter() {
+      setCascadeValues("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", "All", "All", "All", "All");
+      renderPosts();
+    }
+    function togglePostForm() {
+      const f = document.getElementById("postForm");
+      f.style.display = (f.style.display === "block") ? "none" : "block";
+    }
+
+    async function publishPost() {
+      const dept = document.getElementById("sgDept").value;
+      const course = document.getElementById("sgCourse").value;
+      const branch = document.getElementById("sgBranch").value;
+      const sem = document.getElementById("sgSem").value;
+      const subject = document.getElementById("sgSubject").value.trim();
+      const question = document.getElementById("sgQuestion").value.trim();
+      const photoFile = document.getElementById("sgPhotoInput").files[0];
+      const pdfFile = document.getElementById("sgPdfInput").files[0];
+
+      if (!question && !photoFile && !pdfFile) return alert("Question likhein, photo chunein, ya PDF upload karein!");
+
+      let photoData = "";
+      if (photoFile) {
+        try { photoData = await compressImageToDataURL(photoFile, 950, 0.8); }
+        catch (err) { return alert(err.message || "Photo upload error."); }
+      }
+
+      const post = {
+        id: Date.now(), dept, course, branch, sem,
+        subject: subject || "Group Study Doubt",
+        question: question || "Is photo / PDF ka solution bata dein.",
+        photo: photoData,
+        pdfBlob: pdfFile || null,
+        pdfName: pdfFile ? pdfFile.name : "",
+        authorId: student.id,
+        authorName: student.name,
+        createdAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+        replies: []
+      };
+
+      openCampusDB(db => {
+        const tx = db.transaction("studyGroup", "readwrite");
+        tx.objectStore("studyGroup").add(post);
+        tx.oncomplete = () => {
+          document.getElementById("sgSubject").value = "";
+          document.getElementById("sgQuestion").value = "";
+          document.getElementById("sgPhotoInput").value = "";
+          document.getElementById("sgPdfInput").value = "";
+          document.getElementById("sgPhotoLbl").innerText = "📷 Question ki Photo chunein (Optional)";
+          document.getElementById("sgPdfLbl").innerText = "📄 Question / Notes PDF chunein (Optional)";
+          togglePostForm();
+          loadPosts();
+        };
+      });
+    }
+
+    function loadPosts() {
+      openCampusDB(db => {
+        const req = db.transaction("studyGroup", "readonly").objectStore("studyGroup").getAll();
+        req.onsuccess = () => { allPosts = req.result.reverse(); renderPosts(); };
+      });
+    }
+
+    function openPostPhoto(id) {
+      const p = allPosts.find(x => x.id === id);
+      if (p && p.photo) openPhotoViewer([p.photo], 0, p.subject);
+    }
+    function openReplyPhoto(id, rIdx) {
+      const p = allPosts.find(x => x.id === id);
+      if (p && p.replies && p.replies[rIdx] && p.replies[rIdx].photo) {
+        openPhotoViewer([p.replies[rIdx].photo], 0, "Solution — " + p.subject);
+      }
+    }
+    function openPostPdf(id) {
+      const p = allPosts.find(x => x.id === id);
+      if (p && p.pdfBlob) openBlobOrLink(p.pdfBlob, "", p.pdfName || "study-doubt.pdf");
+    }
+
+    async function sendReply(postId) {
+      const inp = document.getElementById("sgReplyInp_" + postId);
+      const fileInp = document.getElementById("sgReplyFile_" + postId);
+      const text = inp ? inp.value.trim() : "";
+      const file = (fileInp && fileInp.files) ? fileInp.files[0] : null;
+      if (!text && !file) return alert("Jawab likhein ya solution photo chunein!");
+
+      const post = allPosts.find(x => x.id === postId);
+      if (!post) return;
+      if (!Array.isArray(post.replies)) post.replies = [];
+
+      let solPhoto = "";
+      if (file) {
+        try { solPhoto = await compressImageToDataURL(file, 900, 0.78); }
+        catch (err) { return alert(err.message || "Sirf JPG/PNG photo attach karein."); }
+      }
+
+      post.replies.push({
+        id: Date.now(), senderId: student.id, senderName: student.name,
+        text: text || "Solution photo attached:", photo: solPhoto,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      openCampusDB(db => {
+        const tx = db.transaction("studyGroup", "readwrite");
+        tx.objectStore("studyGroup").put(post);
+        tx.oncomplete = () => loadPosts();
+      });
+    }
+
+    function deletePost(id) {
+      const p = allPosts.find(x => x.id === id);
+      if (!p) return;
+      if (p.authorId !== student.id) {
+        if (prompt("Sirf Author ya Admin delete kar sakta hai. Admin PIN dalein:") !== ADMIN_PIN) return;
+      }
+      openCampusDB(db => {
+        const tx = db.transaction("studyGroup", "readwrite");
+        tx.objectStore("studyGroup").delete(id);
+        tx.oncomplete = () => loadPosts();
+      });
+    }
+
+    function renderPosts() {
+      const list = document.getElementById("sgList");
+      const items = allPosts.filter(p =>
+        matchesAcademicFilter(p, document.getElementById("sgfDept").value, document.getElementById("sgfCourse").value,
+          document.getElementById("sgfBranch").value, document.getElementById("sgfSem").value)
+      );
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-msg">Abhi is group me koi doubt post nahi hua hai.<br>Upar <b>+ Ask Doubt</b> par tap karke text, photo ya PDF se question poochein!</div>';
+        return;
+      }
+      list.innerHTML = items.map(p => {
+        const replies = Array.isArray(p.replies) ? p.replies : [];
+        return `
+          <div class="item-card">
+            <div class="item-top"><span class="tag-green">👤 ${esc(p.authorName)}</span><span style="color:#94a3b8; font-size:10.5px;">${esc(p.createdAt)}</span></div>
+            <h4 style="font-size:14.5px; color:#ffd54f; margin-bottom:4px;">${esc(p.subject)}</h4>
+            <p style="font-size:12.5px; color:#f1f5f9; line-height:1.45; margin-bottom:7px;">${esc(p.question)}</p>
+            ${renderMetaBadges(p)}
+            ${p.photo ? `<img src="${p.photo}" class="doubt-photo-preview" onclick="openPostPhoto(${p.id})" alt="Doubt">` : ""}
+            ${p.pdfBlob ? `<button type="button" class="blue-btn" style="width:100%; margin-bottom:8px;" onclick="openPostPdf(${p.id})">📄 Open Attached PDF: ${esc(p.pdfName || 'Question.pdf')}</button>` : ""}
+            <div class="reply-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+                <span style="font-size:11.5px; color:#7dd3fc; font-weight:700;">💬 Answers / Discussion (${replies.length})</span>
+                <button type="button" class="red-btn" style="padding:4px 8px; font-size:10.5px;" onclick="deletePost(${p.id})">Delete</button>
+              </div>
+              ${replies.map((r, ri) => `
+                <div class="reply-item">
+                  <span style="color:#ffd54f; font-weight:700;">${esc(r.senderName)}</span>
+                  <span style="color:#94a3b8; font-size:10px;"> • ${esc(r.time)}</span>
+                  <div style="margin-top:3px; color:#e2e8f0;">${esc(r.text)}</div>
+                  ${r.photo ? `<img src="${r.photo}" class="reply-img" onclick="openReplyPhoto(${p.id}, ${ri})" alt="Solution">` : ""}
+                </div>`).join("")}
+              <div class="chat-input-row" style="margin-top:6px;">
+                <input type="text" id="sgReplyInp_${p.id}" class="inp" placeholder="Answer likhein..." onkeydown="if(event.key==='Enter') sendReply(${p.id})">
+                <label class="admin-pill" id="sgCamLbl_${p.id}" style="position:relative; padding:9px 10px; overflow:hidden;" title="Attach solution photo">
+                  📷
+                  <input type="file" id="sgReplyFile_${p.id}" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="document.getElementById('sgCamLbl_${p.id}').classList.toggle('unlocked', Boolean(this.files[0]))">
+                </label>
+                <button type="button" class="gold-btn" style="width:auto; padding:9px 13px;" onclick="sendReply(${p.id})">Send</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    setCascadeValues("sgDept", "sgCourse", "sgBranch", "sgSem", student.dept, student.course, student.branch, student.sem);
+    resetFilter();
+    loadPosts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Student Profile</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #102a5c, #040b1a);
+      color: white;
+      min-height: 100vh;
+      padding: 15px 15px 35px;
+    }
+
+    /* 1. Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .logout-btn {
+      background: rgba(255, 77, 77, 0.2);
+      color: #ff8a8a;
+      border: 1px solid #ff4d4d;
+      padding: 6px 12px;
+      border-radius: 15px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* 2. Digital Student ID Card */
+    .id-card {
+      background: linear-gradient(135deg, rgba(255, 202, 40, 0.16), rgba(16, 42, 92, 0.78));
+      border: 1px solid rgba(255, 202, 40, 0.6);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .id-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .id-top span {
+      font-size: 11px;
+      font-weight: bold;
+      color: #ffca28;
+      letter-spacing: 0.5px;
+    }
+    .verified-pill {
+      font-size: 10px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid #4ade80;
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+    .id-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .big-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #173a7a;
+      border: 2px solid #ffca28;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+    .id-main h2 {
+      font-size: 18px;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+    .id-main p {
+      font-size: 12px;
+      color: #ffe082;
+      margin-bottom: 4px;
+    }
+    .id-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 8px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .id-meta b {
+      color: white;
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+    }
+    .full-row {
+      grid-column: 1 / -1;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      padding-top: 8px;
+    }
+
+    /* 3. Activity Mini Summary */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .sum-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .sum-val {
+      font-size: 15px;
+      font-weight: bold;
+      color: #ffca28;
+      margin-bottom: 3px;
+    }
+    .sum-lbl {
+      font-size: 10px;
+      color: #b8c7e0;
+    }
+
+    /* 4. Edit Profile Form */
+    .edit-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .edit-box h4 {
+      color: #ffca28;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .sub-sec {
+      font-size: 11px;
+      font-weight: bold;
+      color: #ffca28;
+      margin: 12px 0 8px;
+      border-bottom: 1px solid rgba(255, 202, 40, 0.2);
+      padding-bottom: 4px;
+    }
+    .edit-box label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .edit-box input, .edit-box select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 11px;
+      border-radius: 10px;
+      border: 1px solid #446;
+      background: rgba(0, 0, 0, 0.35);
+      color: white;
+      font-size: 13px;
+    }
+    select option {
+      background: #0a1b3d;
+      color: white;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .avatar-picker {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .av-opt {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid transparent;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .av-opt.selected {
+      border-color: #ffca28;
+      background: rgba(255, 202, 40, 0.2);
+    }
+    .save-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Header -->
+  <div class="header">
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <h3 style="color: #ffca28; font-size: 17px;">My Profile</h3>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- 2. Digital KMCLU ID Card -->
+  <div class="id-card">
+    <div class="id-top">
+      <span>🎓 KMCLU CAMPUS DIGITAL ID</span>
+      <span class="verified-pill">Verified &#10003;</span>
+    </div>
+    <div class="id-main">
+      <div class="big-avatar" id="cardAvatar">👨‍🎓</div>
+      <div>
+        <h2 id="cardName">KMCLU Student</h2>
+        <p id="cardCourse">B.Tech (AI &amp; DS) • 1st Sem</p>
+        <small style="color:#9fb3d4;" id="cardMobile">Mobile: Guest Mode</small>
+      </div>
+    </div>
+    <div class="id-meta">
+      <div>Department<b id="cardDept">Not Set</b></div>
+      <div>Hostel / Bus<b id="cardBus">Not Set</b></div>
+      <div>Enrollment No.<b id="cardEnroll">Not Set</b></div>
+      <div>Roll No.<b id="cardRoll">Not Set</b></div>
+      <div class="full-row">📍 Address<b id="cardAddress">Not Set</b></div>
+    </div>
+  </div>
+
+  <!-- 3. Quick Activity Summary -->
+  <div class="summary-row">
+    <div class="sum-box">
+      <div class="sum-val" id="sumAtt">--%</div>
+      <div class="sum-lbl">Attendance</div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-val" id="sumCgpa">--</div>
+      <div class="sum-lbl">CGPA</div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-val" id="sumPosts">0</div>
+      <div class="sum-lbl">Community Posts</div>
+    </div>
+  </div>
+
+  <!-- 4. Edit Profile Details -->
+  <div class="edit-box">
+    <h4>✏️ Edit Profile Details</h4>
+
+    <label>Choose Avatar:</label>
+    <div class="avatar-picker">
+      <button type="button" class="av-opt" onclick="pickAvatar('👨‍🎓', this)">👨‍🎓</button>
+      <button type="button" class="av-opt" onclick="pickAvatar('👩‍🎓', this)">👩‍🎓</button>
+      <button type="button" class="av-opt" onclick="pickAvatar('🧑‍💻', this)">🧑‍💻</button>
+      <button type="button" class="av-opt" onclick="pickAvatar('🚀', this)">🚀</button>
+    </div>
+
+    <div class="sub-sec">ACADEMIC &amp; PERSONAL</div>
+
+    <label>Full Name:</label>
+    <input type="text" id="inName" placeholder="Apna poora naam likhein">
+
+    <label>Department / Faculty:</label>
+    <input type="text" id="inDept" placeholder="e.g. Engineering & Technology">
+
+    <div class="two-col">
+      <div>
+        <label>Stream / Course:</label>
+        <input type="text" id="inStream" placeholder="e.g. B.Tech">
+      </div>
+      <div>
+        <label>Branch:</label>
+        <input type="text" id="inBranchOnly" placeholder="e.g. CSE (AI & DS)">
+      </div>
+    </div>
+
+    <label>Semester:</label>
+    <select id="inSem">
+      <option value="1st Sem">1st Semester</option>
+      <option value="2nd Sem">2nd Semester</option>
+      <option value="3rd Sem">3rd Semester</option>
+      <option value="4th Sem">4th Semester</option>
+      <option value="5th Sem">5th Semester</option>
+      <option value="6th Sem">6th Semester</option>
+      <option value="7th Sem">7th Semester</option>
+      <option value="8th Sem">8th Semester</option>
+    </select>
+
+    <div class="two-col">
+      <div>
+        <label>Enrollment No. (Optional):</label>
+        <input type="text" id="inEnroll" placeholder="e.g. KMCLU26...">
+      </div>
+      <div>
+        <label>Roll Number (Optional):</label>
+        <input type="text" id="inRoll" placeholder="e.g. 260105">
+      </div>
+    </div>
+
+    <label>Hostel Name ya Bus Route:</label>
+    <input type="text" id="inBus" placeholder="e.g. Boys Hostel ya Bus R-4">
+
+    <div class="sub-sec">ADDRESS DETAILS</div>
+
+    <label>State:</label>
+    <input type="text" id="inState" placeholder="e.g. Uttar Pradesh">
+
+    <div class="two-col">
+      <div>
+        <label>District:</label>
+        <input type="text" id="inDistrict" placeholder="e.g. Lucknow">
+      </div>
+      <div>
+        <label>Place (City/Village):</label>
+        <input type="text" id="inPlace" placeholder="Apne shahar/gaon ka naam">
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveProfile()">Save All Changes</button>
+  </div>
+
+  <script>
+    let selectedAvatar = localStorage.getItem("studentAvatar") || "👨‍🎓";
+
+    // 1. Avatar select karna
+    function pickAvatar(emoji, btn) {
+      selectedAvatar = emoji;
+      document.querySelectorAll(".av-opt").forEach(function (b) {
+        b.classList.remove("selected");
+      });
+      if (btn) btn.classList.add("selected");
+      document.getElementById("cardAvatar").innerText = emoji;
+    }
+
+    // 2. Saved profile details load karna
+    function loadProfile() {
+      let name = localStorage.getItem("studentName") || "KMCLU Student";
+      let dept = localStorage.getItem("studentDept") || "";
+      let stream = localStorage.getItem("studentStream") || "";
+      let branchOnly = localStorage.getItem("studentBranchOnly") || "";
+      let fullCourse = localStorage.getItem("studentBranch") || "B.Tech (AI & DS)";
+      let sem = localStorage.getItem("studentSem") || "1st Sem";
+      let enroll = localStorage.getItem("studentEnroll") || "";
+      let roll = localStorage.getItem("studentRoll") || "";
+      let bus = localStorage.getItem("studentBus") || "";
+      let state = localStorage.getItem("studentState") || "";
+      let district = localStorage.getItem("studentDistrict") || "";
+      let place = localStorage.getItem("studentPlace") || "";
+      let mobile = localStorage.getItem("studentMobile");
+
+      let addressText = [place, district, state].filter(Boolean).join(", ");
+
+      // Digital ID Card update
+      document.getElementById("cardAvatar").innerText = selectedAvatar;
+      document.getElementById("cardName").innerText = name;
+      document.getElementById("cardCourse").innerText = fullCourse + " • " + sem;
+      document.getElementById("cardMobile").innerText = mobile ? "Mobile: +91 " + mobile : "Guest Mode";
+      document.getElementById("cardDept").innerText = dept || "Not Set";
+      document.getElementById("cardBus").innerText = (bus && bus !== "Set") ? bus : "Not Set";
+      document.getElementById("cardEnroll").innerText = enroll || "Not Set";
+      document.getElementById("cardRoll").innerText = roll || "Not Set";
+      document.getElementById("cardAddress").innerText = addressText || "Not Set";
+
+      // Edit form ke inputs fill karna
+      document.getElementById("inName").value = (name === "KMCLU Student") ? "" : name;
+      document.getElementById("inDept").value = dept;
+      document.getElementById("inStream").value = stream;
+      document.getElementById("inBranchOnly").value = branchOnly || fullCourse;
+      document.getElementById("inSem").value = sem;
+      document.getElementById("inEnroll").value = enroll;
+      document.getElementById("inRoll").value = roll;
+      document.getElementById("inBus").value = (bus === "Set") ? "" : bus;
+      document.getElementById("inState").value = state;
+      document.getElementById("inDistrict").value = district;
+      document.getElementById("inPlace").value = place;
+
+      // Selected avatar highlight karna
+      document.querySelectorAll(".av-opt").forEach(function (b) {
+        b.classList.remove("selected");
+        if (b.innerText === selectedAvatar) b.classList.add("selected");
+      });
+
+      // Summary stats dikhana
+      let att = localStorage.getItem("studentAttendance");
+      let cgpa = localStorage.getItem("studentCGPA");
+      let commPosts = JSON.parse(localStorage.getItem("kmcluCommunity")) || [];
+
+      if (att) {
+        let el = document.getElementById("sumAtt");
+        el.innerText = att + "%";
+        el.style.color = (parseFloat(att) >= 75) ? "#4ade80" : "#ff6b6b";
+      }
+      if (cgpa) document.getElementById("sumCgpa").innerText = "⭐ " + cgpa;
+      document.getElementById("sumPosts").innerText = commPosts.length;
+    }
+
+    // 3. Edited details save karna (Dashboard ke saath auto-sync)
+    function saveProfile() {
+      let name = document.getElementById("inName").value.trim() || "KMCLU Student";
+      let dept = document.getElementById("inDept").value.trim();
+      let stream = document.getElementById("inStream").value.trim();
+      let branchOnly = document.getElementById("inBranchOnly").value.trim();
+      let sem = document.getElementById("inSem").value;
+      let enroll = document.getElementById("inEnroll").value.trim();
+      let roll = document.getElementById("inRoll").value.trim();
+      let bus = document.getElementById("inBus").value.trim();
+      let state = document.getElementById("inState").value.trim();
+      let district = document.getElementById("inDistrict").value.trim();
+      let place = document.getElementById("inPlace").value.trim();
+
+      let fullCourse = "B.Tech (AI & DS)";
+      if (stream && branchOnly && branchOnly !== "General") {
+        fullCourse = stream + " - " + branchOnly;
+      } else if (stream) {
+        fullCourse = stream;
+      } else if (branchOnly) {
+        fullCourse = branchOnly;
+      }
+
+      localStorage.setItem("studentAvatar", selectedAvatar);
+      localStorage.setItem("studentName", name);
+      localStorage.setItem("studentDept", dept);
+      localStorage.setItem("studentStream", stream);
+      localStorage.setItem("studentBranchOnly", branchOnly);
+      localStorage.setItem("studentBranch", fullCourse);
+      localStorage.setItem("studentSem", sem);
+      localStorage.setItem("studentEnroll", enroll);
+      localStorage.setItem("studentRoll", roll);
+      if (bus) localStorage.setItem("studentBus", bus);
+      localStorage.setItem("studentState", state);
+      localStorage.setItem("studentDistrict", district);
+      localStorage.setItem("studentPlace", place);
+
+      loadProfile();
+      alert("Profile update ho gayi! Dashboard par bhi sab sync ho chuka hai.");
+    }
+
+    // 4. Logout (Dashboard aur Setup dono reset honge)
+    function logout() {
+      localStorage.removeItem("studentMobile");
+      localStorage.removeItem("profileCompleted");
+      window.location.href = "LAXEY.html";
+    }
+
+    loadProfile();
+  </script>
+
+</body>
+</html>

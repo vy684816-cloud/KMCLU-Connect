@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMCLU Assignment &amp; Practical Hub</title>
+  <link rel="stylesheet" href="kmclu-hub.css">
+</head>
+<body>
+  <div class="page-top">
+    <a class="back-pill" href="dashboard.html">← Back</a>
+    <div class="page-title">📂 Assign. &amp; Practical</div>
+    <div class="top-actions">
+      <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Upload</button>
+      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="acad-filter-box">
+      <div class="acad-filter-head">
+        <span>🎯 Department / Course / Branch</span>
+        <div class="acad-quick-btns">
+          <button type="button" class="mini-chip-btn gold" onclick="applyMine()">My Course</button>
+          <button type="button" class="mini-chip-btn" onclick="resetFilter()">All</button>
+        </div>
+      </div>
+      <div class="acad-grid">
+        <select id="dfDept" class="inp"></select>
+        <select id="dfCourse" class="inp"></select>
+        <select id="dfBranch" class="inp"></select>
+        <select id="dfSem" class="inp"></select>
+      </div>
+    </div>
+
+    <div class="tab-row">
+      <button class="f-tab active" onclick="filterCat('All', this)">All</button>
+      <button class="f-tab" onclick="filterCat('Assignment', this)">📝 Assignment</button>
+      <button class="f-tab" onclick="filterCat('Practical', this)">🧪 Practical</button>
+      <button class="f-tab" onclick="filterCat('PDF', this)">📄 PDF</button>
+      <button class="f-tab" onclick="filterCat('Other', this)">📦 Other</button>
+    </div>
+
+    <div id="uploadForm" class="form-box">
+      <h4>Admin Upload: Assignment / Practical / PDF</h4>
+      <input type="text" id="docTitle" class="inp" placeholder="Title (e.g. C Programming Lab Practical-1)">
+      <div class="acad-grid" style="margin-bottom:9px;">
+        <select id="docDept" class="inp"></select>
+        <select id="docCourse" class="inp"></select>
+        <select id="docBranch" class="inp"></select>
+        <select id="docSem" class="inp"></select>
+      </div>
+      <select id="docCat" class="inp">
+        <option value="Assignment">📝 Assignment</option>
+        <option value="Practical">🧪 Practical</option>
+        <option value="PDF">📄 PDF</option>
+        <option value="Other">📦 Other</option>
+      </select>
+      <input type="text" id="docDesc" class="inp" placeholder="Short Info (e.g. Submission Date: 25 Dec)">
+      <label class="file-pick-lbl">
+        <span id="dFileName">📄 Phone se PDF ya Photo chunein</span>
+        <input type="file" id="docFile" accept="application/pdf,.pdf,image/*" onchange="document.getElementById('dFileName').innerText = this.files[0] ? ('✓ ' + this.files[0].name) : '📄 Phone se PDF ya Photo chunein'">
+      </label>
+      <input type="url" id="docLink" class="inp" placeholder="Ya Google Drive / Online Link (Optional)">
+      <button type="button" class="gold-btn" onclick="saveItem()">Upload File</button>
+    </div>
+
+    <div id="docList"></div>
+  </div>
+
+  <script src="kmclu-hub.js"></script>
+  <script>
+    const student = getKmcluStudent();
+    let isAdmin = false;
+    let currentCat = "All";
+    let allDocs = [];
+
+    initAcademicCascade("dfDept", "dfCourse", "dfBranch", "dfSem", renderDocs);
+    initAcademicCascade("docDept", "docCourse", "docBranch", "docSem", null);
+
+    function applyMine() {
+      setCascadeValues("dfDept", "dfCourse", "dfBranch", "dfSem", student.dept, student.course, student.branch, student.sem);
+      renderDocs();
+    }
+    function resetFilter() {
+      setCascadeValues("dfDept", "dfCourse", "dfBranch", "dfSem", "All", "All", "All", "All");
+      renderDocs();
+    }
+    function toggleAdmin() {
+      const btn = document.getElementById("lockBtn");
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("uploadForm");
+      if (!isAdmin) {
+        if (prompt("Admin PIN dalein:") === ADMIN_PIN) {
+          isAdmin = true;
+          btn.innerText = "🔓"; btn.classList.add("unlocked");
+          addBtn.style.display = "inline-block";
+          setCascadeValues("docDept", "docCourse", "docBranch", "docSem",
+            document.getElementById("dfDept").value, document.getElementById("dfCourse").value,
+            document.getElementById("dfBranch").value, document.getElementById("dfSem").value);
+          renderDocs();
+        } else alert("Galat PIN!");
+      } else {
+        isAdmin = false;
+        btn.innerText = "🔒"; btn.classList.remove("unlocked");
+        addBtn.style.display = "none"; form.style.display = "none";
+        renderDocs();
+      }
+    }
+    function toggleForm() {
+      const f = document.getElementById("uploadForm");
+      f.style.display = (f.style.display === "block") ? "none" : "block";
+    }
+    function filterCat(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderDocs();
+    }
+    function saveItem() {
+      if (!isAdmin) return;
+      const title = document.getElementById("docTitle").value.trim();
+      const dept = document.getElementById("docDept").value;
+      const course = document.getElementById("docCourse").value;
+      const branch = document.getElementById("docBranch").value;
+      const sem = document.getElementById("docSem").value;
+      const cat = document.getElementById("docCat").value;
+      const desc = document.getElementById("docDesc").value.trim();
+      const file = document.getElementById("docFile").files[0];
+      const link = document.getElementById("docLink").value.trim();
+
+      if (!title) return alert("Title likhein!");
+      if (!file && !link) return alert("PDF/Photo chunein ya Link dalein!");
+      if (!file && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
+
+      const rec = {
+        id: Date.now(), title, dept, course, branch, sem, cat,
+        desc: desc || "KMCLU Academic Resource",
+        fileBlob: file || null, fileName: file ? file.name : "",
+        link: file ? "" : link
+      };
+      openCampusDB(db => {
+        const tx = db.transaction("docs", "readwrite");
+        tx.objectStore("docs").add(rec);
+        tx.oncomplete = () => {
+          document.getElementById("docTitle").value = "";
+          document.getElementById("docDesc").value = "";
+          document.getElementById("docFile").value = "";
+          document.getElementById("dFileName").innerText = "📄 Phone se PDF ya Photo chunein";
+          document.getElementById("docLink").value = "";
+          toggleForm();
+          loadDocs();
+        };
+      });
+    }
+    function openItem(id) {
+      const it = allDocs.find(x => x.id === id);
+      if (it) openBlobOrLink(it.fileBlob, it.link, it.fileName);
+    }
+    function deleteItem(id) {
+      if (!isAdmin) return;
+      openCampusDB(db => {
+        const tx = db.transaction("docs", "readwrite");
+        tx.objectStore("docs").delete(id);
+        tx.oncomplete = () => loadDocs();
+      });
+    }
+    function loadDocs() {
+      openCampusDB(db => {
+        const req = db.transaction("docs", "readonly").objectStore("docs").getAll();
+        req.onsuccess = () => { allDocs = req.result.reverse(); renderDocs(); };
+      });
+    }
+    function renderDocs() {
+      const list = document.getElementById("docList");
+      const items = allDocs.filter(d =>
+        (currentCat === "All" || d.cat === currentCat) &&
+        matchesAcademicFilter(d, document.getElementById("dfDept").value, document.getElementById("dfCourse").value,
+          document.getElementById("dfBranch").value, document.getElementById("dfSem").value)
+      );
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Assignment ya Practical nahi mila.</div>';
+        return;
+      }
+      list.innerHTML = items.map(d => `
+        <div class="item-card">
+          <div class="item-top"><span class="tag-blue">${esc(d.cat)}</span><span style="color:#ffd54f; font-weight:700;">${esc(d.sem !== "All" ? d.sem : "All Sem")}</span></div>
+          <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(d.title)}</h4>
+          <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(d.desc)}</p>
+          ${renderMetaBadges(d)}
+          <div style="display:flex; gap:8px;">
+            <button class="blue-btn" onclick="openItem(${d.id})">📂 Open / View</button>
+            ${isAdmin ? `<button class="red-btn" onclick="deleteItem(${d.id})">Delete</button>` : ""}
+          </div>
+        </div>`).join("");
+    }
+
+    applyMine();
+    loadDocs();
+  </script>
+</body>
+</html>
