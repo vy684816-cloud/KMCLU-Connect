@@ -1218,6 +1218,94 @@
     characterData: true,
   });
 </script>
+<style>
+  /* Agar modal ka naam inmein se koi ho to turant chhupane ke liye */
+  #keyModal,
+  #apiKeyModal,
+  #smartKeyModal,
+  .key-modal {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+
+<script>
+  (function () {
+    const hiddenLabels = [
+      "smart key setup",
+      "key check / change karein",
+      "key check",
+      "set key",
+      "key active",
+      "ai ready"
+    ];
+
+    function hideKeyUI() {
+      // 1) Smart Key Setup, Key Check, AI Ready aur Key Active buttons/badges chhupana
+      const elements = document.querySelectorAll("button, a, span, div, [role='button']");
+      elements.forEach((el) => {
+        if (el.tagName === "BODY" || el.tagName === "HTML") return;
+        if (el.children.length > 2) return;
+        if (el.querySelector("input, textarea")) return;
+
+        const text = (el.textContent || "")
+          .replace(/[^a-z0-9/\s]/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+
+        if (text.length > 0 && text.length <= 40) {
+          if (hiddenLabels.some((label) => text.includes(label))) {
+            el.style.setProperty("display", "none", "important");
+          }
+        }
+      });
+
+      // 2) "Smart Key Setup" API key popup modal ko safe tareeke se chhupana
+      document.querySelectorAll("input").forEach((input) => {
+        const placeholder = (input.placeholder || "").toLowerCase();
+        if (!placeholder.includes("api key") && !placeholder.includes("google ai studio")) {
+          return;
+        }
+
+        let modalTarget = null;
+        let parent = input.parentElement;
+
+        while (parent && parent.tagName !== "BODY" && parent.tagName !== "HTML") {
+          // Chat input wale main container ko chhoone se bachane ke liye
+          if (parent.querySelector("textarea, input[placeholder*='kuch bhi' i]")) {
+            break;
+          }
+          const style = window.getComputedStyle(parent);
+          if (style.position === "fixed") {
+            modalTarget = parent;
+          } else if (!modalTarget && Number(style.zIndex) >= 100) {
+            modalTarget = parent;
+          }
+          parent = parent.parentElement;
+        }
+
+        if (modalTarget) {
+          modalTarget.style.setProperty("display", "none", "important");
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", hideKeyUI);
+    } else {
+      hideKeyUI();
+    }
+
+    const observer = new MutationObserver(hideKeyUI);
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  })();
+</script>
 
 </body>
 </html>
