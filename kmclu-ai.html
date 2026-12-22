@@ -1194,5 +1194,30 @@
       c.scrollTop = c.scrollHeight;
     }
   </script>
+ <script>
+  function hideKeyButtons() {
+    const targets = ["set key", "ai ready"];
+    document.querySelectorAll("button, div, span, a").forEach((el) => {
+      if (el.querySelector("button, input, textarea")) return;
+      if (el.children.length > 2) return;
+      const text = el.textContent
+        .replace(/[^a-zA-Z ]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      if (targets.includes(text)) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  hideKeyButtons();
+  new MutationObserver(hideKeyButtons).observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+</script>
+
 </body>
 </html>
