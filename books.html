@@ -1,0 +1,1491 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>KMCLU HD PDF Books, Skills & Stories</title>
+  <link rel="stylesheet" href="kmclu-hub.css">
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #050a18;
+      --bg-mid: #0c1633;
+      --border-glow: rgba(56, 189, 248, 0.34);
+      --gold: #fbbf24;
+      --gold-soft: #fde68a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      min-height: 100vh;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.25), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(139, 92, 246, 0.28), transparent 40%),
+        radial-gradient(circle at 82% 85%, rgba(236, 72, 153, 0.20), transparent 42%),
+        radial-gradient(circle at 15% 88%, rgba(14, 165, 233, 0.22), transparent 40%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+      padding-bottom: 42px;
+    }
+
+    .page-top {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(6, 12, 30, 0.90);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: var(--gold-soft);
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    }
+    .back-pill:active { transform: scale(0.95); }
+    .back-pill svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+
+    .page-title {
+      font-size: 15px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff 15%, #fde047 65%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+    }
+
+    .top-right-btns { display: flex; align-items: center; gap: 6px; }
+    .upload-toggle-btn {
+      border: none;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(236, 72, 153, 0.38);
+      white-space: nowrap;
+    }
+    .upload-toggle-btn.unlocked {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 5px 16px rgba(16, 185, 129, 0.38);
+    }
+    .lock-mini-btn {
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      padding: 7px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .wrap { max-width: 780px; margin: 0 auto; padding: 14px; }
+
+    .hero-card {
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.45);
+    }
+    .hero-card h2 { font-size: 16.5px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+    .hero-card p { font-size: 12px; color: #dbeafe; line-height: 1.45; margin-bottom: 12px; }
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-pill {
+      background: rgba(7, 13, 31, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .stat-pill b { display: block; font-size: 16px; color: #fde047; font-weight: 900; }
+    .stat-pill span { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
+
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.90), rgba(30, 41, 82, 0.72));
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
+    }
+    .upload-form {
+      display: none;
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(155deg, rgba(30, 27, 75, 0.94), rgba(12, 30, 62, 0.94));
+    }
+    .upload-form.open { display: block; }
+
+    .sec-head {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    @media (max-width: 430px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .lbl { display: block; font-size: 11px; font-weight: 700; color: #7dd3fc; margin-bottom: 4px; margin-left: 2px; }
+    .inp {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(6, 12, 28, 0.88);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .inp:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22); }
+    .inp option { background: #0f172a; color: #f8fafc; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .mode-btn {
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 5px 15px rgba(6, 182, 212, 0.32);
+    }
+
+    .file-drop-box {
+      position: relative;
+      overflow: hidden;
+      border: 1.8px dashed rgba(251, 191, 36, 0.78);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.16));
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .file-drop-box .big-ico { font-size: 24px; display: block; margin-bottom: 4px; }
+    .file-drop-box .title { font-size: 13px; font-weight: 800; color: #fde68a; word-break: break-word; }
+    .file-drop-box .sub { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+    .file-overlay { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 5; font-size: 100px; }
+
+    .cover-pick-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .cover-preview-thumb {
+      width: 48px;
+      height: 62px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cover-preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #0b1120;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+    }
+    .primary-btn:active { transform: scale(0.98); }
+    .dept-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .dept-chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.special-chip {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .books-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .book-card {
+      display: flex;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(23, 37, 84, 0.72), rgba(10, 17, 40, 0.90));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 12px 26px rgba(2, 6, 23, 0.45);
+    }
+    .book-cover {
+      width: 78px;
+      min-height: 106px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+      position: relative;
+      cursor: pointer;
+    }
+    .book-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hd-badge {
+      position: relative;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(5, 10, 24, 0.82);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.55);
+    }
+    .cover-mini-title {
+      position: relative;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-body { flex: 1; min-width: 0; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; color: #fff; }
+    .t-dept { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+    .t-skill { background: linear-gradient(135deg, #10b981, #059669); }
+    .t-story { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+    .t-reading { background: linear-gradient(135deg, #14b8a6, #0d9488); }
+    .t-extra { background: linear-gradient(135deg, #eab308, #f97316); color: #0f172a; }
+    .t-branch { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .t-spec { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; }
+    .t-sem { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); }
+
+    .book-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 3px; line-height: 1.3; }
+    .book-meta { font-size: 11.5px; color: #93c5fd; margin-bottom: 4px; }
+    .book-desc { font-size: 11.5px; color: #cbd5e1; margin-bottom: 9px; line-height: 1.4; }
+
+    .act-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .btn-read {
+      flex: 1;
+      min-width: 115px;
+      border: none;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-dl {
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.14);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-del {
+      border: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #be123c);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 32px 16px;
+      border-radius: 20px;
+      border: 1px dashed rgba(125, 211, 252, 0.35);
+      background: rgba(15, 23, 42, 0.55);
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .pin-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(3, 7, 18, 0.86);
+      backdrop-filter: blur(10px);
+    }
+    .pin-modal.open { display: flex; }
+    .pin-card {
+      width: 100%;
+      max-width: 340px;
+      padding: 20px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, #0f172a, #1e1b4b);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .pin-card h3 { font-size: 16px; color: #fde68a; margin-bottom: 6px; }
+    .pin-card p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
+    .pin-err { font-size: 12px; color: #fca5a5; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
+    .pin-btn-row { display: flex; gap: 8px; }
+    .pin-cancel {
+      flex: 1;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pin-ok {
+      flex: 1;
+      padding: 10px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pdf-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      flex-direction: column;
+      background: #040814;
+    }
+    .pdf-modal.open { display: flex; }
+    .pdf-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pdf-top-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pdf-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .pdf-ext-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pdf-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #ef4444;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .pdf-stage {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #0b1120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px;
+    }
+    #pdfCanvas {
+      display: block;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+    .pdf-status-msg {
+      color: #7dd3fc;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 26px 14px;
+      line-height: 1.6;
+    }
+    .pdf-iframe-box { flex: 1; width: 100%; display: none; }
+    .pdf-iframe-box iframe { width: 100%; height: 100%; border: none; background: #fff; }
+
+    .pdf-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px 14px;
+      background: #0f172a;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .p-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .p-btn:disabled { opacity: 0.45; }
+    .p-info { font-size: 12px; font-weight: 800; color: #fde68a; padding: 0 4px; }
+  </style>
+</head>
+<body>
+  <div class="page-top">
+    <button type="button" class="back-pill" onclick="goBackBooks()" aria-label="Back to Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+      <span>Back</span>
+    </button>
+    <div class="page-title">📚 KMCLU Books Hub</div>
+    <div class="top-right-btns">
+      <button type="button" id="adminUploadBtn" class="upload-toggle-btn" onclick="onUploadBtnClick()">🔒 Admin Upload</button>
+      <button type="button" id="adminLockBtn" class="lock-mini-btn" style="display:none;" onclick="lockAdminMode()" title="Lock Admin">🔒</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero-card">
+      <h2>Academic • Skills • Story • Reading • Extra</h2>
+      <p>Har Department, Branch, Specialization, Skills, Story, Reading aur Extra PDF books Full HD quality me padhein aur download karein.</p>
+      <div class="stats-row">
+        <div class="stat-pill"><b id="statTotal">0</b><span>Total Books</span></div>
+        <div class="stat-pill"><b id="statDepts">0</b><span>Categories</span></div>
+        <div class="stat-pill"><b id="statShowing">0</b><span>Showing Now</span></div>
+      </div>
+    </div>
+
+    <div id="uploadFormBox" class="glass-panel upload-form">
+      <div class="sec-head">
+        <span>🔓 Admin Full HD PDF Upload</span>
+        <span style="font-size:11px; color:#34d399;">Admin Unlocked</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="lbl" for="upDept">Category / Department</label>
+          <select id="upDept" class="inp" onchange="syncUploadBranches()"></select>
+        </div>
+        <div>
+          <label class="lbl" for="upBranch">Branch / Book Type</label>
+          <select id="upBranch" class="inp" onchange="syncUploadSpecs()"></select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="lbl" for="upSpec">Specialization / Genre</label>
+          <select id="upSpec" class="inp"></select>
+        </div>
+        <div>
+          <label class="lbl" for="upSem">Semester / Tag</label>
+          <select id="upSem" class="inp">
+            <option value="Sem 1">Semester 1</option>
+            <option value="Sem 2">Semester 2</option>
+            <option value="Sem 3">Semester 3</option>
+            <option value="Sem 4">Semester 4</option>
+            <option value="Sem 5">Semester 5</option>
+            <option value="Sem 6">Semester 6</option>
+            <option value="Sem 7">Semester 7</option>
+            <option value="Sem 8">Semester 8</option>
+            <option value="All Sem / Reference">All Sem / Reference</option>
+            <option value="Skill / Career">Skill / Career</option>
+            <option value="Story / Reading">Story / Reading</option>
+            <option value="Extra / General">Extra / General</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="customAcademicRow" class="grid-2" style="display:none;">
+        <input type="text" id="upCustomBranch" class="inp" placeholder="Custom Branch / Category likhein">
+        <input type="text" id="upCustomSpec" class="inp" placeholder="Custom Specialization / Genre">
+      </div>
+
+      <input type="text" id="upTitle" class="inp" placeholder="Book Title (e.g. Atomic Habits / Premchand Kahaniyan / DSA)">
+      <div class="grid-2">
+        <input type="text" id="upAuthor" class="inp" placeholder="Author / Publisher (Optional)">
+        <input type="text" id="upCode" class="inp" placeholder="Code / Tag (e.g. AS-101 / STORY / SKILL)">
+      </div>
+      <input type="text" id="upDesc" class="inp" placeholder="Short Note (e.g. Full HD Edition • Hindi/English)">
+
+      <div class="mode-switch">
+        <button type="button" id="modeFileBtn" class="mode-btn active" onclick="setUploadMode('file')">📄 Phone se PDF Upload</button>
+        <button type="button" id="modeLinkBtn" class="mode-btn" onclick="setUploadMode('link')">🔗 Drive / Cloud PDF Link</button>
+      </div>
+
+      <div id="pdfFileSection">
+        <div class="file-drop-box">
+          <span class="big-ico">📑</span>
+          <div class="title" id="pdfPickTitle">Full HD PDF File Chunein (Tap Here)</div>
+          <div class="sub" id="pdfPickSub">Original PDF bina quality loss ke save hogi</div>
+          <input type="file" id="upPdfInput" class="file-overlay" accept=".pdf,application/pdf" onchange="onPdfSelected(this)">
+        </div>
+      </div>
+
+      <div id="pdfLinkSection" style="display:none;">
+        <input type="url" id="upPdfUrl" class="inp" placeholder="Google Drive / Firebase / Direct PDF Link paste karein">
+      </div>
+
+      <div class="cover-pick-row">
+        <div id="coverPreviewThumb" class="cover-preview-thumb">📘</div>
+        <div class="file-drop-box" style="flex:1; margin-bottom:0; padding:10px;">
+          <div class="title" style="font-size:12px;">🖼️ Book Cover Photo (Optional)</div>
+          <div class="sub" id="coverPickSub">Na chunein to colorful auto-cover banega</div>
+          <input type="file" id="upCoverInput" class="file-overlay" accept="image/*" onchange="onCoverSelected(this)">
+        </div>
+      </div>
+
+      <button type="button" id="saveBookBtn" class="primary-btn" onclick="saveBook()">✅ Upload Full HD Book</button>
+    </div>
+
+    <div class="glass-panel">
+      <div class="sec-head" style="margin-bottom:8px;">
+        <span>🔍 Filter Books Wise</span>
+        <button type="button" onclick="resetFilters()" style="background:none; border:none; color:#38bdf8; font-size:11.5px; font-weight:800; cursor:pointer;">Reset</button>
+      </div>
+
+      <input type="text" id="bookSearch" class="inp" placeholder="🔍 Book, story, skill, author ya subject code search karein..." oninput="renderBooks()">
+
+      <div id="deptChips" class="dept-chips"></div>
+
+      <div class="grid-2" style="margin-bottom:0;">
+        <select id="fltBranch" class="inp" onchange="syncFilterSpecs(); renderBooks();">
+          <option value="All">All Branches / Book Types</option>
+        </select>
+        <select id="fltSpec" class="inp" onchange="renderBooks();">
+          <option value="All">All Specializations / Genres</option>
+        </select>
+      </div>
+      <select id="fltSem" class="inp" style="margin-bottom:0;" onchange="renderBooks();">
+        <option value="All">All Semesters & Categories</option>
+        <option value="Sem 1">Semester 1</option>
+        <option value="Sem 2">Semester 2</option>
+        <option value="Sem 3">Semester 3</option>
+        <option value="Sem 4">Semester 4</option>
+        <option value="Sem 5">Semester 5</option>
+        <option value="Sem 6">Semester 6</option>
+        <option value="Sem 7">Semester 7</option>
+        <option value="Sem 8">Semester 8</option>
+        <option value="All Sem / Reference">All Sem / Reference</option>
+        <option value="Skill / Career">Skill / Career</option>
+        <option value="Story / Reading">Story / Reading</option>
+        <option value="Extra / General">Extra / General</option>
+      </select>
+    </div>
+
+    <div id="booksGrid" class="books-grid"></div>
+  </div>
+
+  <div id="adminPinModal" class="pin-modal" role="dialog" aria-modal="true" aria-label="Admin PIN Verification">
+    <div class="pin-card">
+      <h3>🔒 Admin Only Access</h3>
+      <p>Sirf Admin hi HD Books upload ya delete kar sakta hai. Kripya Admin PIN dalein:</p>
+      <input type="password" id="adminPinInput" class="inp" inputmode="numeric" maxlength="10" placeholder="Enter Admin PIN..." onkeydown="if(event.key==='Enter') verifyAdminPin()">
+      <div id="adminPinErr" class="pin-err"></div>
+      <div class="pin-btn-row">
+        <button type="button" class="pin-cancel" onclick="closePinModal()">Cancel</button>
+        <button type="button" class="pin-ok" onclick="verifyAdminPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdfViewerModal" class="pdf-modal" role="dialog" aria-modal="true" aria-label="Full HD PDF Viewer">
+    <div class="pdf-top">
+      <div id="pdfViewerTitle" class="pdf-top-title">Book PDF</div>
+      <div class="pdf-actions">
+        <button type="button" id="pdfModalDlBtn" class="pdf-ext-btn" onclick="downloadActivePdf()">⬇️ Save PDF</button>
+        <button type="button" class="pdf-close" onclick="closePdfViewer()" aria-label="Close">×</button>
+      </div>
+    </div>
+
+    <div id="pdfCanvasStage" class="pdf-stage">
+      <div id="pdfStatusMsg" class="pdf-status-msg">⏳ Full HD PDF load ho rahi hai...</div>
+      <canvas id="pdfCanvas" style="display:none;"></canvas>
+    </div>
+
+    <div id="pdfIframeBox" class="pdf-iframe-box">
+      <iframe id="pdfFrame" title="Cloud PDF Preview"></iframe>
+    </div>
+
+    <div id="pdfControlsBar" class="pdf-controls">
+      <button type="button" class="p-btn" id="btnPrevPage" onclick="changePdfPage(-1)">◀ Prev</button>
+      <span id="pdfPageInfo" class="p-info">Page 1 / 1</span>
+      <button type="button" class="p-btn" id="btnNextPage" onclick="changePdfPage(1)">Next ▶</button>
+      <button type="button" class="p-btn" onclick="changePdfZoom(-0.25)">－</button>
+      <span id="pdfZoomInfo" class="p-info">100%</span>
+      <button type="button" class="p-btn" onclick="changePdfZoom(0.25)">＋</button>
+    </div>
+  </div>
+  <script src="kmclu-hub.js"></script>
+  <script>
+    const ADMIN_BOOK_PIN = "2026";
+    let isAdminUnlocked = sessionStorage.getItem("kmclu_books_admin_unlocked") === "1";
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    }
+
+    const ACADEMIC_TREE = {
+      "🚀 Skills Books": {
+        "Coding & Tech": ["C / C++ & DSA", "Python & AI / ML", "Web Dev (HTML/CSS/JS)", "App Development", "SQL & Git"],
+        "Communication & Career": ["English Speaking", "Interview & Resume", "Public Speaking", "Personality Development"],
+        "Design & Digital": ["Graphic Design / Canva", "UI / UX Design", "Video Editing", "Digital Marketing"],
+        "Business & Finance": ["Startups & Business", "Stock Market & Finance", "Freelancing & Sales", "Self-Help & Mindset"],
+        "Competitive & Placement": ["GATE (CS / DA)", "Aptitude & Reasoning", "Placement Prep", "CUET / Govt Exams"],
+        "Hardware & IoT": ["Arduino / ESP32", "Basic Electronics", "Robotics & DIY"]
+      },
+      "📖 Story Books": {
+        "Hindi & Urdu Stories": ["Premchand & Classics", "Moral & Short Stories", "Folk & Historical", "Poetry & Shayari"],
+        "English Fiction & Novels": ["Short Stories", "Thriller & Mystery", "Sci-Fi & Fantasy", "Romance & Drama"],
+        "Comics & Inspiring": ["Biographies", "Inspiring Life Stories", "Comics & Graphic"]
+      },
+      "📗 Reading Books": {
+        "Self-Help & Mindset": ["Productivity & Habits", "Focus & Discipline", "Psychology & Thinking", "Peace & Motivation"],
+        "General Non-Fiction": ["History & India", "Science & Space", "World Affairs", "Biographies & Memoirs"],
+        "Language & Literature": ["English Reading Practice", "Hindi Literature", "Urdu & Languages"]
+      },
+      "✨ Extra Books": {
+        "Notes & Study Guides": ["Handwritten Notes", "Formula Sheets", "Lab Manuals", "Viva & Practical"],
+        "Exam & Practice": ["Previous Year Papers (PYQ)", "MCQ & Practice Sets", "Aptitude & GK"],
+        "Miscellaneous": ["Campus Guides", "Magazines & Articles", "Other Extra PDFs"]
+      },
+      "Engineering & Tech": {
+        "B.Tech CSE": ["Core", "AI & Data Science (AI & DS)", "AI & ML", "Cyber Security", "Cloud & IoT"],
+        "B.Tech Mechanical": ["Core", "Automation & Robotics"],
+        "B.Tech Civil": ["Core", "Structural Engg"],
+        "B.Tech Electrical / ECE": ["Core", "VLSI & Embedded"],
+        "B.Tech Biotechnology": ["Core", "Bioinformatics"],
+        "M.Tech / Diploma": ["CSE", "AI & DS", "Mechanical", "Civil"]
+      },
+      "Computer Applications": {
+        "BCA": ["Core", "AI & Data Science", "Web & Cloud"],
+        "MCA": ["Core", "AI & ML", "Data Science"]
+      },
+      "Management & Commerce": {
+        "BBA": ["General", "Finance", "Marketing", "HR", "Digital Business"],
+        "MBA": ["Finance", "Marketing", "HR", "Operations", "IT"],
+        "B.Com / M.Com": ["General", "Honours", "Accounting & Finance"]
+      },
+      "Science": {
+        "B.Sc": ["PCM", "ZBC", "Computer Science", "Biotechnology"],
+        "M.Sc": ["Physics", "Chemistry", "Mathematics", "Biotechnology"]
+      },
+      "Arts & Languages": {
+        "BA / MA": ["English", "Hindi", "Urdu", "Arabic", "Persian", "History"],
+        "BJMC / MJMC": ["Journalism & Mass Comm", "Digital Media"]
+      },
+      "Pharmacy & Law": {
+        "B.Pharm / D.Pharm": ["General", "Pharmaceutics"],
+        "LLB / BA-LLB": ["General", "Corporate Law", "Criminal Law"]
+      },
+      "Other / Custom": {
+        "Custom Branch": ["Custom Specialization"]
+      }
+    };
+
+    const SPECIAL_CATS = ["🚀 Skills Books", "📖 Story Books", "📗 Reading Books", "✨ Extra Books"];
+
+    const COVER_GRADIENTS = [
+      "linear-gradient(145deg, #0ea5e9, #6366f1)",
+      "linear-gradient(145deg, #10b981, #0284c7)",
+      "linear-gradient(145deg, #f59e0b, #ec4899)",
+      "linear-gradient(145deg, #8b5cf6, #d946ef)",
+      "linear-gradient(145deg, #14b8a6, #0f766e)",
+      "linear-gradient(145deg, #f97316, #dc2626)"
+    ];
+
+    const safeEsc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    let allBooks = [];
+    let selectedDeptFilter = "All";
+    let uploadMode = "file";
+    let pickedPdfFile = null;
+    let pickedPdfBuffer = null;
+    let pickedCoverDataUrl = "";
+
+    let activeBookRecord = null;
+    let pdfDoc = null;
+    let pdfPageNum = 1;
+    let pdfScale = 1.0;
+    let pdfRendering = false;
+    let pdfPendingPage = null;
+
+    function openBooksDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("KMCLU_BOOKS_HD_DB", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("pdf_books")) {
+            db.createObjectStore("pdf_books", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function fileToArrayBuffer(file) {
+      if (file.arrayBuffer) return file.arrayBuffer();
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsArrayBuffer(file);
+      });
+    }
+
+    async function getBufferFromBook(book) {
+      if (book.pdfBuffer instanceof ArrayBuffer) return book.pdfBuffer;
+      if (book.pdfBuffer && book.pdfBuffer.buffer instanceof ArrayBuffer) return book.pdfBuffer.buffer;
+      if (book.pdfBlob) return await fileToArrayBuffer(book.pdfBlob);
+      return null;
+    }
+
+    function loadScriptUrl(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensurePdfJs() {
+      if (window.pdfjsLib) return true;
+      const sources = [
+        {
+          lib: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+          worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+        },
+        {
+          lib: "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js",
+          worker: "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js"
+        },
+        {
+          lib: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+          worker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+        }
+      ];
+      for (const src of sources) {
+        try {
+          await loadScriptUrl(src.lib);
+          if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = src.worker;
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function updateAdminUI() {
+      const upBtn = document.getElementById("adminUploadBtn");
+      const lockBtn = document.getElementById("adminLockBtn");
+      if (isAdminUnlocked) {
+        upBtn.textContent = "🔓 + Upload Book";
+        upBtn.classList.add("unlocked");
+        lockBtn.style.display = "inline-block";
+      } else {
+        upBtn.textContent = "🔒 Admin Upload";
+        upBtn.classList.remove("unlocked");
+        lockBtn.style.display = "none";
+        document.getElementById("uploadFormBox").classList.remove("open");
+      }
+      renderBooks();
+    }
+
+    function onUploadBtnClick() {
+      if (isAdminUnlocked) {
+        document.getElementById("uploadFormBox").classList.toggle("open");
+      } else {
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinErr").textContent = "";
+        document.getElementById("adminPinModal").classList.add("open");
+        setTimeout(() => document.getElementById("adminPinInput").focus(), 120);
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("adminPinModal").classList.remove("open");
+    }
+
+    function verifyAdminPin() {
+      const entered = (document.getElementById("adminPinInput").value || "").trim();
+      if (entered === ADMIN_BOOK_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem("kmclu_books_admin_unlocked", "1");
+        closePinModal();
+        updateAdminUI();
+        document.getElementById("uploadFormBox").classList.add("open");
+      } else {
+        document.getElementById("adminPinErr").textContent = "❌ Galat PIN! Sirf Admin upload kar sakta hai.";
+        document.getElementById("adminPinInput").value = "";
+        document.getElementById("adminPinInput").focus();
+      }
+    }
+
+    function lockAdminMode() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem("kmclu_books_admin_unlocked");
+      updateAdminUI();
+    }
+
+    function goBackBooks() {
+      if (document.getElementById("pdfViewerModal").classList.contains("open")) {
+        closePdfViewer();
+        return;
+      }
+      if (document.getElementById("adminPinModal").classList.contains("open")) {
+        closePinModal();
+        return;
+      }
+      const sameOrigin = document.referrer && document.referrer.startsWith(window.location.origin);
+      if (sameOrigin && window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "./dashboard.html";
+      }
+    }
+
+    function setUploadMode(mode) {
+      uploadMode = mode;
+      document.getElementById("modeFileBtn").classList.toggle("active", mode === "file");
+      document.getElementById("modeLinkBtn").classList.toggle("active", mode === "link");
+      document.getElementById("pdfFileSection").style.display = mode === "file" ? "block" : "none";
+      document.getElementById("pdfLinkSection").style.display = mode === "link" ? "block" : "none";
+    }
+
+    function initUploadDropdowns() {
+      const deptSel = document.getElementById("upDept");
+      deptSel.innerHTML = Object.keys(ACADEMIC_TREE)
+        .map(d => `<option value="${safeEsc(d)}">${safeEsc(d)}</option>`)
+        .join("");
+      syncUploadBranches();
+    }
+
+    function syncUploadBranches() {
+      const dept = document.getElementById("upDept").value;
+      const branches = Object.keys(ACADEMIC_TREE[dept] || {});
+      document.getElementById("upBranch").innerHTML = branches
+        .map(b => `<option value="${safeEsc(b)}">${safeEsc(b)}</option>`)
+        .join("");
+      document.getElementById("customAcademicRow").style.display = (dept === "Other / Custom") ? "grid" : "none";
+
+      const semEl = document.getElementById("upSem");
+      if (dept === "🚀 Skills Books") semEl.value = "Skill / Career";
+      else if (dept === "📖 Story Books" || dept === "📗 Reading Books") semEl.value = "Story / Reading";
+      else if (dept === "✨ Extra Books") semEl.value = "Extra / General";
+
+      syncUploadSpecs();
+    }
+
+    function syncUploadSpecs() {
+      const dept = document.getElementById("upDept").value;
+      const branch = document.getElementById("upBranch").value;
+      const specs = (ACADEMIC_TREE[dept] && ACADEMIC_TREE[dept][branch]) || ["General"];
+      document.getElementById("upSpec").innerHTML = specs
+        .map(s => `<option value="${safeEsc(s)}">${safeEsc(s)}</option>`)
+        .join("");
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "Cloud Link";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    async function onPdfSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const isPdf = file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
+        alert("Kripya sirf .PDF file chunein!");
+        input.value = "";
+        return;
+      }
+      document.getElementById("pdfPickTitle").textContent = "⏳ PDF read ho rahi hai...";
+      try {
+        pickedPdfBuffer = await fileToArrayBuffer(file);
+        pickedPdfFile = file;
+        document.getElementById("pdfPickTitle").textContent = "✅ " + file.name;
+        document.getElementById("pdfPickSub").textContent = `Full HD PDF Ready • Size: ${formatSize(file.size)}`;
+        if (!document.getElementById("upTitle").value.trim()) {
+          document.getElementById("upTitle").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+        }
+      } catch (err) {
+        pickedPdfFile = null;
+        pickedPdfBuffer = null;
+        document.getElementById("pdfPickTitle").textContent = "⚠️ PDF read fail ho gayi, dubara chunein";
+      }
+    }
+
+    function onCoverSelected(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 720;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, 0, 0, w, h);
+          pickedCoverDataUrl = c.toDataURL("image/jpeg", 0.88);
+          document.getElementById("coverPreviewThumb").innerHTML = `<img src="${pickedCoverDataUrl}" alt="Cover">`;
+          document.getElementById("coverPickSub").textContent = "✅ HD Cover ready";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function normalizePdfLink(url) {
+      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (m && m[1]) {
+        return {
+          viewUrl: `https://drive.google.com/file/d/${m[1]}/preview`,
+          directUrl: `https://drive.google.com/uc?export=download&id=${m[1]}`
+        };
+      }
+      return { viewUrl: url, directUrl: url };
+    }
+
+    async function saveBook() {
+      if (!isAdminUnlocked) {
+        onUploadBtnClick();
+        return;
+      }
+
+      let dept = document.getElementById("upDept").value;
+      let branch = document.getElementById("upBranch").value;
+      let spec = document.getElementById("upSpec").value;
+      const sem = document.getElementById("upSem").value;
+      const title = document.getElementById("upTitle").value.trim();
+      const author = document.getElementById("upAuthor").value.trim() || "KMCLU Reference";
+      const code = document.getElementById("upCode").value.trim().toUpperCase();
+      const desc = document.getElementById("upDesc").value.trim();
+
+      if (dept === "Other / Custom") {
+        branch = document.getElementById("upCustomBranch").value.trim() || "General";
+        spec = document.getElementById("upCustomSpec").value.trim() || "Core";
+      }
+
+      if (!title) return alert("Book ka Title zaroor likhein!");
+
+      let pdfUrl = "";
+      let fileName = title.replace(/[^a-z0-9]+/gi, "_") + ".pdf";
+      let fileSize = 0;
+
+      if (uploadMode === "file") {
+        if (!pickedPdfBuffer || pickedPdfBuffer.byteLength === 0) {
+          return alert("Kripya Full HD PDF file chunein!");
+        }
+        fileName = (pickedPdfFile && pickedPdfFile.name) ? pickedPdfFile.name : fileName;
+        fileSize = pickedPdfBuffer.byteLength;
+      } else {
+        pdfUrl = document.getElementById("upPdfUrl").value.trim();
+        if (!/^https?:\/\//i.test(pdfUrl)) return alert("Valid https:// PDF ya Google Drive link dalein!");
+      }
+
+      const btn = document.getElementById("saveBookBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Full HD Book Save Ho Rahi Hai...";
+
+      try {
+        const record = {
+          id: Date.now(),
+          dept, branch, spec, sem,
+          title, author, code,
+          desc: desc || `${branch} (${spec}) — Full HD PDF`,
+          mode: uploadMode,
+          pdfBuffer: uploadMode === "file" ? pickedPdfBuffer : null,
+          pdfUrl: uploadMode === "link" ? pdfUrl : "",
+          fileName,
+          fileSize,
+          cover: pickedCoverDataUrl,
+          gradIdx: Math.floor(Math.random() * COVER_GRADIENTS.length),
+          uploadedBy: "KMCLU Admin",
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+        };
+
+        const db = await openBooksDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("pdf_books", "readwrite");
+          tx.objectStore("pdf_books").add(record);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+
+        document.getElementById("upTitle").value = "";
+        document.getElementById("upAuthor").value = "";
+        document.getElementById("upCode").value = "";
+        document.getElementById("upDesc").value = "";
+        document.getElementById("upPdfUrl").value = "";
+        document.getElementById("upPdfInput").value = "";
+        document.getElementById("upCoverInput").value = "";
+        document.getElementById("pdfPickTitle").textContent = "Full HD PDF File Chunein (Tap Here)";
+        document.getElementById("pdfPickSub").textContent = "Original PDF bina quality loss ke save hogi";
+        document.getElementById("coverPreviewThumb").innerHTML = "📘";
+        document.getElementById("coverPickSub").textContent = "Na chunein to colorful auto-cover banega";
+        pickedPdfFile = null;
+        pickedPdfBuffer = null;
+        pickedCoverDataUrl = "";
+
+        document.getElementById("uploadFormBox").classList.remove("open");
+        await loadBooks();
+      } catch (err) {
+        alert("Book save nahi ho payi (phone storage full ho sakti hai). Badi files ke liye Drive Link mode use karein.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ Upload Full HD Book";
+      }
+    }
+    function getDeptTagClass(dept) {
+      if (dept === "🚀 Skills Books") return "t-skill";
+      if (dept === "📖 Story Books") return "t-story";
+      if (dept === "📗 Reading Books") return "t-reading";
+      if (dept === "✨ Extra Books") return "t-extra";
+      return "t-dept";
+    }
+
+    function renderDeptChips() {
+      const depts = ["All", ...Object.keys(ACADEMIC_TREE)];
+      document.getElementById("deptChips").innerHTML = depts.map(d => {
+        const isSpecial = SPECIAL_CATS.includes(d);
+        const cls = `chip ${isSpecial ? "special-chip" : ""} ${selectedDeptFilter === d ? "active" : ""}`;
+        return `<button type="button" class="${cls}" onclick="selectDeptChip('${safeEsc(d)}')">${safeEsc(d)}</button>`;
+      }).join("");
+    }
+
+    function selectDeptChip(dept) {
+      selectedDeptFilter = dept;
+      renderDeptChips();
+      syncFilterBranches();
+      renderBooks();
+    }
+
+    function syncFilterBranches() {
+      const brSel = document.getElementById("fltBranch");
+      let branchList = [];
+      if (selectedDeptFilter === "All") {
+        Object.values(ACADEMIC_TREE).forEach(obj => branchList.push(...Object.keys(obj)));
+      } else {
+        branchList = Object.keys(ACADEMIC_TREE[selectedDeptFilter] || {});
+      }
+      allBooks.forEach(b => {
+        if ((selectedDeptFilter === "All" || b.dept === selectedDeptFilter) && !branchList.includes(b.branch)) {
+          branchList.push(b.branch);
+        }
+      });
+      brSel.innerHTML = `<option value="All">All Branches / Book Types</option>` +
+        branchList.map(b => `<option value="${safeEsc(b)}">${safeEsc(b)}</option>`).join("");
+      syncFilterSpecs();
+    }
+
+    function syncFilterSpecs() {
+      const branch = document.getElementById("fltBranch").value;
+      const specSel = document.getElementById("fltSpec");
+      const specSet = new Set();
+
+      Object.entries(ACADEMIC_TREE).forEach(([d, bObj]) => {
+        if (selectedDeptFilter !== "All" && d !== selectedDeptFilter) return;
+        Object.entries(bObj).forEach(([b, specs]) => {
+          if (branch !== "All" && b !== branch) return;
+          specs.forEach(s => specSet.add(s));
+        });
+      });
+
+      allBooks.forEach(b => {
+        if ((selectedDeptFilter === "All" || b.dept === selectedDeptFilter) &&
+            (branch === "All" || b.branch === branch)) {
+          specSet.add(b.spec);
+        }
+      });
+
+      specSel.innerHTML = `<option value="All">All Specializations / Genres</option>` +
+        Array.from(specSet).map(s => `<option value="${safeEsc(s)}">${safeEsc(s)}</option>`).join("");
+    }
+
+    function resetFilters() {
+      selectedDeptFilter = "All";
+      document.getElementById("bookSearch").value = "";
+      document.getElementById("fltSem").value = "All";
+      renderDeptChips();
+      syncFilterBranches();
+      renderBooks();
+    }
+
+    async function loadBooks() {
+      try {
+        const db = await openBooksDB();
+        allBooks = await new Promise((resolve, reject) => {
+          const req = db.transaction("pdf_books", "readonly").objectStore("pdf_books").getAll();
+          req.onsuccess = () => resolve((req.result || []).reverse());
+          req.onerror = () => reject(req.error);
+        });
+        syncFilterBranches();
+        renderBooks();
+      } catch (e) {
+        document.getElementById("booksGrid").innerHTML =
+          '<div class="empty-box">⚠️ Storage load error. Browser refresh karein.</div>';
+      }
+    }
+
+    function renderBooks() {
+      const q = (document.getElementById("bookSearch").value || "").trim().toLowerCase();
+      const fltBranch = document.getElementById("fltBranch").value;
+      const fltSpec = document.getElementById("fltSpec").value;
+      const fltSem = document.getElementById("fltSem").value;
+
+      const filtered = allBooks.filter(b => {
+        if (selectedDeptFilter !== "All" && b.dept !== selectedDeptFilter) return false;
+        if (fltBranch !== "All" && b.branch !== fltBranch) return false;
+        if (fltSpec !== "All" && b.spec !== fltSpec) return false;
+        if (fltSem !== "All" && b.sem !== fltSem) return false;
+        if (q) {
+          const hay = `${b.title} ${b.author} ${b.code} ${b.dept} ${b.branch} ${b.spec} ${b.sem} ${b.desc}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("statTotal").textContent = allBooks.length;
+      document.getElementById("statDepts").textContent = new Set(allBooks.map(b => b.dept)).size;
+      document.getElementById("statShowing").textContent = filtered.length;
+
+      const grid = document.getElementById("booksGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-box">
+            📚 Is category me abhi koi PDF book nahi mili.<br>
+            Admin upar <b>🔒 Admin Upload</b> dabakar PIN se Academic, Skills, Story, Reading ya Extra books upload kar sakte hain.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(b => {
+        const grad = COVER_GRADIENTS[b.gradIdx % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
+        const deptTagClass = getDeptTagClass(b.dept);
+        return `
+          <div class="book-card">
+            <div class="book-cover" style="background:${grad};" onclick="openBookPdf(${b.id})">
+              ${b.cover ? `<img src="${b.cover}" alt="${safeEsc(b.title)}">` : ""}
+              <span class="hd-badge">HD PDF</span>
+              ${b.cover ? "" : `<span class="cover-mini-title">${safeEsc(b.title)}</span>`}
+              <span class="hd-badge" style="color:#fff; border-color:rgba(255,255,255,0.35);">${safeEsc(b.sem)}</span>
+            </div>
+            <div class="book-body">
+              <div class="tag-row">
+                <span class="tag ${deptTagClass}">${safeEsc(b.dept)}</span>
+                <span class="tag t-branch">${safeEsc(b.branch)}</span>
+                <span class="tag t-spec">${safeEsc(b.spec)}</span>
+                ${b.code ? `<span class="tag t-sem">${safeEsc(b.code)}</span>` : ""}
+              </div>
+              <div class="book-title">${safeEsc(b.title)}</div>
+              <div class="book-meta">✍️ ${safeEsc(b.author)} • 📦 ${safeEsc(formatSize(b.fileSize))} • ${safeEsc(b.createdAt)}</div>
+              <div class="book-desc">${safeEsc(b.desc)}</div>
+              <div class="act-row">
+                <button type="button" class="btn-read" onclick="openBookPdf(${b.id})">📖 Read Full HD</button>
+                <button type="button" class="btn-dl" onclick="downloadBookPdf(${b.id})">⬇️ Download</button>
+                ${isAdminUnlocked ? `<button type="button" class="btn-del" onclick="deleteBook(${b.id})">🗑️</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      pdfRendering = true;
+      const statusEl = document.getElementById("pdfStatusMsg");
+      const canvas = document.getElementById("pdfCanvas");
+      const stage = document.getElementById("pdfCanvasStage");
+
+      try {
+        const page = await pdfDoc.getPage(num);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const availWidth = Math.max(280, stage.clientWidth - 20);
+        const fitScale = availWidth / baseViewport.width;
+        const cssScale = fitScale * pdfScale;
+        const viewport = page.getViewport({ scale: cssScale });
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = Math.floor(viewport.width) + "px";
+        canvas.style.height = Math.floor(viewport.height) + "px";
+
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        statusEl.style.display = "none";
+        canvas.style.display = "block";
+        document.getElementById("pdfPageInfo").textContent = `Page ${num} / ${pdfDoc.numPages}`;
+        document.getElementById("pdfZoomInfo").textContent = `${Math.round(pdfScale * 100)}%`;
+        document.getElementById("btnPrevPage").disabled = num <= 1;
+        document.getElementById("btnNextPage").disabled = num >= pdfDoc.numPages;
+      } catch (err) {
+        statusEl.style.display = "block";
+        statusEl.innerHTML = "⚠️ Page render nahi ho paya. Upar <b>⬇️ Save PDF</b> dabakar phone PDF viewer me kholein.";
+      } finally {
+        pdfRendering = false;
+        if (pdfPendingPage !== null) {
+          const next = pdfPendingPage;
+          pdfPendingPage = null;
+          renderPdfPage(next);
+        }
+      }
+    }
+
+    function queuePdfRender(num) {
+      if (pdfRendering) {
+        pdfPendingPage = num;
+      } else {
+        renderPdfPage(num);
+      }
+    }
+
+    function changePdfPage(delta) {
+      if (!pdfDoc) return;
+      const next = pdfPageNum + delta;
+      if (next < 1 || next > pdfDoc.numPages) return;
+      pdfPageNum = next;
+      document.getElementById("pdfCanvasStage").scrollTop = 0;
+      queuePdfRender(pdfPageNum);
+    }
+
+    function changePdfZoom(delta) {
+      if (!pdfDoc) return;
+      pdfScale = Math.min(3.0, Math.max(0.6, +(pdfScale + delta).toFixed(2)));
+      queuePdfRender(pdfPageNum);
+    }
+
+    async function openBookPdf(id) {
+      const b = allBooks.find(x => x.id === id);
+      if (!b) return;
+      activeBookRecord = b;
+
+      const modal = document.getElementById("pdfViewerModal");
+      const canvasStage = document.getElementById("pdfCanvasStage");
+      const iframeBox = document.getElementById("pdfIframeBox");
+      const controlsBar = document.getElementById("pdfControlsBar");
+      const statusEl = document.getElementById("pdfStatusMsg");
+      const canvas = document.getElementById("pdfCanvas");
+
+      document.getElementById("pdfViewerTitle").textContent = `${b.title} (${b.branch})`;
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      if (b.mode === "link" && b.pdfUrl) {
+        const links = normalizePdfLink(b.pdfUrl);
+        canvasStage.style.display = "none";
+        controlsBar.style.display = "none";
+        iframeBox.style.display = "block";
+        document.getElementById("pdfFrame").src = links.viewUrl;
+        return;
+      }
+
+      iframeBox.style.display = "none";
+      canvasStage.style.display = "flex";
+      controlsBar.style.display = "flex";
+      canvas.style.display = "none";
+      statusEl.style.display = "block";
+      statusEl.textContent = "⏳ Full HD PDF reader load ho raha hai...";
+
+      try {
+        const buf = await getBufferFromBook(b);
+        if (!buf || buf.byteLength === 0) {
+          statusEl.innerHTML = "⚠️ PDF data empty hai. Admin PIN se is book ko delete karke dubara upload karein.";
+          return;
+        }
+
+        const ready = await ensurePdfJs();
+        if (!ready) {
+          statusEl.innerHTML = "⚠️ Editor preview ne PDF reader block kiya hai.<br>Ise <b>Chrome browser</b> me kholein ya upar <b>⬇️ Save PDF</b> dabayein.";
+          return;
+        }
+
+        pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        pdfPageNum = 1;
+        pdfScale = 1.0;
+        renderPdfPage(1);
+      } catch (err) {
+        statusEl.innerHTML = "⚠️ PDF in-app preview fail hua.<br>Upar <b>⬇️ Save PDF</b> dabakar direct phone PDF reader me kholein.";
+      }
+    }
+
+    function closePdfViewer() {
+      document.getElementById("pdfViewerModal").classList.remove("open");
+      document.getElementById("pdfFrame").src = "about:blank";
+      document.body.style.overflow = "";
+      if (pdfDoc) {
+        try { pdfDoc.destroy(); } catch (e) {}
+        pdfDoc = null;
+      }
+      activeBookRecord = null;
+    }
+
+    async function downloadActivePdf() {
+      if (activeBookRecord) await downloadBookPdf(activeBookRecord.id);
+    }
+
+    async function downloadBookPdf(id) {
+      const b = allBooks.find(x => x.id === id);
+      if (!b) return;
+
+      if (b.mode === "link" && b.pdfUrl) {
+        const links = normalizePdfLink(b.pdfUrl);
+        window.open(links.directUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const buf = await getBufferFromBook(b);
+      if (!buf || buf.byteLength === 0) {
+        return alert("PDF file data nahi mila. Kripya dubara upload karein.");
+      }
+
+      const blob = new Blob([buf], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = b.fileName || "KMCLU_Book_HD.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    async function deleteBook(id) {
+      if (!isAdminUnlocked) {
+        onUploadBtnClick();
+        return;
+      }
+      if (!confirm("Kya aap is PDF book ko delete karna chahte hain?")) return;
+      const db = await openBooksDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("pdf_books", "readwrite");
+        tx.objectStore("pdf_books").delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      loadBooks();
+    }
+
+    initUploadDropdowns();
+    renderDeptChips();
+    updateAdminUI();
+    loadBooks();
+  </script>
+</body>
+</html>
