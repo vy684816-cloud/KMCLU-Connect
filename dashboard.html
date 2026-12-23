@@ -1,14 +1,18 @@
  <!DOCTYPE html>
-uujjujjujjujjujj<html lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMCLU Student Dashboard</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
-      background: radial-gradient(circle at top right, #1b3b7a 0%, #0b1c3e 45%, #040917 100%);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.24), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(168, 85, 247, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(251, 191, 36, 0.14), transparent 44%),
+        linear-gradient(180deg, #0b193c 0%, #071129 55%, #040917 100%);
       color: #f8fafc;
       min-height: 100vh;
       min-height: 100dvh;
@@ -20,9 +24,10 @@ uujjujjujjujjujj<html lang="en">
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo-circle {
       width: 42px;
       height: 42px;
@@ -34,39 +39,81 @@ uujjujjujjujjujj<html lang="en">
       justify-content: center;
       align-items: center;
       overflow: hidden;
-      border: 2px solid rgba(255, 213, 79, 0.7);
-      box-shadow: 0 0 12px rgba(255, 202, 40, 0.3);
+      border: 2px solid rgba(255, 213, 79, 0.85);
+      box-shadow: 0 0 16px rgba(255, 202, 40, 0.45);
       flex-shrink: 0;
     }
     .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
     .logout-btn {
-      background: rgba(248, 113, 113, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.6);
-      padding: 7px 13px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(239, 68, 68, 0.25));
+      color: #fecaca;
+      border: 1px solid rgba(251, 146, 60, 0.7);
+      padding: 7px 12px;
       border-radius: 18px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: bold;
       cursor: pointer;
+      white-space: nowrap;
     }
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 213, 79, 0.2), rgba(139, 92, 246, 0.22));
+      border: 1px solid rgba(255, 213, 79, 0.65);
+      color: #fde68a;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ef4444, #ec4899);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #071129;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.55);
+    }
+    .notif-badge.show { display: flex; }
 
-    /* 2. Student Profile Card */
+    /* 2. Student Profile Card (Colorful Gradient) */
     .profile-card {
       display: flex;
       align-items: center;
       gap: 13px;
-      background: linear-gradient(135deg, rgba(30, 64, 135, 0.45), rgba(15, 23, 42, 0.72));
-      border: 1px solid rgba(255, 202, 40, 0.45);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.34) 0%, rgba(99, 102, 241, 0.38) 52%, rgba(168, 85, 247, 0.34) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.55);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.2);
     }
     .avatar {
       width: 56px;
       height: 56px;
       border-radius: 50%;
-      background: #173a7a;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
       border: 2px solid #ffd54f;
       display: flex;
       align-items: center;
@@ -75,6 +122,7 @@ uujjujjujjujjujj<html lang="en">
       flex-shrink: 0;
       position: relative;
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 213, 79, 0.35);
     }
     #dashAvatar {
       width: 100%;
@@ -93,7 +141,7 @@ uujjujjujjujjujj<html lang="en">
       width: 21px;
       height: 21px;
       border-radius: 50%;
-      background: #ffd54f;
+      background: linear-gradient(135deg, #ffd54f, #f59e0b);
       color: #040917;
       font-size: 11px;
       display: flex;
@@ -102,27 +150,28 @@ uujjujjujjujjujj<html lang="en">
       border: 2px solid #0b1c3e;
     }
     .profile-info { min-width: 0; flex: 1; }
-    .profile-info h2 { font-size: 17px; color: #ffd54f; margin-bottom: 3px; }
-    .profile-info p { font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    .profile-info h2 { font-size: 17px; color: #fde68a; margin-bottom: 3px; }
+    .profile-info p { font-size: 12px; color: #e2e8f0; margin-bottom: 6px; }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; }
     .id-tag {
       font-size: 10px;
-      background: rgba(148, 163, 184, 0.16);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 3px 8px;
       border-radius: 10px;
-      color: #e2e8f0;
+      color: #f1f5f9;
     }
     .verified-tag {
       font-size: 10px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1px solid #4ade80;
-      color: #4ade80;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid #34d399;
+      color: #6ee7b7;
       padding: 2px 8px;
       border-radius: 10px;
       font-weight: bold;
     }
-    /* 3. 4 Mini Stats & Quick Strip */
+
+    /* 3. 4 Colorful Mini Stats & Quick Strip */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -130,27 +179,33 @@ uujjujjujjujjujj<html lang="en">
       margin-bottom: 14px;
     }
     .stat-box {
-      background: rgba(15, 23, 42, 0.58);
-      border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px;
       padding: 10px 4px;
       text-align: center;
       cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s;
     }
-    .stat-val { font-size: 13px; font-weight: bold; color: #ffd54f; margin-bottom: 3px; }
-    .stat-lbl { font-size: 10px; color: #94a3b8; }
+    .stat-box:active { transform: scale(0.95); }
+    .stat-box.st-att { background: linear-gradient(145deg, #059669, #10b981); }
+    .stat-box.st-cgpa { background: linear-gradient(145deg, #d97706, #f59e0b); }
+    .stat-box.st-mkt { background: linear-gradient(145deg, #ea580c, #f43f5e); }
+    .stat-box.st-bus { background: linear-gradient(145deg, #2563eb, #6366f1); }
+    .stat-val { font-size: 13px; font-weight: 800; color: #ffffff !important; margin-bottom: 3px; }
+    .stat-lbl { font-size: 10px; color: rgba(255, 255, 255, 0.88); font-weight: 600; }
 
     .quick-pills {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
     }
+    .quick-pills::-webkit-scrollbar { display: none; }
     .q-pill {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe;
+      color: #ffffff;
       text-decoration: none;
       padding: 7px 12px;
       border-radius: 20px;
@@ -158,18 +213,118 @@ uujjujjujjujjujj<html lang="en">
       font-weight: bold;
       white-space: nowrap;
       cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
     }
-    .q-pill.sos {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.6);
-      color: #fecaca;
+    .q-pill.qp-erp { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+    .q-pill.qp-res { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .q-pill.qp-sch { background: linear-gradient(135deg, #d97706, #eab308); }
+    .q-pill.sos { background: linear-gradient(135deg, #dc2626, #e11d48); border-color: rgba(254, 202, 202, 0.55); }
+    /* 3.5 Explore Now Banner (KMCLU Study Hub) */
+    .explore-banner {
+      position: relative;
+      border-radius: 18px;
+      padding: 15px 14px 12px;
+      margin-bottom: 16px;
+      background: linear-gradient(125deg, #b45309 0%, #7c3aed 48%, #0284c7 100%);
+      border: 1px solid rgba(255, 213, 79, 0.55);
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.32);
+      overflow: hidden;
     }
-
-    /* 4. Core Services, Notice & Schedule */
-    .sec-title {
-      font-size: 14px;
-      font-weight: bold;
+    .explore-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .explore-left { flex: 1; min-width: 0; }
+    .explore-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #fde68a;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .explore-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .explore-points {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
       color: #f1f5f9;
+      margin-bottom: 10px;
+    }
+    .explore-points span {
+      background: rgba(15, 23, 42, 0.34);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .explore-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #fde047, #f59e0b);
+      color: #0f172a;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    }
+    .explore-btn:active { transform: scale(0.95); }
+    .explore-art {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .explore-art small {
+      font-size: 9px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .explore-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .exp-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .exp-dot.active { width: 20px; background: #ffffff; }
+
+    /* 4. Colorful Core Services, Notice & Schedule */
+    .sec-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #f8fafc;
       margin-bottom: 10px;
       letter-spacing: 0.3px;
     }
@@ -180,40 +335,69 @@ uujjujjujjujjujj<html lang="en">
       margin-bottom: 16px;
     }
     .service-card {
-      background: linear-gradient(160deg, rgba(30, 58, 138, 0.35), rgba(15, 23, 42, 0.65));
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 16px;
       padding: 15px 10px;
       text-align: center;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
       transition: transform 0.15s, border-color 0.15s;
+      overflow: hidden;
     }
     .service-card:active { transform: scale(0.96); border-color: #ffd54f; }
-    .service-card.study-accent { border-color: rgba(52, 211, 153, 0.5); }
-    .service-card.highlight { border-color: rgba(56, 189, 248, 0.45); }
-    .service-card.mock-accent { border-color: rgba(168, 85, 247, 0.5); }
+    .service-card .icon { font-size: 27px; display: block; margin-bottom: 6px; }
+    .service-card h3 { font-size: 13px; color: #ffffff; margin-bottom: 4px; font-weight: 800; }
+    .service-card p { font-size: 10.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.3; }
+    .card-tag {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      color: #fde68a;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    /* Vibrant Distinct Card Gradients */
+    .c-market { background: linear-gradient(135deg, #f97316, #ef4444); }
+    .c-rooms  { background: linear-gradient(135deg, #0d9488, #06b6d4); }
+    .c-calc   { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+    .c-notes  { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .c-docs   { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .c-mock   { background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
+    .c-timetable {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #059669, #0891b2);
+      border-color: rgba(110, 231, 183, 0.65);
+    }
+    .c-syllabus {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #ea580c, #dc2626);
+      border-color: rgba(253, 186, 116, 0.6);
+    }
     .service-card.group-accent {
       grid-column: 1 / -1;
-      border-color: rgba(255, 213, 79, 0.55);
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.38), rgba(124, 58, 237, 0.32));
+      border-color: rgba(255, 213, 79, 0.65);
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
     }
-    .service-card .icon { font-size: 27px; display: block; margin-bottom: 6px; }
-    .service-card h3 { font-size: 13px; color: #ffffff; margin-bottom: 4px; }
-    .service-card p { font-size: 10px; color: #cbd5e1; line-height: 1.3; }
 
     .notice-card {
-      background: linear-gradient(90deg, rgba(255, 202, 40, 0.18), rgba(37, 99, 235, 0.28));
-      border: 1px solid rgba(255, 202, 40, 0.48);
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.34), rgba(217, 119, 6, 0.26), rgba(37, 99, 235, 0.32));
+      border: 1px solid rgba(251, 191, 36, 0.65);
       border-radius: 16px;
       padding: 13px 14px;
       margin-bottom: 14px;
       cursor: pointer;
     }
-    .notice-head { font-size: 11px; font-weight: bold; color: #ffd54f; margin-bottom: 5px; }
-    .notice-text { font-size: 13px; font-weight: bold; margin-bottom: 6px; }
+    .notice-head { font-size: 11px; font-weight: bold; color: #fde047; margin-bottom: 5px; }
+    .notice-text { font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #ffffff; }
     .notice-sub {
       font-size: 11px;
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.34);
       color: #fde68a;
       padding: 4px 9px;
       border-radius: 7px;
@@ -221,8 +405,8 @@ uujjujjujjujjujj<html lang="en">
     }
 
     .schedule-card {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 16px;
       padding: 13px 14px;
       margin-bottom: 16px;
@@ -256,7 +440,7 @@ uujjujjujjujjujj<html lang="en">
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
-    /* 5. Modals (Portal Helper & SOS) */
+     /* 5. Modals (Notification, Settings, Portal & SOS) */
     .hub-modal {
       display: none;
       position: fixed;
@@ -265,14 +449,16 @@ uujjujjujjujjujj<html lang="en">
       z-index: 900;
       overflow-y: auto;
       padding: 14px;
+      backdrop-filter: blur(6px);
     }
     .hub-box {
       max-width: 440px;
       margin: 24px auto;
-      background: #0d1f44;
-      border: 1px solid rgba(255, 202, 40, 0.45);
+      background: linear-gradient(180deg, #10244e, #09142c);
+      border: 1px solid rgba(255, 202, 40, 0.5);
       border-radius: 18px;
       padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     }
     .hub-head {
       display: flex;
@@ -323,17 +509,21 @@ uujjujjujjujjujj<html lang="en">
       font-size: 12px;
       cursor: pointer;
     }
-    .sos-row {
+    .sos-row, .notif-item, .set-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px;
       background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
       margin-bottom: 8px;
       font-size: 12px;
       gap: 8px;
     }
+    .notif-item { align-items: flex-start; flex-direction: column; cursor: pointer; }
+    .notif-item b { color: #fde68a; font-size: 12.5px; }
+    .notif-item small { color: #cbd5e1; font-size: 11px; line-height: 1.4; }
     .sos-call {
       background: #22c55e;
       color: #040917;
@@ -343,7 +533,32 @@ uujjujjujjujjujj<html lang="en">
       font-weight: bold;
       font-size: 11px;
       white-space: nowrap;
+      border: none;
+      cursor: pointer;
     }
+    .theme-chip-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .theme-chip {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .theme-chip.active {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    /* Classic Navy Mode Override (from Settings) */
+    body.theme-classic {
+      background: radial-gradient(circle at top right, #1b3b7a 0%, #0b1c3e 45%, #040917 100%);
+    }
+    body.theme-classic .stat-box { background: rgba(15, 23, 42, 0.65); }
+    body.theme-classic .service-card { background: linear-gradient(160deg, rgba(30, 58, 138, 0.42), rgba(15, 23, 42, 0.74)); }
 
     /* 6. KMCLU AI Pro Widget */
     .kmclu-desk-wrap {
@@ -514,11 +729,12 @@ uujjujjujjujjujj<html lang="en">
       left: 0;
       width: 100%;
       background: rgba(6, 14, 34, 0.96);
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      border-top: 1px solid rgba(255, 213, 79, 0.25);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 8px 0 10px;
       z-index: 20;
+      backdrop-filter: blur(12px);
     }
     .nav-item { text-align: center; color: #94a3b8; font-size: 11px; cursor: pointer; }
     .nav-item span { display: block; font-size: 18px; margin-bottom: 2px; }
@@ -526,7 +742,7 @@ uujjujjujjujjujj<html lang="en">
   </style>
 </head>
 <body>
-  <!-- 1. Top Header -->
+  <!-- 1. Top Header (with Notification Bell & Settings) -->
   <div class="top-header">
     <div class="brand">
       <div class="logo-circle">
@@ -534,16 +750,21 @@ uujjujjujjujjujj<html lang="en">
       </div>
       <div>
         <h3 style="color: #ffd54f; font-size: 16px;">KMCLU Connect</h3>
-        <p style="font-size: 10px; color: #94a3b8;">Student Dashboard</p>
+        <p style="font-size: 10px; color: #cbd5e1;">Student Dashboard</p>
       </div>
     </div>
-    <button class="logout-btn" id="topAuthBtn" onclick="logout()">Logout</button>
+    <div class="header-actions">
+      <button class="logout-btn" id="topAuthBtn" onclick="logout()">Logout</button>
+      <button type="button" class="icon-btn" id="notifBellBtn" onclick="openNotifModal()" aria-label="Notifications" title="Notifications">
+        🔔<span class="notif-badge" id="notifCountBadge">0</span>
+      </button>
+      <button type="button" class="icon-btn" id="settingsBtn" onclick="openSettingsModal()" aria-label="Settings" title="Settings">⚙️</button>
+    </div>
   </div>
 
   <!-- 2. Student Profile Card -->
   <div class="profile-card" id="profileCardEl" onclick="window.location.href='profile.html'" style="cursor:pointer;">
-     <div class="avatar">
-         
+    <div class="avatar" onclick="triggerPhotoUpload(event)" title="Tap to change photo">
       <span id="dashAvatar">👨‍🎓</span>
       <span class="cam-badge">📷</span>
     </div>
@@ -560,21 +781,21 @@ uujjujjujjujjujj<html lang="en">
     </div>
   </div>
 
-  <!-- 3. 4 Mini Stats -->
+  <!-- 3. 4 Colorful Mini Stats -->
   <div class="stats-row">
-    <div class="stat-box" onclick="window.location.href='calculattor.html'">
-      <div class="stat-val" id="dashAtt" style="color: #4ade80;">--%</div>
+    <div class="stat-box st-att" onclick="window.location.href='calculattor.html'">
+      <div class="stat-val" id="dashAtt">--%</div>
       <div class="stat-lbl">Attendance</div>
     </div>
-    <div class="stat-box" onclick="window.location.href='calculattor.html'">
+    <div class="stat-box st-cgpa" onclick="window.location.href='calculattor.html'">
       <div class="stat-val" id="dashCgpa">⭐ --</div>
       <div class="stat-lbl">CGPA</div>
     </div>
-    <div class="stat-box" id="statMarket" onclick="window.location.href='market.html'">
+    <div class="stat-box st-mkt" id="statMarket" onclick="window.location.href='market.html'">
       <div class="stat-val" id="dashBooks">📖 0</div>
       <div class="stat-lbl">Buy &amp; Sell</div>
     </div>
-    <div class="stat-box" id="statBus" onclick="changeBus()">
+    <div class="stat-box st-bus" id="statBus" onclick="changeBus()">
       <div class="stat-val" id="dashBus">🚌 Set</div>
       <div class="stat-lbl">Bus/Hostel</div>
     </div>
@@ -582,55 +803,85 @@ uujjujjujjujjujj<html lang="en">
 
   <!-- Quick Official Links & Emergency SOS -->
   <div class="quick-pills">
-    <a class="q-pill" href="https://kmclu.samarth.edu.in/" target="_blank" rel="noopener noreferrer">🏛️ Samarth ERP</a>
-    <button type="button" class="q-pill" onclick="openPortalHelper('results')">📄 Results Portal</button>
-    <button type="button" class="q-pill" onclick="openPortalHelper('scholarship')">🎓 UP Scholarship</button>
+    <a class="q-pill qp-erp" href="https://kmclu.samarth.edu.in/" target="_blank" rel="noopener noreferrer">🏛️ Samarth ERP</a>
+    <button type="button" class="q-pill qp-res" onclick="openPortalHelper('results')">📄 Results Portal</button>
+    <button type="button" class="q-pill qp-sch" onclick="openPortalHelper('scholarship')">🎓 UP Scholarship</button>
     <button type="button" class="q-pill sos" onclick="openSosModal()">🆘 Campus SOS</button>
   </div>
-  <!-- 4. Core Services (Har Card Apne Alag Page Par Khulega) -->
+
+  <!-- 3.5 Explore Now Banner (KMCLU Study Hub) -->
+  <div class="explore-banner" id="exploreBanner">
+    <div class="explore-row">
+      <div class="explore-left">
+        <div class="explore-kicker" id="expKicker">KMCLU STUDY HUB • NOW LIVE!</div>
+        <div class="explore-title" id="expTitle">All-In-One Study Companion</div>
+        <div class="explore-points" id="expPoints">
+          <span>✓ PDF Notes</span>
+          <span>✓ Mock Tests</span>
+          <span>✓ Timetables</span>
+        </div>
+        <button type="button" class="explore-btn" id="expActionBtn" onclick="openExploreSlide()">Explore Now →</button>
+      </div>
+      <div class="explore-art" id="expArt">
+        <span>🎓</span>
+        <small>STUDY HUB</small>
+      </div>
+    </div>
+    <div class="explore-dots">
+      <button type="button" class="exp-dot active" onclick="setExploreSlide(0)" aria-label="Slide 1"></button>
+      <button type="button" class="exp-dot" onclick="setExploreSlide(1)" aria-label="Slide 2"></button>
+      <button type="button" class="exp-dot" onclick="setExploreSlide(2)" aria-label="Slide 3"></button>
+    </div>
+  </div>
+    <!-- 4. Core Services (Colorful + Timetable Connected) -->
   <div class="sec-title">Core Services</div>
   <div class="services-grid">
-    <div class="service-card" id="cardMarket" onclick="window.location.href='market.html'">
+    <div class="service-card c-market" id="cardMarket" onclick="window.location.href='market.html'">
+      <span class="card-tag">Market</span>
       <span class="icon">📚</span>
       <h3>Buy &amp; Sell</h3>
       <p>5 Photos Zoom &amp; In-App Chat</p>
     </div>
-    <div class="service-card" id="cardRooms" onclick="window.location.href='rooms.html'">
+    <div class="service-card c-rooms" id="cardRooms" onclick="window.location.href='rooms.html'">
       <span class="icon">🏠</span>
       <h3>Find Room / PG</h3>
       <p>5 Photos Zoom &amp; Campus Chat</p>
     </div>
-    <div class="service-card" id="cardCalc" onclick="window.location.href='calculattor.html'">
+    <div class="service-card c-calc" id="cardCalc" onclick="window.location.href='calculattor.html'">
       <span class="icon">🧮</span>
       <h3>Calculator &amp; Tools</h3>
       <p>CGPA &amp; Attendance Tracker</p>
     </div>
-    <div class="service-card study-accent" id="cardNotes" onclick="window.location.href='notes.html'">
+    <div class="service-card c-notes study-accent" id="cardNotes" onclick="window.location.href='notes.html'">
       <span class="icon">📘</span>
       <h3>Notes &amp; PDF Hub</h3>
       <p>Dept, Course &amp; Branch Notes, PYQs</p>
     </div>
-    <div class="service-card highlight" id="cardDocs" onclick="window.location.href='assignments.html'">
+    <div class="service-card c-docs highlight" id="cardDocs" onclick="window.location.href='assignments.html'">
       <span class="icon">📂</span>
       <h3>Assign. &amp; Practical</h3>
       <p>Branch-wise Assignment, Practical, PDF</p>
     </div>
-    <div class="service-card mock-accent" id="cardMock" onclick="window.location.href='mocktests.html'">
+    <div class="service-card c-mock mock-accent" id="cardMock" onclick="window.location.href='mocktests.html'">
       <span class="icon">📝</span>
       <h3>Mock Tests</h3>
       <p>Course &amp; Branch MCQ Practice Tests</p>
     </div>
-     <div
-   class="service-card"
-   id="cardSyllabus"
-   onclick="window.location.href='syllabus.html'"
-   style="grid-column: 1 / -1; border-color: rgba(251, 146, 60, 0.55); background: linear-gradient(135deg, rgba(234, 88, 12, 0.24), rgba(30, 58, 138, 0.42));"
- >
-   <span class="icon">📋</span>
-   <h3>Syllabus &amp; Course Notifications</h3>
-   <p>Dept, Course, Specialization &amp; Unit-wise Admin Alerts</p>
- </div>
- 
+
+    <!-- Connected Timetable & Exams Page -->
+    <div class="service-card c-timetable" id="cardTimetable" onclick="window.location.href='timetable.html'">
+      <span class="card-tag">PDF / Photo</span>
+      <span class="icon">📅</span>
+      <h3>Timetable &amp; Exams</h3>
+      <p>Class-wise Routine, Exam Datesheet &amp; Admin/CR Official Uploads</p>
+    </div>
+
+    <div class="service-card c-syllabus" id="cardSyllabus" onclick="window.location.href='syllabus.html'">
+      <span class="icon">📋</span>
+      <h3>Syllabus &amp; Course Notifications</h3>
+      <p>Dept, Course, Specialization &amp; Unit-wise Admin Alerts</p>
+    </div>
+
     <div class="service-card group-accent" id="cardStudyGroup" onclick="window.location.href='groupstudy.html'">
       <span class="icon">👥</span>
       <h3>Group Study &amp; Doubt Solving Hub</h3>
@@ -660,6 +911,55 @@ uujjujjujjujjujj<html lang="en">
       <button type="button" class="gold-btn" onclick="saveAdminSchedule()">Save Update</button>
     </div>
   </div>
+  <!-- MODAL 0A: Notifications Bar / Panel -->
+  <div id="notifModal" class="hub-modal" onclick="if(event.target===this) closeHub('notifModal')">
+    <div class="hub-box">
+      <div class="hub-head">
+        <h3>🔔 Campus Notifications</h3>
+        <button type="button" class="close-x" onclick="closeHub('notifModal')">✕</button>
+      </div>
+      <div id="notifListBody"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+        <button type="button" class="blue-btn" onclick="markAllNotifsRead()">✓ Mark Read</button>
+        <button type="button" class="gold-btn" onclick="window.location.href='notices.html'">All Notices →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 0B: Settings Panel -->
+  <div id="settingsModal" class="hub-modal" onclick="if(event.target===this) closeHub('settingsModal')">
+    <div class="hub-box">
+      <div class="hub-head">
+        <h3>⚙️ Dashboard Settings</h3>
+        <button type="button" class="close-x" onclick="closeHub('settingsModal')">✕</button>
+      </div>
+
+      <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">Dashboard Color Style chunein:</p>
+      <div class="theme-chip-row">
+        <button type="button" class="theme-chip active" id="themeBtnColorful" onclick="setDashTheme('colorful')">🎨 Colorful Glow</button>
+        <button type="button" class="theme-chip" id="themeBtnClassic" onclick="setDashTheme('classic')">🌌 Classic Navy</button>
+      </div>
+
+      <div class="set-row">
+        <div><b>📷 Profile Photo</b><br><small style="color:#94a3b8;">Apna avatar photo badlein</small></div>
+        <button type="button" class="sos-call" onclick="closeHub('settingsModal'); document.getElementById('avatarFileInput').click();">Change</button>
+      </div>
+      <div class="set-row">
+        <div><b>🚌 Bus / Hostel Route</b><br><small style="color:#94a3b8;">Quick stat update karein</small></div>
+        <button type="button" class="sos-call" onclick="closeHub('settingsModal'); changeBus();">Edit</button>
+      </div>
+      <div class="set-row">
+        <div><b>📅 Timetable &amp; Exams</b><br><small style="color:#94a3b8;">Class routine aur datesheet kholein</small></div>
+        <button type="button" class="sos-call" onclick="window.location.href='timetable.html'">Open</button>
+      </div>
+      <div class="set-row">
+        <div><b>🔄 Reset Saved Class</b><br><small style="color:#94a3b8;">Timetable ki saved class clear karein</small></div>
+        <button type="button" class="sos-call" style="background:#f59e0b;" onclick="resetSavedTimetableClass()">Reset</button>
+      </div>
+      <button type="button" class="blue-btn" style="margin-top:4px;" onclick="window.location.href='profile.html'">👤 Full Profile Settings →</button>
+    </div>
+  </div>
+
   <!-- MODAL 1: Results & UP Scholarship Portal Launcher -->
   <div id="portalModal" class="hub-modal" onclick="if(event.target===this) closeHub('portalModal')">
     <div class="hub-box">
@@ -747,7 +1047,6 @@ uujjujjujjujjujj<html lang="en">
     <div class="nav-item" id="navCommunity" onclick="window.location.href='groupstudy.html'"><span>👥</span>Group Study</div>
     <div class="nav-item" id="navProfile" onclick="window.location.href='profile.html'"><span>👤</span>Profile</div>
   </div>
-
   <script>
     // ================= 1. CONFIG & SAFE HELPERS =================
     const ADMIN_PIN = "2026";
@@ -761,6 +1060,15 @@ uujjujjujjujjujj<html lang="en">
       } catch (e) {
         return fallback;
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     // ================= 2. LOGIN SESSION SYNC (login.html -> dashboard.html) =================
@@ -789,7 +1097,6 @@ uujjujjujjujjujj<html lang="en">
     let isLoggedIn = Boolean(currentUser) || localStorage.getItem("profileCompleted") === "true";
     let isGuest = !isLoggedIn && localStorage.getItem("guestMode") === "true";
 
-    // Logged-in user milte hi Guest Flag hatayein aur profile keys sync karein
     if (currentUser) {
       isLoggedIn = true;
       isGuest = false;
@@ -817,7 +1124,6 @@ uujjujjujjujjujj<html lang="en">
       window.location.replace("login.html");
     }
 
-    // Student Profile Card Populate
     const sName = (currentUser && currentUser.name) || localStorage.getItem("studentName") || "KMCLU Student";
     const sMobile = (currentUser && currentUser.mobile) || localStorage.getItem("studentMobile") || "";
     const sDept = (currentUser && currentUser.department) || localStorage.getItem("studentDept") || "";
@@ -854,7 +1160,153 @@ uujjujjujjujjujj<html lang="en">
       } catch (e) {}
       window.location.href = "LAXEY.html";
     }
-    // ================= 3. STATS, NOTICES & MARKET COUNT SYNC =================
+
+    // ================= 3. EXPLORE NOW BANNER SLIDER =================
+    const exploreSlides = [
+      {
+        kicker: "KMCLU STUDY HUB • NOW LIVE!",
+        title: "All-In-One Study Companion",
+        points: ["✓ PDF Notes", "✓ Mock Tests", "✓ PYQs"],
+        btn: "Explore Now →",
+        icon: "🎓",
+        artTag: "STUDY HUB",
+        bg: "linear-gradient(125deg, #b45309 0%, #7c3aed 48%, #0284c7 100%)",
+        href: "notes.html"
+      },
+      {
+        kicker: "CLASS TIMETABLE • NEW!",
+        title: "Class-Wise Routine & Exam Datesheet",
+        points: ["✓ Photo & PDF", "✓ Full Zoom", "✓ Admin/CR Lock"],
+        btn: "Open Timetable →",
+        icon: "📅",
+        artTag: "TIMETABLE",
+        bg: "linear-gradient(125deg, #047857 0%, #0284c7 52%, #4f46e5 100%)",
+        href: "timetable.html"
+      },
+      {
+        kicker: "KMCLU AI PRO • SMART HELP",
+        title: "Instant Doubt Solver & Notes Scan",
+        points: ["✓ AI Chat", "✓ Code Help", "✓ Image Gen"],
+        btn: "Try AI Now →",
+        icon: "🤖",
+        artTag: "AI PRO",
+        bg: "linear-gradient(125deg, #be185d 0%, #7c3aed 50%, #2563eb 100%)",
+        href: "kmclu-ai.html"
+      }
+    ];
+    let currentExploreIdx = 0;
+
+    function setExploreSlide(idx) {
+      currentExploreIdx = idx % exploreSlides.length;
+      const s = exploreSlides[currentExploreIdx];
+      document.getElementById("exploreBanner").style.background = s.bg;
+      document.getElementById("expKicker").innerText = s.kicker;
+      document.getElementById("expTitle").innerText = s.title;
+      document.getElementById("expPoints").innerHTML = s.points.map(p => `<span>${p}</span>`).join("");
+      document.getElementById("expActionBtn").innerText = s.btn;
+      document.getElementById("expArt").innerHTML = `<span>${s.icon}</span><small>${s.artTag}</small>`;
+      document.querySelectorAll(".exp-dot").forEach((d, i) => d.classList.toggle("active", i === currentExploreIdx));
+    }
+
+    function openExploreSlide() {
+      const target = exploreSlides[currentExploreIdx].href;
+      window.location.href = target;
+    }
+
+    setInterval(() => setExploreSlide(currentExploreIdx + 1), 5000);
+
+    // ================= 4. NOTIFICATIONS BAR & SETTINGS LOGIC =================
+    function buildNotifications() {
+      const list = [];
+      const notices = safeJSON("kmcluNotices", []);
+      notices.slice(0, 4).forEach(n => {
+        list.push({
+          title: "📌 " + (n.title || "Campus Notice"),
+          msg: (n.date ? n.date + " • " : "") + (n.msg || "Tap to view details"),
+          href: "notices.html"
+        });
+      });
+
+      const adminSched = safeJSON("kmcluAdminSchedule", null);
+      if (adminSched && adminSched.main) {
+        list.push({
+          title: "📢 Today's Admin Update",
+          msg: adminSched.main + (adminSched.sub ? " • " + adminSched.sub : ""),
+          href: "#schedule"
+        });
+      }
+
+      const timetables = safeJSON("kmclu_timetables_v3", []);
+      timetables.filter(t => t.tab === "official").slice(0, 2).forEach(t => {
+        list.push({
+          title: "📅 New Official Timetable: " + t.title,
+          msg: `${t.course} • ${t.branch} • ${t.sem} (${t.sec})`,
+          href: "timetable.html"
+        });
+      });
+
+      if (!list.length) {
+        list.push({
+          title: "✨ KMCLU Connect Ready Hai",
+          msg: "Ab aap Timetable & Exams (PDF/Photo) seedha dashboard se khol sakte hain.",
+          href: "timetable.html"
+        });
+      }
+      return list;
+    }
+
+    function refreshNotifBadge() {
+      const items = buildNotifications();
+      const readCount = parseInt(localStorage.getItem("kmcluNotifReadCount") || "0", 10);
+      const unread = Math.max(0, items.length - readCount);
+      const badge = document.getElementById("notifCountBadge");
+      if (unread > 0) {
+        badge.innerText = unread > 9 ? "9+" : String(unread);
+        badge.classList.add("show");
+      } else {
+        badge.classList.remove("show");
+      }
+    }
+
+    function openNotifModal() {
+      const items = buildNotifications();
+      const body = document.getElementById("notifListBody");
+      body.innerHTML = items.map(it => `
+        <div class="notif-item" onclick="${it.href === '#schedule' ? "closeHub('notifModal')" : `window.location.href='${it.href}'`}">
+          <b>${escapeHtml(it.title)}</b>
+          <small>${escapeHtml(it.msg)}</small>
+        </div>
+      `).join("");
+      document.getElementById("notifModal").style.display = "block";
+    }
+
+    function markAllNotifsRead() {
+      const items = buildNotifications();
+      localStorage.setItem("kmcluNotifReadCount", String(items.length));
+      refreshNotifBadge();
+      closeHub("notifModal");
+    }
+   function openSettingsModal() {
+      document.getElementById("settingsModal").style.display = "block";
+    }
+
+    function setDashTheme(mode) {
+      const isClassic = mode === "classic";
+      document.body.classList.toggle("theme-classic", isClassic);
+      document.getElementById("themeBtnColorful").classList.toggle("active", !isClassic);
+      document.getElementById("themeBtnClassic").classList.toggle("active", isClassic);
+      try { localStorage.setItem("kmcluDashTheme", mode); } catch (e) {}
+    }
+
+    function resetSavedTimetableClass() {
+      try { localStorage.removeItem("kmclu_my_class_v3"); } catch (e) {}
+      alert("Timetable ki saved class reset ho gayi hai.");
+    }
+
+    setDashTheme(localStorage.getItem("kmcluDashTheme") || "colorful");
+    refreshNotifBadge();
+
+    // ================= 5. STATS, NOTICES & MARKET COUNT SYNC =================
     const savedNotices = safeJSON("kmcluNotices", []);
     if (savedNotices.length > 0) {
       document.getElementById("dashNoticeTitle").innerText = savedNotices[0].title + " →";
@@ -865,13 +1317,11 @@ uujjujjujjujjujj<html lang="en">
     const attEl = document.getElementById("dashAtt");
     if (savedAtt) {
       attEl.innerText = savedAtt + "%";
-      attEl.style.color = (parseFloat(savedAtt) >= 75) ? "#4ade80" : "#ff6b6b";
     }
 
     const savedCgpa = localStorage.getItem("studentCGPA");
     if (savedCgpa) document.getElementById("dashCgpa").innerText = "⭐ " + savedCgpa;
 
-    // Fast fallback count + live IndexedDB v4 count (same DB version as kmclu-hub.js)
     const cachedCount = localStorage.getItem("kmcluMarketCount");
     if (cachedCount !== null) {
       document.getElementById("dashBooks").innerText = "📖 " + cachedCount;
@@ -915,7 +1365,7 @@ uujjujjujjujjujj<html lang="en">
       }
     }
 
-    // ================= 4. PROFILE PHOTO UPLOAD (TrebEdit Safe) =================
+    // ================= 6. PROFILE PHOTO UPLOAD =================
     function loadSavedPhoto() {
       const photo = localStorage.getItem("studentPhoto");
       const av = document.getElementById("dashAvatar");
@@ -955,7 +1405,8 @@ uujjujjujjujjujj<html lang="en">
       reader.readAsDataURL(file);
     }
     loadSavedPhoto();
-    // ================= 5. RESULTS & UP SCHOLARSHIP PORTAL HELPER =================
+
+    // ================= 7. RESULTS, SCHOLARSHIP, ADMIN SCHEDULE & SOS =================
     function copyPortalUrl(url, btn) {
       function done() {
         const old = btn.innerText;
@@ -1021,7 +1472,6 @@ uujjujjujjujjujj<html lang="en">
       document.getElementById("portalModal").style.display = "block";
     }
 
-    // ================= 6. ADMIN SCHEDULE & SOS HELPERS =================
     let isSchedAdmin = false;
     function loadAdminSchedule() {
       const data = safeJSON("kmcluAdminSchedule", null);
@@ -1070,6 +1520,7 @@ uujjujjujjujjujj<html lang="en">
         sub: subText || ("KMCLU Academic Block • " + dTag)
       }));
       loadAdminSchedule();
+      refreshNotifBadge();
       toggleSchedAdmin();
     }
     loadAdminSchedule();
@@ -1079,12 +1530,15 @@ uujjujjujjujjujj<html lang="en">
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeHub("notifModal");
+        closeHub("settingsModal");
         closeHub("portalModal");
         closeHub("sosModal");
         if (typeof kmcluDeskCloseKeyModal === "function") kmcluDeskCloseKeyModal();
       }
     });
-    // ================= 7. GUEST MODE LOCK (Sirf Get Started Preview ke liye) =================
+
+    // ================= 8. GUEST MODE LOCK =================
     if (isGuest) {
       document.getElementById("studentName").innerText = "Guest Explorer";
       document.getElementById("dashBranch").innerText = "Preview Mode • Photo tap karke badal sakte hain";
@@ -1135,9 +1589,9 @@ uujjujjujjujjujj<html lang="en">
       const outBtn = document.getElementById("topAuthBtn");
       if (outBtn) {
         outBtn.innerText = "Login / Sign Up";
-        outBtn.style.color = "#ffd54f";
-        outBtn.style.borderColor = "#ffd54f";
-        outBtn.style.background = "rgba(255, 202, 40, 0.15)";
+        outBtn.style.color = "#0f172a";
+        outBtn.style.borderColor = "#fde047";
+        outBtn.style.background = "linear-gradient(90deg, #fde047, #f59e0b)";
         lockById("topAuthBtn", "Full access");
       }
       lockById("profileCardEl", "Profile aur Digital ID dekhne");
@@ -1154,7 +1608,7 @@ uujjujjujjujjujj<html lang="en">
       lockById("navProfile", "Profile aur Digital ID kholne");
     }
 
-    // ================= 8. KMCLU AI PRO WIDGET SYNC =================
+    // ================= 9. KMCLU AI PRO WIDGET SYNC =================
     (function () {
       const KMCLU_KEY_STORAGE = "KMCLU_AI_SEPARATE_API_KEY";
       const KMCLU_AI_PAGE = "kmclu-ai.html";
@@ -1209,30 +1663,60 @@ uujjujjujjujjujj<html lang="en">
       window.addEventListener("storage", updateDeskKeyBadge);
     })();
   </script>
- <script>
-  function hideKeyButtons() {
-    const targets = ["set key", "key active", "ai ready"];
-    document.querySelectorAll("button, div, span, a").forEach((el) => {
-      if (el.querySelector("button, input, textarea")) return;
-      if (el.children.length > 3) return;
-      const text = el.textContent
-        .replace(/[^a-zA-Z ]/g, "")
-        .replace(/\s+/g, " ")
-        .trim()
-        .toLowerCase();
-      if (targets.includes(text)) {
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }
+  <script>
+    function hideKeyButtons() {
+      const targets = ["set key", "key active", "ai ready"];
+      document.querySelectorAll("button, div, span, a").forEach((el) => {
+        if (el.querySelector("button, input, textarea")) return;
+        if (el.children.length > 3) return;
+        const text = el.textContent
+          .replace(/[^a-zA-Z ]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .toLowerCase();
+        if (targets.includes(text)) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    }
 
-  hideKeyButtons();
-  new MutationObserver(hideKeyButtons).observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-</script>
+    hideKeyButtons();
+    new MutationObserver(hideKeyButtons).observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  </script>
+    <script>
+    (function () {
+      // 1. Photo upload function ko block karein
+      window.triggerPhotoUpload = function (e) {
+        if (e) e.stopPropagation();
+        return false;
+      };
+
+      // 2. Avatar par click aur camera icon hata dein
+      const avatar = document.querySelector("#profileCardEl .avatar");
+      if (avatar) {
+        avatar.removeAttribute("onclick");
+        avatar.style.pointerEvents = "none";
+        avatar.style.cursor = "default";
+        const cam = avatar.querySelector(".cam-badge");
+        if (cam) cam.style.display = "none";
+      }
+
+      // 3. File input ko disable/remove karein taaki file chooser error na aaye
+      const fileInp = document.getElementById("avatarFileInput");
+      if (fileInp) fileInp.remove();
+
+      // 4. Settings modal se bhi Profile Photo change row hide karein
+      document.querySelectorAll("#settingsModal .set-row").forEach((row) => {
+        if (row.innerHTML.includes("avatarFileInput")) {
+          row.style.display = "none";
+        }
+      });
+    })();
+  </script>
 
 </body>
 </html>
