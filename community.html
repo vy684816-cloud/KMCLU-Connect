@@ -602,6 +602,11 @@
 
     showPosts();
   </script>
+<script type="module">
+  import { auth, db } from "./firebase-init.js";
+
+  console.log("Firebase connected:", auth.app.options.projectId);
+</script>
 
 </body>
 </html>
