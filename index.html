@@ -15,5 +15,11 @@
 </head>
 <body style="background:#040b1a; color:#ffca28; font-family:Arial,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0;">
   <p>Loading KMCLU Campus Hub...</p>
+  <script type="module">
+  import { auth, db } from "./firebase-init.js";
+
+  console.log("Firebase connected:", auth.app.options.projectId);
+</script>
+
 </body>
 </html>
