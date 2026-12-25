@@ -245,39 +245,39 @@
   <div id="noticeList"></div>
 
   <script>
-    // APNA SECRET ADMIN PIN YAHAN BADAL SAKTE HAIN
-    const ADMIN_PIN = "2026";
 
     let isAdmin = false;
     let currentCat = "All";
     let notices = JSON.parse(localStorage.getItem("kmcluNotices")) || [];
 
+
+    
     // 1. Admin Mode Lock / Unlock
     function toggleAdmin() {
       let postBtn = document.getElementById("adminPostBtn");
       let lockBtn = document.getElementById("adminLockBtn");
       let formBox = document.getElementById("noticeForm");
 
-      if (!isAdmin) {
-        let pin = prompt("Admin PIN dalein:");
-        if (pin === null) return;
-        if (pin === ADMIN_PIN) {
-          isAdmin = true;
-          postBtn.style.display = "inline-block";
-          lockBtn.innerText = "🔓";
-          lockBtn.classList.add("unlocked");
-          showNotices();
-        } else {
-          alert("Galat PIN! Sirf Admin hi notice post kar sakte hain.");
-        }
+            if (lockBtn) lockBtn.style.display = "none";
+
+      const live = window.KMCLU_LIVE;
+      const canUpload = Boolean(
+        live && (
+          live.isSuperAdmin ||
+          (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+        )
+      );
+
+      if (canUpload) {
+        isAdmin = true;
+        if (postBtn) postBtn.style.display = "inline-block";
       } else {
         isAdmin = false;
-        postBtn.style.display = "none";
-        formBox.style.display = "none";
-        lockBtn.innerText = "🔒";
-        lockBtn.classList.remove("unlocked");
-        showNotices();
+        if (postBtn) postBtn.style.display = "none";
+        if (formBox) formBox.style.display = "none";
       }
+      if (typeof showNotices === "function") showNotices();
+
     }
 
     // 2. Notice Form kholna / band karna
