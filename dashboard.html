@@ -1746,6 +1746,60 @@
   console.log("Firebase connected:", auth.app.options.projectId);
 </script>
 <script type="module" src="./kmclu-live.js"></script>
+<script type="module" src="./kmclu-live.js"></script>
+<script>
+  (function () {
+    const ADMIN_PAGE = "admin.html";
+
+    function renderAdminDashboardCard(live) {
+      let card = document.getElementById("kmcluSuperAdminBanner");
+      const isAdmin = Boolean(live && live.isSuperAdmin);
+
+      if (!isAdmin) {
+        if (card) card.remove();
+        return;
+      }
+
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "kmcluSuperAdminBanner";
+        card.style.cssText =
+          "margin:12px 14px 4px;padding:14px 16px;border-radius:16px;" +
+          "background:linear-gradient(135deg,#6d28d9,#4f46e5,#2563eb);" +
+          "color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;" +
+          "box-shadow:0 8px 22px rgba(79,70,229,0.45);border:1px solid rgba(255,255,255,0.25);" +
+          "cursor:pointer;font-family:'Segoe UI',system-ui,sans-serif;";
+        card.innerHTML =
+          "<div>" +
+            "<div style='font-size:14.5px;font-weight:800;'>👑 Super Admin Panel</div>" +
+            "<div style='font-size:11.5px;opacity:0.9;margin-top:2px;'>Users, Professors, Reports &amp; Live Controls manage karein</div>" +
+          "</div>" +
+          "<span style='background:#ffca28;color:#0b1633;font-weight:800;font-size:12px;padding:7px 12px;border-radius:999px;white-space:nowrap;'>Open &rarr;</span>";
+        card.onclick = () => { window.location.href = ADMIN_PAGE; };
+
+        const firstEl = document.body.firstElementChild;
+        if (firstEl && firstEl.nextSibling) {
+          document.body.insertBefore(card, firstEl.nextSibling);
+        } else {
+          document.body.prepend(card);
+        }
+      }
+    }
+
+    if (typeof window.toggleAdmin !== "function") {
+      window.toggleAdmin = function () {
+        if (window.KMCLU_LIVE && window.KMCLU_LIVE.isSuperAdmin) {
+          window.location.href = ADMIN_PAGE;
+        } else {
+          alert("🚫 Sirf Super Admin hi Admin Panel khol sakte hain.");
+        }
+      };
+    }
+
+    renderAdminDashboardCard(window.KMCLU_LIVE);
+    window.addEventListener("kmclu:live-update", (e) => renderAdminDashboardCard(e.detail));
+  })();
+</script>
 
 </body>
 </html>
