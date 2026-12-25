@@ -161,42 +161,53 @@
       renderNotifs();
     }
 
-    function toggleAdmin() {
+         function syncDirectUploadAccess(live) {
       const btn = document.getElementById("lockBtn");
       const addBtn = document.getElementById("addBtn");
       const form = document.getElementById("notifForm");
 
-      if (!isAdmin) {
-        const pin = prompt("Admin PIN dalein:");
-        if (pin === null) return;
-        if (pin === ADMIN_PIN) {
-          isAdmin = true;
-          btn.innerText = "🔓";
-          btn.classList.add("unlocked");
-          addBtn.style.display = "inline-block";
-          setCascadeValues("snDept", "snCourse", "snBranch", "snSem",
-            document.getElementById("sfDept").value,
-            document.getElementById("sfCourse").value,
-            document.getElementById("sfBranch").value,
-            document.getElementById("sfSem").value);
-          renderNotifs();
-        } else {
-          alert("Galat PIN! Sirf Admin hi syllabus notification de sakta hai.");
-        }
+      if (btn) btn.style.display = "none";
+
+      const canUpload = Boolean(
+        live && (
+          live.isSuperAdmin ||
+          (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+        )
+      );
+
+      if (canUpload) {
+        isAdmin = true;
+        if (addBtn) addBtn.style.display = "inline-block";
       } else {
         isAdmin = false;
-        btn.innerText = "🔒";
-        btn.classList.remove("unlocked");
-        addBtn.style.display = "none";
-        form.style.display = "none";
-        renderNotifs();
+        if (addBtn) addBtn.style.display = "none";
+        if (form) form.style.display = "none";
       }
+      if (typeof renderNotifs === "function") renderNotifs();
+    }
+
+    function toggleAdmin() {
+      syncDirectUploadAccess(window.KMCLU_LIVE);
     }
 
     function toggleForm() {
+      if (!isAdmin) return;
       const f = document.getElementById("notifForm");
-      f.style.display = (f.style.display === "block") ? "none" : "block";
+      const isOpening = f.style.display !== "block";
+      f.style.display = isOpening ? "block" : "none";
+      if (isOpening) {
+        setCascadeValues(
+          "snDept", "snCourse", "snBranch", "snSem",
+          document.getElementById("sfDept").value,
+          document.getElementById("sfCourse").value,
+          document.getElementById("sfBranch").value,
+          document.getElementById("sfSem").value
+        );
+      }
     }
+
+    syncDirectUploadAccess(window.KMCLU_LIVE);
+    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
 
     function filterType(type, btn) {
       currentType = type;
