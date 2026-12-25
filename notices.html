@@ -279,6 +279,8 @@
       if (typeof showNotices === "function") showNotices();
 
     }
+setTimeout(() => toggleAdmin(), 0);
+window.addEventListener("kmclu:live-update", () => toggleAdmin());
 
     // 2. Notice Form kholna / band karna
     function toggleNoticeForm() {
