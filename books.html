@@ -880,14 +880,19 @@
     function updateAdminUI() {
       const upBtn = document.getElementById("adminUploadBtn");
       const lockBtn = document.getElementById("adminLockBtn");
-      if (isAdminUnlocked) {
-        upBtn.textContent = "🔓 + Upload Book";
-        upBtn.classList.add("unlocked");
-        lockBtn.style.display = "inline-block";
-      } else {
-        upBtn.textContent = "🔒 Admin Upload";
-        upBtn.classList.remove("unlocked");
-        lockBtn.style.display = "none";
+        if (lockBtn) lockBtn.style.display = "none";
+  if (isAdminUnlocked) {
+    if (upBtn) {
+      upBtn.style.display = "inline-block";
+      upBtn.textContent = "+ Upload Book";
+      upBtn.classList.add("unlocked");
+    }
+  } else {
+    if (upBtn) {
+      upBtn.style.display = "none";
+      upBtn.classList.remove("unlocked");
+    }
+
         document.getElementById("uploadFormBox").classList.remove("open");
       }
       renderBooks();
