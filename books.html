@@ -901,38 +901,40 @@
     function onUploadBtnClick() {
       if (isAdminUnlocked) {
         document.getElementById("uploadFormBox").classList.toggle("open");
-      } else {
-        document.getElementById("adminPinInput").value = "";
-        document.getElementById("adminPinErr").textContent = "";
-        document.getElementById("adminPinModal").classList.add("open");
-        setTimeout(() => document.getElementById("adminPinInput").focus(), 120);
-      }
+        } else {
+    alert("🚫 Sirf Super Admin ya Professor hi book upload kar sakte hain.");
+  }
+
     }
 
     function closePinModal() {
       document.getElementById("adminPinModal").classList.remove("open");
     }
 
-    function verifyAdminPin() {
-      const entered = (document.getElementById("adminPinInput").value || "").trim();
-      if (entered === ADMIN_BOOK_PIN) {
-        isAdminUnlocked = true;
-        sessionStorage.setItem("kmclu_books_admin_unlocked", "1");
-        closePinModal();
-        updateAdminUI();
-        document.getElementById("uploadFormBox").classList.add("open");
-      } else {
-        document.getElementById("adminPinErr").textContent = "❌ Galat PIN! Sirf Admin upload kar sakta hai.";
-        document.getElementById("adminPinInput").value = "";
-        document.getElementById("adminPinInput").focus();
-      }
-    }
+    function syncBooksUploadAccess(live) {
+  const canUpload = Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+  isAdminUnlocked = canUpload;
+  if (typeof closePinModal === "function") closePinModal();
+  if (typeof updateAdminUI === "function") updateAdminUI();
+}
 
-    function lockAdminMode() {
-      isAdminUnlocked = false;
-      sessionStorage.removeItem("kmclu_books_admin_unlocked");
-      updateAdminUI();
-    }
+function verifyAdminPin() {
+  if (typeof closePinModal === "function") closePinModal();
+  syncBooksUploadAccess(window.KMCLU_LIVE);
+}
+
+function lockAdminMode() {
+  syncBooksUploadAccess(window.KMCLU_LIVE);
+}
+
+setTimeout(() => syncBooksUploadAccess(window.KMCLU_LIVE), 0);
+window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.detail));
+
 
     function goBackBooks() {
       if (document.getElementById("pdfViewerModal").classList.contains("open")) {
