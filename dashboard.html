@@ -1523,6 +1523,23 @@
     alert("🚫 Sirf Super Admin ya Professor hi schedule update kar sakte hain.");
     return;
   }
+     function syncSchedBtnVisibility() {
+  const btn = document.getElementById("schedLockBtn");
+  if (!btn) return;
+  const live = window.KMCLU_LIVE;
+  const canEdit = Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+  btn.style.display = canEdit ? "inline-flex" : "none";
+}
+syncSchedBtnVisibility();
+window.addEventListener("load", syncSchedBtnVisibility);
+setTimeout(syncSchedBtnVisibility, 1000);
+setTimeout(syncSchedBtnVisibility, 2500);
+
 
   if (!isSchedAdmin) {
     isSchedAdmin = true;
