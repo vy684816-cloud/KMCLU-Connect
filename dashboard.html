@@ -1072,7 +1072,7 @@
   </div>
   <script>
     // ================= 1. CONFIG & SAFE HELPERS =================
-    const ADMIN_PIN = "2026";
+   
     const ACTIVE_USER_KEY = "kmclu_current_user";
     const WINDOW_SESSION_PREFIX = "KMCLU_SESSION:";
 
@@ -1508,29 +1508,38 @@
     }
 
     function toggleSchedAdmin() {
-      const btn = document.getElementById("schedLockBtn");
-      const form = document.getElementById("schedAdminForm");
-      if (!isSchedAdmin) {
-        const pin = prompt("Admin PIN dalein:");
-        if (pin === null) return;
-        if (pin === ADMIN_PIN) {
-          isSchedAdmin = true;
-          btn.innerText = "🔓 Unlock";
-          btn.classList.add("unlocked");
-          form.style.display = "block";
-          const data = safeJSON("kmcluAdminSchedule", {});
-          document.getElementById("schedMainInput").value = data.main || "";
-          document.getElementById("schedSubInput").value = data.sub || "";
-        } else {
-          alert("Galat PIN! Sirf Admin hi update de sakta hai.");
-        }
-      } else {
-        isSchedAdmin = false;
-        btn.innerText = "🔒 Admin";
-        btn.classList.remove("unlocked");
-        form.style.display = "none";
-      }
-    }
+  const btn = document.getElementById("schedLockBtn");
+  const form = document.getElementById("schedAdminForm");
+  const live = window.KMCLU_LIVE;
+
+  const canEdit = Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+
+  if (!canEdit) {
+    alert("🚫 Sirf Super Admin ya Professor hi schedule update kar sakte hain.");
+    return;
+  }
+
+  if (!isSchedAdmin) {
+    isSchedAdmin = true;
+    if (btn) btn.innerText = "🔓 Unlock";
+    if (btn) btn.classList.add("unlocked");
+    if (form) form.style.display = "block";
+    const data = safeJSON("kmcluAdminSchedule", {});
+    document.getElementById("schedMainInput").value = data?.main || "";
+    document.getElementById("schedSubInput").value = data?.sub || "";
+  } else {
+    isSchedAdmin = false;
+    if (btn) btn.innerText = "🔒 Admin";
+    if (btn) btn.classList.remove("unlocked");
+    if (form) form.style.display = "none";
+  }
+}
+
 
     function saveAdminSchedule() {
       if (!isSchedAdmin) return;
