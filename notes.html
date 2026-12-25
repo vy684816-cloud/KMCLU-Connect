@@ -86,31 +86,54 @@
       setCascadeValues("nfDept", "nfCourse", "nfBranch", "nfSem", "All", "All", "All", "All");
       renderNotes();
     }
-    function toggleAdmin() {
-      const btn = document.getElementById("lockBtn");
-      const addBtn = document.getElementById("addBtn");
-      const form = document.getElementById("uploadForm");
-      if (!isAdmin) {
-        if (prompt("Admin PIN dalein:") === ADMIN_PIN) {
-          isAdmin = true;
-          btn.innerText = "🔓"; btn.classList.add("unlocked");
-          addBtn.style.display = "inline-block";
-          setCascadeValues("nDept", "nCourse", "nBranch", "nSem",
-            document.getElementById("nfDept").value, document.getElementById("nfCourse").value,
-            document.getElementById("nfBranch").value, document.getElementById("nfSem").value);
-          renderNotes();
-        } else alert("Galat PIN!");
-      } else {
-        isAdmin = false;
-        btn.innerText = "🔒"; btn.classList.remove("unlocked");
-        addBtn.style.display = "none"; form.style.display = "none";
-        renderNotes();
-      }
-    }
-    function toggleForm() {
-      const f = document.getElementById("uploadForm");
-      f.style.display = (f.style.display === "block") ? "none" : "block";
-    }
+    function syncDirectUploadAccess(live) {
+  const btn = document.getElementById("lockBtn");
+  const addBtn = document.getElementById("addBtn");
+  const form = document.getElementById("uploadForm");
+
+  if (btn) btn.style.display = "none";
+
+  const canUpload = Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+
+  if (canUpload) {
+    isAdmin = true;
+    if (addBtn) addBtn.style.display = "inline-block";
+  } else {
+    isAdmin = false;
+    if (addBtn) addBtn.style.display = "none";
+    if (form) form.style.display = "none";
+  }
+  if (typeof renderNotes === "function") renderNotes();
+}
+
+function toggleAdmin() {
+  syncDirectUploadAccess(window.KMCLU_LIVE);
+}
+
+function toggleForm() {
+  if (!isAdmin) return;
+  const f = document.getElementById("uploadForm");
+  const isOpening = f.style.display !== "block";
+  f.style.display = isOpening ? "block" : "none";
+  if (isOpening) {
+    setCascadeValues(
+      "nDept", "nCourse", "nBranch", "nSem",
+      document.getElementById("nfDept")?.value || "All",
+      document.getElementById("nfCourse")?.value || "All",
+      document.getElementById("nfBranch")?.value || "All",
+      document.getElementById("nfSem")?.value || "All"
+    );
+  }
+}
+
+setTimeout(() => syncDirectUploadAccess(window.KMCLU_LIVE), 0);
+window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
+
     function filterCat(cat, btn) {
       currentCat = cat;
       document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
