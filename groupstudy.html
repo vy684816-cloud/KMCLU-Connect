@@ -49,38 +49,94 @@
       </label>
 
       <label class="file-pick-lbl" style="border-color:rgba(255,213,79,0.55); color:#fde68a;">
-        <span id="sgPdfLbl">📄 Question / Notes PDF chunein (Optional)</span>
-        <input type="file" id="sgPdfInput" accept="application/pdf,.pdf" onchange="document.getElementById('sgPdfLbl').innerText = this.files[0] ? ('✓ PDF: ' + this.files[0].name) : '📄 Question / Notes PDF chunein (Optional)'">
+        <span id="sgPdfLbl">📄 Question / Notes PDF chunein (Optional, max 450 KB)</span>
+        <input type="file" id="sgPdfInput" accept="application/pdf,.pdf" onchange="document.getElementById('sgPdfLbl').innerText = this.files[0] ? ('✓ PDF: ' + this.files[0].name) : '📄 Question / Notes PDF chunein (Optional, max 450 KB)'">
       </label>
 
-      <button type="button" class="gold-btn" onclick="publishPost()">Post in Group Study</button>
+      <button type="button" id="sgPostBtn" class="gold-btn" onclick="publishPost()">Post in Group Study</button>
     </div>
 
-    <div id="sgList"></div>
+    <div id="sgList">
+      <div class="empty-msg">⏳ Live Group Study load ho raha hai...</div>
+    </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      arrayUnion,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
     const student = getKmcluStudent();
     let allPosts = [];
+    let isLoaded = false;
 
     initAcademicCascade("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", renderPosts);
     initAcademicCascade("sgDept", "sgCourse", "sgBranch", "sgSem", null);
+
+    function getActiveUserInfo() {
+      const uid = live.user ? live.user.uid : "";
+      const name =
+        (live.profile && live.profile.name) ||
+        (live.user && live.user.displayName) ||
+        student.name ||
+        "Student";
+      return { uid, name };
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("File read error."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
 
     function applyMine() {
       setCascadeValues("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", student.dept, student.course, student.branch, student.sem);
       renderPosts();
     }
+
     function resetFilter() {
       setCascadeValues("sgfDept", "sgfCourse", "sgfBranch", "sgfSem", "All", "All", "All", "All");
       renderPosts();
     }
+
     function togglePostForm() {
       const f = document.getElementById("postForm");
       f.style.display = (f.style.display === "block") ? "none" : "block";
     }
 
     async function publishPost() {
+      if (!live.user) {
+        if (confirm("Doubt post karne ke liye pehle Login karein. Login page kholein?")) {
+          window.location.href = "login.html";
+        }
+        return;
+      }
+
       const dept = document.getElementById("sgDept").value;
       const course = document.getElementById("sgCourse").value;
       const branch = document.getElementById("sgBranch").value;
@@ -90,163 +146,283 @@
       const photoFile = document.getElementById("sgPhotoInput").files[0];
       const pdfFile = document.getElementById("sgPdfInput").files[0];
 
-      if (!question && !photoFile && !pdfFile) return alert("Question likhein, photo chunein, ya PDF upload karein!");
-
-      let photoData = "";
-      if (photoFile) {
-        try { photoData = await compressImageToDataURL(photoFile, 950, 0.8); }
-        catch (err) { return alert(err.message || "Photo upload error."); }
+      if (!question && !photoFile && !pdfFile) {
+        return alert("Question likhein, photo chunein, ya PDF upload karein!");
       }
 
-      const post = {
-        id: Date.now(), dept, course, branch, sem,
-        subject: subject || "Group Study Doubt",
-        question: question || "Is photo / PDF ka solution bata dein.",
-        photo: photoData,
-        pdfBlob: pdfFile || null,
-        pdfName: pdfFile ? pdfFile.name : "",
-        authorId: student.id,
-        authorName: student.name,
-        createdAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
-        replies: []
-      };
+      if (pdfFile && pdfFile.size > 450 * 1024) {
+        return alert("PDF 450 KB se badi hai. Chhoti PDF upload karein ya question text/photo dal dein.");
+      }
 
-      openCampusDB(db => {
-        const tx = db.transaction("studyGroup", "readwrite");
-        tx.objectStore("studyGroup").add(post);
-        tx.oncomplete = () => {
-          document.getElementById("sgSubject").value = "";
-          document.getElementById("sgQuestion").value = "";
-          document.getElementById("sgPhotoInput").value = "";
-          document.getElementById("sgPdfInput").value = "";
-          document.getElementById("sgPhotoLbl").innerText = "📷 Question ki Photo chunein (Optional)";
-          document.getElementById("sgPdfLbl").innerText = "📄 Question / Notes PDF chunein (Optional)";
-          togglePostForm();
-          loadPosts();
+      const postBtn = document.getElementById("sgPostBtn");
+      postBtn.disabled = true;
+      postBtn.textContent = "Posting Live...";
+
+      try {
+        let photoData = "";
+        if (photoFile) {
+          photoData = await compressImageToDataURL(photoFile, 800, 0.65);
+        }
+
+        let pdfData = "";
+        if (pdfFile) {
+          pdfData = await fileToDataURL(pdfFile);
+        }
+
+        const totalSize = photoData.length + pdfData.length;
+        if (totalSize > 900000) {
+          throw new Error("Photo aur PDF milakar file size zyada ho raha hai. Ek time par chhoti file bhejein.");
+        }
+
+        const me = getActiveUserInfo();
+        const post = {
+          dept,
+          course,
+          branch,
+          sem,
+          subject: subject || "Group Study Doubt",
+          question: question || "Is photo / PDF ka solution bata dein.",
+          photo: photoData,
+          pdfData,
+          pdfName: pdfFile ? pdfFile.name : "",
+          authorUid: me.uid,
+          authorId: student.id,
+          authorName: me.name,
+          createdAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp(),
+          replies: []
         };
-      });
-    }
 
-    function loadPosts() {
-      openCampusDB(db => {
-        const req = db.transaction("studyGroup", "readonly").objectStore("studyGroup").getAll();
-        req.onsuccess = () => { allPosts = req.result.reverse(); renderPosts(); };
-      });
+        await addDoc(collection(db, "studyGroup"), post);
+
+        document.getElementById("sgSubject").value = "";
+        document.getElementById("sgQuestion").value = "";
+        document.getElementById("sgPhotoInput").value = "";
+        document.getElementById("sgPdfInput").value = "";
+        document.getElementById("sgPhotoLbl").innerText = "📷 Question ki Photo chunein (Optional)";
+        document.getElementById("sgPdfLbl").innerText = "📄 Question / Notes PDF chunein (Optional, max 450 KB)";
+        togglePostForm();
+      } catch (err) {
+        console.error("Post error:", err);
+        alert("Post fail ho gaya: " + (err.message || "Firebase permission check karein."));
+      } finally {
+        postBtn.disabled = false;
+        postBtn.textContent = "Post in Group Study";
+      }
     }
 
     function openPostPhoto(id) {
       const p = allPosts.find(x => x.id === id);
       if (p && p.photo) openPhotoViewer([p.photo], 0, p.subject);
     }
+
     function openReplyPhoto(id, rIdx) {
       const p = allPosts.find(x => x.id === id);
       if (p && p.replies && p.replies[rIdx] && p.replies[rIdx].photo) {
         openPhotoViewer([p.replies[rIdx].photo], 0, "Solution — " + p.subject);
       }
     }
+
     function openPostPdf(id) {
       const p = allPosts.find(x => x.id === id);
-      if (p && p.pdfBlob) openBlobOrLink(p.pdfBlob, "", p.pdfName || "study-doubt.pdf");
+      if (!p || !p.pdfData) return;
+      try {
+        const blob = dataURLtoBlob(p.pdfData);
+        openBlobOrLink(blob, "", p.pdfName || "study-doubt.pdf");
+      } catch (err) {
+        alert("PDF open nahi ho payi.");
+      }
     }
 
-    async function sendReply(postId) {
+    async function sendReply(postId, btnEl) {
+      if (!live.user) {
+        if (confirm("Answer bhejne ke liye pehle Login karein. Login page kholein?")) {
+          window.location.href = "login.html";
+        }
+        return;
+      }
+
       const inp = document.getElementById("sgReplyInp_" + postId);
       const fileInp = document.getElementById("sgReplyFile_" + postId);
+      const camLbl = document.getElementById("sgCamLbl_" + postId);
       const text = inp ? inp.value.trim() : "";
       const file = (fileInp && fileInp.files) ? fileInp.files[0] : null;
       if (!text && !file) return alert("Jawab likhein ya solution photo chunein!");
 
-      const post = allPosts.find(x => x.id === postId);
-      if (!post) return;
-      if (!Array.isArray(post.replies)) post.replies = [];
-
-      let solPhoto = "";
-      if (file) {
-        try { solPhoto = await compressImageToDataURL(file, 900, 0.78); }
-        catch (err) { return alert(err.message || "Sirf JPG/PNG photo attach karein."); }
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
       }
 
-      post.replies.push({
-        id: Date.now(), senderId: student.id, senderName: student.name,
-        text: text || "Solution photo attached:", photo: solPhoto,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
+      try {
+        let solPhoto = "";
+        if (file) {
+          solPhoto = await compressImageToDataURL(file, 650, 0.58);
+        }
 
-      openCampusDB(db => {
-        const tx = db.transaction("studyGroup", "readwrite");
-        tx.objectStore("studyGroup").put(post);
-        tx.oncomplete = () => loadPosts();
-      });
+        const me = getActiveUserInfo();
+        const newReply = {
+          id: Date.now(),
+          senderUid: me.uid,
+          senderName: me.name,
+          text: text || "Solution photo attached:",
+          photo: solPhoto,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        };
+
+        // Live re-render se pehle input clear karein taki purana text wapas na bhare
+        if (inp) inp.value = "";
+        if (fileInp) fileInp.value = "";
+        if (camLbl) camLbl.classList.remove("unlocked");
+
+        await updateDoc(doc(db, "studyGroup", postId), {
+          replies: arrayUnion(newReply)
+        });
+      } catch (err) {
+        console.error("Reply error:", err);
+        const curInp = document.getElementById("sgReplyInp_" + postId);
+        if (curInp && !curInp.value) curInp.value = text;
+        if (String(err.message || "").toLowerCase().includes("maximum allowed size")) {
+          alert("Is post ki photo limit full ho gayi hai. Bina photo ke text answer bhejein.");
+        } else {
+          alert("Answer send nahi ho paya: " + (err.message || "Error"));
+        }
+      } finally {
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Send";
+        }
+      }
     }
 
-    function deletePost(id) {
+    function canDeletePost(p) {
+      if (!live.user) return false;
+      return Boolean(
+        live.isSuperAdmin ||
+        live.isProfessor ||
+        (p.authorUid && p.authorUid === live.user.uid)
+      );
+    }
+
+    async function deletePost(id) {
       const p = allPosts.find(x => x.id === id);
       if (!p) return;
-      if (p.authorId !== student.id) {
-        if (prompt("Sirf Author ya Admin delete kar sakta hai. Admin PIN dalein:") !== ADMIN_PIN) return;
+
+      if (!canDeletePost(p)) {
+        return alert("🚫 Sirf jisne post kiya hai, Professor, ya Super Admin hi delete kar sakte hain.");
       }
-      openCampusDB(db => {
-        const tx = db.transaction("studyGroup", "readwrite");
-        tx.objectStore("studyGroup").delete(id);
-        tx.oncomplete = () => loadPosts();
-      });
+
+      if (!confirm("Kya aap is doubt ko permanently delete karna chahte hain?")) return;
+
+      try {
+        await deleteDoc(doc(db, "studyGroup", id));
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+      }
     }
 
     function renderPosts() {
       const list = document.getElementById("sgList");
+      if (!isLoaded) return;
+
+      // Live update ke dauran user jo answer type kar raha ho wo safe rahe
+      const drafts = {};
+      list.querySelectorAll('input[id^="sgReplyInp_"]').forEach(el => {
+        if (el.value) drafts[el.id] = el.value;
+      });
+
       const items = allPosts.filter(p =>
-        matchesAcademicFilter(p, document.getElementById("sgfDept").value, document.getElementById("sgfCourse").value,
-          document.getElementById("sgfBranch").value, document.getElementById("sgfSem").value)
+        matchesAcademicFilter(
+          p,
+          document.getElementById("sgfDept").value,
+          document.getElementById("sgfCourse").value,
+          document.getElementById("sgfBranch").value,
+          document.getElementById("sgfSem").value
+        )
       );
+
       if (!items.length) {
         list.innerHTML = '<div class="empty-msg">Abhi is group me koi doubt post nahi hua hai.<br>Upar <b>+ Ask Doubt</b> par tap karke text, photo ya PDF se question poochein!</div>';
         return;
       }
+
       list.innerHTML = items.map(p => {
+        const pid = esc(p.id);
         const replies = Array.isArray(p.replies) ? p.replies : [];
+        const showDel = canDeletePost(p);
+
         return `
           <div class="item-card">
             <div class="item-top"><span class="tag-green">👤 ${esc(p.authorName)}</span><span style="color:#94a3b8; font-size:10.5px;">${esc(p.createdAt)}</span></div>
             <h4 style="font-size:14.5px; color:#ffd54f; margin-bottom:4px;">${esc(p.subject)}</h4>
             <p style="font-size:12.5px; color:#f1f5f9; line-height:1.45; margin-bottom:7px;">${esc(p.question)}</p>
             ${renderMetaBadges(p)}
-            ${p.photo ? `<img src="${p.photo}" class="doubt-photo-preview" onclick="openPostPhoto(${p.id})" alt="Doubt">` : ""}
-            ${p.pdfBlob ? `<button type="button" class="blue-btn" style="width:100%; margin-bottom:8px;" onclick="openPostPdf(${p.id})">📄 Open Attached PDF: ${esc(p.pdfName || 'Question.pdf')}</button>` : ""}
+            ${p.photo ? `<img src="${p.photo}" class="doubt-photo-preview" onclick="openPostPhoto('${pid}')" alt="Doubt">` : ""}
+            ${p.pdfData ? `<button type="button" class="blue-btn" style="width:100%; margin-bottom:8px;" onclick="openPostPdf('${pid}')">📄 Open Attached PDF: ${esc(p.pdfName || 'Question.pdf')}</button>` : ""}
             <div class="reply-box">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
                 <span style="font-size:11.5px; color:#7dd3fc; font-weight:700;">💬 Answers / Discussion (${replies.length})</span>
-                <button type="button" class="red-btn" style="padding:4px 8px; font-size:10.5px;" onclick="deletePost(${p.id})">Delete</button>
+                ${showDel ? `<button type="button" class="red-btn" style="padding:4px 8px; font-size:10.5px;" onclick="deletePost('${pid}')">Delete</button>` : ""}
               </div>
               ${replies.map((r, ri) => `
                 <div class="reply-item">
                   <span style="color:#ffd54f; font-weight:700;">${esc(r.senderName)}</span>
                   <span style="color:#94a3b8; font-size:10px;"> • ${esc(r.time)}</span>
                   <div style="margin-top:3px; color:#e2e8f0;">${esc(r.text)}</div>
-                  ${r.photo ? `<img src="${r.photo}" class="reply-img" onclick="openReplyPhoto(${p.id}, ${ri})" alt="Solution">` : ""}
+                  ${r.photo ? `<img src="${r.photo}" class="reply-img" onclick="openReplyPhoto('${pid}', ${ri})" alt="Solution">` : ""}
                 </div>`).join("")}
               <div class="chat-input-row" style="margin-top:6px;">
-                <input type="text" id="sgReplyInp_${p.id}" class="inp" placeholder="Answer likhein..." onkeydown="if(event.key==='Enter') sendReply(${p.id})">
-                <label class="admin-pill" id="sgCamLbl_${p.id}" style="position:relative; padding:9px 10px; overflow:hidden;" title="Attach solution photo">
+                <input type="text" id="sgReplyInp_${pid}" class="inp" placeholder="Answer likhein..." onkeydown="if(event.key==='Enter') sendReply('${pid}')">
+                <label class="admin-pill" id="sgCamLbl_${pid}" style="position:relative; padding:9px 10px; overflow:hidden;" title="Attach solution photo">
                   📷
-                  <input type="file" id="sgReplyFile_${p.id}" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="document.getElementById('sgCamLbl_${p.id}').classList.toggle('unlocked', Boolean(this.files[0]))">
+                  <input type="file" id="sgReplyFile_${pid}" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="document.getElementById('sgCamLbl_${pid}').classList.toggle('unlocked', Boolean(this.files[0]))">
                 </label>
-                <button type="button" class="gold-btn" style="width:auto; padding:9px 13px;" onclick="sendReply(${p.id})">Send</button>
+                <button type="button" class="gold-btn" style="width:auto; padding:9px 13px;" onclick="sendReply('${pid}', this)">Send</button>
               </div>
             </div>
           </div>`;
       }).join("");
+
+      Object.keys(drafts).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = drafts[id];
+      });
     }
+
+    // HTML onclick buttons ke liye functions global banayein
+    window.applyMine = applyMine;
+    window.resetFilter = resetFilter;
+    window.togglePostForm = togglePostForm;
+    window.publishPost = publishPost;
+    window.openPostPhoto = openPostPhoto;
+    window.openReplyPhoto = openReplyPhoto;
+    window.openPostPdf = openPostPdf;
+    window.sendReply = sendReply;
+    window.deletePost = deletePost;
 
     setCascadeValues("sgDept", "sgCourse", "sgBranch", "sgSem", student.dept, student.course, student.branch, student.sem);
     resetFilter();
-    loadPosts();
+
+    // Real-time Firestore listener (sabhi students ko turant dikhega)
+    const qPosts = query(collection(db, "studyGroup"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qPosts,
+      (snap) => {
+        isLoaded = true;
+        allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPosts();
+      },
+      (err) => {
+        console.error("Group Study live error:", err);
+        document.getElementById("sgList").innerHTML =
+          '<div class="empty-msg">⚠️ Live data load nahi ho paya. Firebase Firestore Rules mein <b>studyGroup</b> allow karein.</div>';
+      }
+    );
+
+    // Login / Role load hote hi Delete buttons refresh karein
+    window.addEventListener("kmclu:live-update", renderPosts);
   </script>
-  <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
