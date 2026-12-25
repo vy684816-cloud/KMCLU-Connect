@@ -908,7 +908,7 @@
   <div class="schedule-card">
     <div class="sched-top">
       <h4>📢 TODAY'S SCHEDULE / UPDATE</h4>
-      <button type="button" id="schedLockBtn" class="admin-pill" onclick="toggleSchedAdmin()">🔒 Admin</button>
+      <button type="button" id="schedLockBtn" class="admin-pill" style="display:none;" onclick="toggleSchedAdmin()">🔒 Admin</button>
     </div>
     <p id="todayClass">Abhi admin ne koi update nahi dala hai.</p>
     <small id="todaySub">&bull; KMCLU Academic Block</small>
@@ -1540,6 +1540,22 @@
   }
 }
 
+  function syncSchedBtnVisibility() {
+  const btn = document.getElementById("schedLockBtn");
+  if (!btn) return;
+  const live = window.KMCLU_LIVE;
+  const canEdit = Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+  btn.style.display = canEdit ? "inline-flex" : "none";
+}
+syncSchedBtnVisibility();
+window.addEventListener("load", syncSchedBtnVisibility);
+setTimeout(syncSchedBtnVisibility, 1000);
+setTimeout(syncSchedBtnVisibility, 2500);
 
     function saveAdminSchedule() {
       if (!isSchedAdmin) return;
