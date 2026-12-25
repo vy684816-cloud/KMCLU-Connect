@@ -1,710 +1,101 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050a14" />
+  <link rel="manifest" href="./manifest.json" />
   <title>KMCLU Student Portal — Login & Sign Up</title>
-
-  <!-- EmailJS SDK -->
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
   <style>
-    :root {
-      --bg-deep: #050a14;
-      --bg-card: #0c1426;
-      --bg-section: rgba(16, 26, 46, 0.75);
-      --bg-input: #131e36;
-      --border: #243454;
-      --border-focus: #4f8cff;
-      --text-main: #f1f5f9;
-      --text-sub: #94a3b8;
-      --accent-grad: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      --accent-hover: linear-gradient(135deg, #2563eb, #7c3aed);
-      --success: #4ade80;
-      --warning: #facc15;
-      --danger: #f87171;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.16), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.15), transparent 45%),
-        var(--bg-deep);
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 14px;
-    }
-
-    .auth-shell {
-      width: 100%;
-      max-width: 480px;
-      padding: 1.5px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, rgba(96, 165, 250, 0.6), rgba(139, 92, 246, 0.35), rgba(36, 52, 84, 0.4));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .auth-card {
-      background: var(--bg-card);
-      border-radius: 24.5px;
-      padding: 26px 22px;
-    }
-
-    /* Header */
-    .brand-header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .brand-logo {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.22));
-      border: 1px solid rgba(96, 165, 250, 0.4);
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2);
-    }
-
-    .brand-header h1 {
-      font-size: 23px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      background: linear-gradient(90deg, #60a5fa, #a78bfa, #f472b6);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-header p {
-      font-size: 12.5px;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
-
-    /* Mode Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
-      margin-bottom: 18px;
-      gap: 4px;
-    }
-
-    .tab-btn {
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-grad);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
-    }
-
-    /* Forms & Animations */
-    .auth-form {
-      display: none;
-      flex-direction: column;
-      gap: 13px;
-      animation: fadeUp 0.24s ease;
-    }
-
-    .auth-form.active {
-      display: flex;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .section-box {
-      background: var(--bg-section);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .section-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #93c5fd;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .label-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .badge-lock {
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.16);
-    }
-
-    .badge-opt {
-      color: #94a3b8;
-      background: rgba(148, 163, 184, 0.15);
-    }
-
-    .badge-verified {
-      color: #4ade80;
-      background: rgba(74, 222, 128, 0.15);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-    }
-
-    .mini-link-btn {
-      background: none;
-      border: none;
-      color: #93c5fd;
-      font-size: 11px;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .field input,
-    .field select {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 14px;
-      outline: none;
-      color-scheme: dark;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .field input::placeholder {
-      color: #64748b;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.18);
-    }
-
-    .field select:disabled,
-    .field input:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .field select option {
-      background: #0c1426;
-      color: #f1f5f9;
-    }
-
-    /* DD / MM / YYYY Grid */
-    .dob-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.25fr 1.05fr;
-      gap: 8px;
-    }
-
-    .dob-grid select {
-      padding: 11px 8px;
-      font-size: 13.5px;
-    }
-
-    .eye-btn {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: var(--text-sub);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field-hint {
-      font-size: 11.5px;
-      color: var(--text-sub);
-      min-height: 15px;
-    }
-
-    .field-hint.ok { color: var(--success); }
-    .field-hint.err { color: var(--danger); }
-
-    /* OTP Inline Box */
-    .otp-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .otp-row input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .otp-btn {
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid #4f8cff;
-      background: rgba(59, 130, 246, 0.18);
-      color: #bfdbfe;
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
-    }
-
-    .otp-btn:hover:not(:disabled) {
-      background: rgba(59, 130, 246, 0.32);
-    }
-
-    .otp-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .otp-btn.verify-ok {
-      border-color: #4ade80;
-      background: rgba(74, 222, 128, 0.18);
-      color: #86efac;
-    }
-
-    .otp-box {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px dashed rgba(96, 165, 250, 0.45);
-      margin-top: 4px;
-    }
-
-    .otp-box.show {
-      display: flex;
-    }
-
-    .otp-input {
-      letter-spacing: 6px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 16px !important;
-    }
-
-    /* Password Strength Bar */
-    .strength-track {
-      height: 5px;
-      width: 100%;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 2px;
-    }
-
-    .strength-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-
-    /* Custom ✓ Declaration Box */
-    .declaration-box {
-      background: rgba(19, 30, 54, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    }
-
-    .declaration-box.checked {
-      border-color: rgba(74, 222, 128, 0.7);
-      background: rgba(74, 222, 128, 0.08);
-      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.14);
-    }
-
-    .declaration-box.decl-error {
-      border-color: rgba(248, 113, 113, 0.85);
-      background: rgba(248, 113, 113, 0.08);
-      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16);
-    }
-
-    .declaration-label {
-      position: relative;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .decl-checkbox-native {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-      pointer-events: none;
-    }
-
-    .decl-check-ui {
-      width: 23px;
-      height: 23px;
-      min-width: 23px;
-      margin-top: 1px;
-      border-radius: 7px;
-      border: 2px solid #4f8cff;
-      background: var(--bg-input);
-      color: transparent;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1;
-      transition: all 0.2s ease;
-    }
-
-    .decl-checkbox-native:checked + .decl-check-ui {
-      background: #22c55e;
-      border-color: #4ade80;
-      color: #052e16;
-      box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
-    }
-
-    .decl-checkbox-native:focus-visible + .decl-check-ui {
-      outline: 2px solid #60a5fa;
-      outline-offset: 2px;
-    }
-
-    .decl-text {
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #e2e8f0;
-      font-weight: 500;
-    }
-
-    .decl-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-left: 33px;
-      flex-wrap: wrap;
-    }
-
-    /* Remember Me & Forgot Links */
-    .login-options {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
-
-    .remember-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .remember-label input {
-      width: 15px;
-      height: 15px;
-      accent-color: #3b82f6;
-      cursor: pointer;
-    }
-
-    .forgot-bar {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .forgot-btn {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(19, 30, 54, 0.85);
-      color: #93c5fd;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .forgot-btn:hover {
-      background: #1a2947;
-      border-color: #4f8cff;
-    }
-
-    /* Status Alert & Dashboard Fallback Button */
-    .status-msg {
-      display: none;
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-      word-break: break-word;
-    }
-
-    .status-msg.error {
-      display: block;
-      background: rgba(248, 113, 113, 0.12);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fca5a5;
-    }
-
-    .status-msg.success {
-      display: block;
-      background: rgba(74, 222, 128, 0.12);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      color: #86efac;
-    }
-
-    .dash-link-btn {
-      display: block;
-      width: 100%;
-      margin-top: 9px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(74, 222, 128, 0.2);
-      border: 1px solid rgba(74, 222, 128, 0.55);
-      color: #bbf7d0;
-      text-align: center;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .dash-link-btn:active {
-      background: rgba(74, 222, 128, 0.32);
-    }
-
-    /* Primary Submit Button */
-    .submit-btn {
-      margin-top: 4px;
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 13px;
-      background: var(--accent-grad);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(59, 130, 246, 0.3);
-      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
-    }
-
-    .submit-btn:hover:not(:disabled) { background: var(--accent-hover); }
-    .submit-btn:active:not(:disabled) { transform: scale(0.99); }
-    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .switch-hint {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-top: 6px;
-    }
-
-    .switch-hint a {
-      color: #60a5fa;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    /* Recovery Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 18, 0.8);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 410px;
-      max-height: 92vh;
-      overflow-y: auto;
-      margin: auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      animation: fadeUp 0.2s ease;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .modal-head h3 {
-      font-size: 17px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .modal-close {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-sub);
-      font-size: 15px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .modal-desc {
-      font-size: 12.5px;
-      color: var(--text-sub);
-      line-height: 1.5;
-    }
-
-    .found-box {
-      display: none;
-      background: rgba(74, 222, 128, 0.1);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-      border-radius: 13px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .found-box small {
-      display: block;
-      font-size: 11.5px;
-      color: #bbf7d0;
-      margin-bottom: 4px;
-    }
-
-    .found-username {
-      font-size: 20px;
-      font-weight: 700;
-      color: #4ade80;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-      word-break: break-all;
-    }
-
-    .secondary-btn {
-      width: 100%;
-      padding: 10px;
-      border-radius: 11px;
-      border: 1px solid #4f8cff;
-      background: rgba(59, 130, 246, 0.16);
-      color: #bfdbfe;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .secondary-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 440px) {
-      .two-col { grid-template-columns: 1fr; }
-      .auth-card { padding: 20px 16px; }
-      .forgot-bar { flex-direction: column; }
-    }
+    :root{--bg-deep:#050a14;--bg-card:#0c1426;--bg-section:rgba(16,26,46,.75);--bg-input:#131e36;--border:#243454;--border-focus:#4f8cff;--text-main:#f1f5f9;--text-sub:#94a3b8;--accent-grad:linear-gradient(135deg,#3b82f6,#8b5cf6);--accent-hover:linear-gradient(135deg,#2563eb,#7c3aed);--success:#4ade80;--warning:#facc15;--danger:#f87171}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+    body{min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 15% 15%,rgba(59,130,246,.16),transparent 45%),radial-gradient(circle at 85% 85%,rgba(139,92,246,.15),transparent 45%),var(--bg-deep);color:var(--text-main);display:flex;align-items:center;justify-content:center;padding:20px 14px}
+    .auth-shell{width:100%;max-width:480px;padding:1.5px;border-radius:26px;background:linear-gradient(145deg,rgba(96,165,250,.6),rgba(139,92,246,.35),rgba(36,52,84,.4));box-shadow:0 24px 60px rgba(0,0,0,.65)}
+    .auth-card{background:var(--bg-card);border-radius:24.5px;padding:26px 22px}
+    .brand-header{text-align:center;margin-bottom:20px}
+    .brand-logo{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(139,92,246,.22));border:1px solid rgba(96,165,250,.4);display:grid;place-items:center;font-size:28px;box-shadow:0 8px 20px rgba(59,130,246,.2)}
+    .brand-header h1{font-size:23px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .brand-header p{font-size:12.5px;color:var(--text-sub);margin-top:4px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg-input);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:18px;gap:4px}
+    .tab-btn{padding:10px 12px;border:none;border-radius:10px;background:transparent;color:var(--text-sub);font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+    .tab-btn.active{background:var(--accent-grad);color:#fff;box-shadow:0 4px 14px rgba(59,130,246,.35)}
+    .auth-form{display:none;flex-direction:column;gap:13px;animation:fadeUp .24s ease}
+    .auth-form.active{display:flex}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .section-box{background:var(--bg-section);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:11px}
+    .section-title{font-size:11.5px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.7px;display:flex;align-items:center;gap:6px}
+    .field{display:flex;flex-direction:column;gap:5px}
+    .field label{font-size:12.5px;font-weight:600;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+    .label-actions{display:inline-flex;align-items:center;gap:6px}
+    .badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:600}
+    .badge-lock{color:#60a5fa;background:rgba(59,130,246,.16)}
+    .badge-opt{color:#94a3b8;background:rgba(148,163,184,.15)}
+    .badge-verified{color:#4ade80;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.35)}
+    .mini-link-btn{background:none;border:none;color:#93c5fd;font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+    .input-wrap{position:relative;display:flex;align-items:center}
+    .field input,.field select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-size:14px;outline:none;color-scheme:dark;transition:border-color .2s,box-shadow .2s}
+    .field input::placeholder{color:#64748b}
+    .field input:focus,.field select:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+    .field select:disabled,.field input:disabled{opacity:.6;cursor:not-allowed}
+    .field select option{background:#0c1426;color:#f1f5f9}
+    .dob-grid{display:grid;grid-template-columns:.9fr 1.25fr 1.05fr;gap:8px}
+    .dob-grid select{padding:11px 8px;font-size:13.5px}
+    .eye-btn{position:absolute;right:10px;background:none;border:none;color:var(--text-sub);font-size:16px;cursor:pointer;padding:4px}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field-hint{font-size:11.5px;color:var(--text-sub);min-height:15px}
+    .field-hint.ok{color:var(--success)}
+    .field-hint.err{color:var(--danger)}
+    .otp-row{display:flex;gap:8px;align-items:center}
+    .otp-row input{flex:1;min-width:0}
+    .otp-btn{padding:11px 13px;border-radius:12px;border:1px solid #4f8cff;background:rgba(59,130,246,.18);color:#bfdbfe;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:.2s}
+    .otp-btn:hover:not(:disabled){background:rgba(59,130,246,.32)}
+    .otp-btn:disabled{opacity:.55;cursor:not-allowed}
+    .otp-btn.verify-ok{border-color:#4ade80;background:rgba(74,222,128,.18);color:#86efac}
+    .otp-box{display:none;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(59,130,246,.08);border:1px dashed rgba(96,165,250,.45);margin-top:4px}
+    .otp-box.show{display:flex}
+    .otp-input{letter-spacing:6px;text-align:center;font-weight:700;font-size:16px!important}
+    .strength-track{height:5px;width:100%;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px}
+    .strength-fill{height:100%;width:0%;border-radius:999px;transition:width .25s,background .25s}
+    .declaration-box{background:rgba(19,30,54,.78);border:1px solid var(--border);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px;transition:.2s}
+    .declaration-box.checked{border-color:rgba(74,222,128,.7);background:rgba(74,222,128,.08);box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+    .declaration-box.decl-error{border-color:rgba(248,113,113,.85);background:rgba(248,113,113,.08);box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+    .declaration-label{position:relative;display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none}
+    .decl-checkbox-native{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+    .decl-check-ui{width:23px;height:23px;min-width:23px;margin-top:1px;border-radius:7px;border:2px solid #4f8cff;background:var(--bg-input);color:transparent;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;transition:.2s}
+    .decl-checkbox-native:checked+.decl-check-ui{background:#22c55e;border-color:#4ade80;color:#052e16;box-shadow:0 0 12px rgba(74,222,128,.45)}
+    .decl-checkbox-native:focus-visible+.decl-check-ui{outline:2px solid #60a5fa;outline-offset:2px}
+    .decl-text{font-size:12.5px;line-height:1.45;color:#e2e8f0;font-weight:500}
+    .decl-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-left:33px;flex-wrap:wrap}
+    .login-options{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--text-sub);margin-top:2px}
+    .remember-label{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+    .remember-label input{width:15px;height:15px;accent-color:#3b82f6;cursor:pointer}
+    .forgot-bar{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+    .forgot-btn{flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--border);background:rgba(19,30,54,.85);color:#93c5fd;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+    .forgot-btn:hover{background:#1a2947;border-color:#4f8cff}
+    .status-msg{display:none;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.45;font-weight:500;word-break:break-word}
+    .status-msg.error{display:block;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.45);color:#fca5a5}
+    .status-msg.success{display:block;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.45);color:#86efac}
+    .dash-link-btn{display:block;width:100%;margin-top:9px;padding:10px 12px;border-radius:10px;background:rgba(74,222,128,.2);border:1px solid rgba(74,222,128,.55);color:#bbf7d0;text-align:center;text-decoration:none;font-size:13.5px;font-weight:700}
+    .submit-btn{margin-top:4px;width:100%;padding:13px;border:none;border-radius:13px;background:var(--accent-grad);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(59,130,246,.3);transition:.15s}
+    .submit-btn:hover:not(:disabled){background:var(--accent-hover)}
+    .submit-btn:active:not(:disabled){transform:scale(.99)}
+    .submit-btn:disabled{opacity:.6;cursor:not-allowed}
+    .switch-hint{text-align:center;font-size:13px;color:var(--text-sub);margin-top:6px}
+    .switch-hint a{color:#60a5fa;font-weight:600;text-decoration:none;cursor:pointer}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,18,.8);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px;overflow-y:auto}
+    .modal-backdrop.open{display:flex}
+    .modal-card{width:100%;max-width:410px;max-height:92vh;overflow-y:auto;margin:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;animation:fadeUp .2s ease}
+    .modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .modal-head h3{font-size:17px;font-weight:700;color:#fff}
+    .modal-close{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--bg-input);color:var(--text-sub);font-size:15px;cursor:pointer;flex-shrink:0}
+    .modal-desc{font-size:12.5px;color:var(--text-sub);line-height:1.5}
+    .found-box{display:none;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.45);border-radius:13px;padding:12px;text-align:center}
+    .found-box small{display:block;font-size:11.5px;color:#bbf7d0;margin-bottom:4px}
+    .found-username{font-size:20px;font-weight:700;color:#4ade80;letter-spacing:.4px;margin-bottom:10px;word-break:break-all}
+    .secondary-btn{width:100%;padding:10px;border-radius:11px;border:1px solid #4f8cff;background:rgba(59,130,246,.16);color:#bfdbfe;font-size:13px;font-weight:600;cursor:pointer}
+    .secondary-btn:disabled{opacity:.55;cursor:not-allowed}
+    @media(max-width:440px){.two-col{grid-template-columns:1fr}.auth-card{padding:20px 16px}.forgot-bar{flex-direction:column}}
   </style>
 </head>
 <body>
@@ -715,177 +106,86 @@
         <h1>KMCLU Student Portal</h1>
         <p>Khwaja Moinuddin Chishti Language University</p>
       </div>
-
-      <!-- Mode Switch Tabs -->
       <div class="tabs">
         <button type="button" class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
         <button type="button" class="tab-btn" id="tabRegister" onclick="switchTab('register')">Sign Up</button>
       </div>
 
-      <!-- ================= LOGIN FORM ================= -->
+      <!-- LOGIN FORM -->
       <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)" novalidate>
         <div id="loginMsg" class="status-msg"></div>
-
         <div class="section-box">
-          <div class="section-title">🔐 Student Sign In</div>
-
+          <div class="section-title">🔐 Portal Sign In (Student / Professor / Admin)</div>
           <div class="field">
             <label for="loginUsername">Username or Email</label>
-            <input
-              type="text"
-              id="loginUsername"
-              placeholder="Enter username or email"
-              autocomplete="username"
-              required
-            />
+            <input type="text" id="loginUsername" placeholder="Enter username or email" autocomplete="username" required />
           </div>
-
           <div class="field">
             <label for="loginPassword">Password</label>
             <div class="input-wrap">
-              <input
-                type="password"
-                id="loginPassword"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-                style="padding-right:42px;"
-                required
-              />
+              <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" style="padding-right:42px;" required />
               <button type="button" class="eye-btn" onclick="togglePassword('loginPassword', this)" aria-label="Toggle password">👁️</button>
             </div>
           </div>
-
           <div class="login-options">
-            <label class="remember-label">
-              <input type="checkbox" id="rememberMe" checked />
-              <span>Remember my username</span>
-            </label>
+            <label class="remember-label"><input type="checkbox" id="rememberMe" checked /><span>Remember my username</span></label>
           </div>
         </div>
-
         <button type="submit" id="loginSubmitBtn" class="submit-btn">Login to Dashboard →</button>
-
-        <!-- Forgot Options Directly Under Login -->
         <div class="forgot-bar">
           <button type="button" class="forgot-btn" onclick="openForgotUsername()">🔍 Forgot Username?</button>
           <button type="button" class="forgot-btn" onclick="openForgotPassword()">🔑 Forgot Password?</button>
         </div>
-
-        <div class="switch-hint">
-          New to KMCLU Portal? <a href="javascript:void(0)" onclick="switchTab('register')">Create an Account</a>
-        </div>
+        <div class="switch-hint">New to KMCLU Portal? <a href="javascript:void(0)" onclick="switchTab('register')">Create an Account</a></div>
       </form>
 
-      <!-- ================= SIGN UP FORM ================= -->
+      <!-- SIGN UP FORM (Father, Mother, State, District, Place removed) -->
       <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)" novalidate>
         <div id="registerMsg" class="status-msg"></div>
 
-        <!-- 1. Account Credentials -->
         <div class="section-box">
           <div class="section-title">🆔 Account Credentials</div>
-
           <div class="field">
             <label for="regUsername">Username * <span class="badge badge-lock">Unique</span></label>
-            <input
-              type="text"
-              id="regUsername"
-              placeholder="e.g. vishal_kmclu01"
-              maxlength="20"
-              autocomplete="off"
-              required
-            />
+            <input type="text" id="regUsername" placeholder="e.g. vishal_kmclu01" maxlength="20" autocomplete="off" required />
             <span id="usernameHint" class="field-hint">4–20 characters: lowercase letters, numbers, or underscore (_)</span>
           </div>
-
           <div class="field">
             <label for="regPassword">Create Password *</label>
             <div class="input-wrap">
-              <input
-                type="password"
-                id="regPassword"
-                placeholder="Minimum 6 characters"
-                autocomplete="new-password"
-                style="padding-right:42px;"
-                required
-              />
-              <button type="button" class="eye-btn" onclick="togglePassword('regPassword', this)" aria-label="Toggle password">👁️</button>
+              <input type="password" id="regPassword" placeholder="Minimum 6 characters" autocomplete="new-password" style="padding-right:42px;" required />
+              <button type="button" class="eye-btn" onclick="togglePassword('regPassword', this)">👁️</button>
             </div>
             <div class="strength-track"><div id="passStrengthFill" class="strength-fill"></div></div>
             <span id="passStrengthText" class="field-hint">Use letters, numbers, and symbols for a strong password</span>
           </div>
-
           <div class="field">
             <label for="regConfirmPassword">Confirm Password *</label>
             <div class="input-wrap">
-              <input
-                type="password"
-                id="regConfirmPassword"
-                placeholder="Re-enter your password"
-                autocomplete="new-password"
-                style="padding-right:42px;"
-                required
-              />
-              <button type="button" class="eye-btn" onclick="togglePassword('regConfirmPassword', this)" aria-label="Toggle password">👁️</button>
+              <input type="password" id="regConfirmPassword" placeholder="Re-enter your password" autocomplete="new-password" style="padding-right:42px;" required />
+              <button type="button" class="eye-btn" onclick="togglePassword('regConfirmPassword', this)">👁️</button>
             </div>
             <span id="confirmPassHint" class="field-hint"></span>
           </div>
         </div>
 
-        <!-- 2. Personal & Family Details -->
         <div class="section-box">
-          <div class="section-title">👤 Personal & Family Details</div>
-
+          <div class="section-title">👤 Personal Details</div>
+          <div class="field"><label for="regName">Full Name *</label><input type="text" id="regName" placeholder="Enter your full name" required /></div>
           <div class="field">
-            <label for="regName">Student Full Name *</label>
-            <input type="text" id="regName" placeholder="Enter your full name" required />
-          </div>
-
-          <div class="field">
-            <label for="regFatherName">Father's Name *</label>
-            <input type="text" id="regFatherName" placeholder="Enter father's full name" required />
-          </div>
-
-          <div class="field">
-            <label for="regMotherName">Mother's Name *</label>
-            <input type="text" id="regMotherName" placeholder="Enter mother's full name" required />
-          </div>
-
-          <!-- Date of Birth: Day / Month / Year -->
-          <div class="field">
-            <label for="regDobDay">
-              <span>Date of Birth *</span>
-              <span class="badge badge-lock">DD / MM / YYYY</span>
-            </label>
+            <label for="regDobDay"><span>Date of Birth *</span><span class="badge badge-lock">DD / MM / YYYY</span></label>
             <div class="dob-grid">
-              <select id="regDobDay" aria-label="Day" required>
-                <option value="">Day</option>
-              </select>
-              <select id="regDobMonth" aria-label="Month" required>
-                <option value="">Month</option>
-              </select>
-              <select id="regDobYear" aria-label="Year" required>
-                <option value="">Year</option>
-              </select>
+              <select id="regDobDay" required><option value="">Day</option></select>
+              <select id="regDobMonth" required><option value="">Month</option></select>
+              <select id="regDobYear" required><option value="">Year</option></select>
             </div>
             <input type="hidden" id="regDob" />
           </div>
-
           <div class="field">
             <label for="regGender">Gender *</label>
-            <select id="regGender" required>
-              <option value="">-- Select Gender --</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-            </select>
+            <select id="regGender" required><option value="">-- Select Gender --</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
           </div>
-
-          <div class="field">
-            <label for="regMobile">Mobile Number *</label>
-            <input type="tel" id="regMobile" placeholder="10-digit mobile" maxlength="14" inputmode="tel" required />
-          </div>
-
-          <!-- Email + OTP Verification -->
+          <div class="field"><label for="regMobile">Mobile Number *</label><input type="tel" id="regMobile" placeholder="10-digit mobile" maxlength="14" inputmode="tel" required /></div>
           <div class="field">
             <label for="regEmail">
               <span>Email Address *</span>
@@ -899,1050 +199,212 @@
               <button type="button" id="sendRegOtpBtn" class="otp-btn" onclick="sendSignupOTP()">Send OTP</button>
             </div>
             <span id="regOtpHint" class="field-hint">Verify your email with a 6-digit OTP to create an account.</span>
-
             <div id="regOtpBox" class="otp-box">
               <div class="otp-row">
-                <input
-                  type="text"
-                  id="regOtpInput"
-                  class="otp-input"
-                  placeholder="000000"
-                  maxlength="6"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                />
+                <input type="text" id="regOtpInput" class="otp-input" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
                 <button type="button" id="verifyRegOtpBtn" class="otp-btn verify-ok" onclick="verifySignupOTP()">Verify</button>
               </div>
             </div>
           </div>
         </div>
-        <!-- 3. Location / Address Details -->
-        <div class="section-box">
-          <div class="section-title">📍 Address Details</div>
 
-          <div class="field">
-            <label for="regState">State / Union Territory * <span class="badge badge-lock">Verified</span></label>
-            <select id="regState" required>
-              <option value="">-- Select State --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="regDistrict">District *</label>
-            <select id="regDistrict" required disabled>
-              <option value="">-- Select State First --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="regPlace">Place / Town / Village *</label>
-            <input type="text" id="regPlace" placeholder="Enter your town, village, or locality" required />
-          </div>
-        </div>
-
-        <!-- 4. University IDs (Optional) -->
         <div class="section-box">
           <div class="section-title">🪪 University IDs (Optional)</div>
-
           <div class="two-col">
-            <div class="field">
-              <label for="regRoll">Roll Number <span class="badge badge-opt">Optional</span></label>
-              <input type="text" id="regRoll" placeholder="If allotted" />
-            </div>
-
-            <div class="field">
-              <label for="regEnrollment">Enrollment No. <span class="badge badge-opt">Optional</span></label>
-              <input type="text" id="regEnrollment" placeholder="If allotted" />
-            </div>
+            <div class="field"><label for="regRoll">Roll Number <span class="badge badge-opt">Optional</span></label><input type="text" id="regRoll" placeholder="If allotted" /></div>
+            <div class="field"><label for="regEnrollment">Enrollment No. <span class="badge badge-opt">Optional</span></label><input type="text" id="regEnrollment" placeholder="If allotted" /></div>
           </div>
         </div>
 
-        <!-- 5. Academic Details (Locked) -->
         <div class="section-box">
           <div class="section-title">🏛️ Academic Details</div>
-
-          <div class="field">
-            <label for="regDept">Department / Faculty * <span class="badge badge-lock">Locked</span></label>
-            <select id="regDept" required>
-              <option value="">-- Select Department --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="regCourse">Course *</label>
-            <select id="regCourse" required disabled>
-              <option value="">-- Select Department First --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="regBranch">Branch / Specialization *</label>
-            <select id="regBranch" required disabled>
-              <option value="">-- Select Course First --</option>
-            </select>
-          </div>
-
+          <div class="field"><label for="regDept">Department / Faculty * <span class="badge badge-lock">Locked</span></label><select id="regDept" required><option value="">-- Select Department --</option></select></div>
+          <div class="field"><label for="regCourse">Course *</label><select id="regCourse" required disabled><option value="">-- Select Department First --</option></select></div>
+          <div class="field"><label for="regBranch">Branch / Specialization *</label><select id="regBranch" required disabled><option value="">-- Select Course First --</option></select></div>
           <div class="field">
             <label for="regSemester">Semester *</label>
             <select id="regSemester" required>
               <option value="">-- Select Semester --</option>
-              <option value="1st Semester">1st Semester</option>
-              <option value="2nd Semester">2nd Semester</option>
-              <option value="3rd Semester">3rd Semester</option>
-              <option value="4th Semester">4th Semester</option>
-              <option value="5th Semester">5th Semester</option>
-              <option value="6th Semester">6th Semester</option>
-              <option value="7th Semester">7th Semester</option>
-              <option value="8th Semester">8th Semester</option>
-              <option value="9th Semester">9th Semester</option>
-              <option value="10th Semester">10th Semester</option>
+              <option value="1st Semester">1st Semester</option><option value="2nd Semester">2nd Semester</option>
+              <option value="3rd Semester">3rd Semester</option><option value="4th Semester">4th Semester</option>
+              <option value="5th Semester">5th Semester</option><option value="6th Semester">6th Semester</option>
+              <option value="7th Semester">7th Semester</option><option value="8th Semester">8th Semester</option>
+              <option value="Faculty / Professor">Faculty / Professor</option>
             </select>
           </div>
         </div>
 
-        <!-- 6. Final ✓ Declaration / Confirmation Box -->
-        <div class="declaration-box" id="declarationBox">
+        <div id="declarationBox" class="declaration-box">
           <label class="declaration-label" for="regDeclaration">
-            <input type="checkbox" id="regDeclaration" class="decl-checkbox-native" />
-            <span class="decl-check-ui" aria-hidden="true">✓</span>
-            <span class="decl-text">
-              I confirm that all details filled above are true and complete, and I agree to the KMCLU Student Portal terms &amp; rules.
-            </span>
+            <input type="checkbox" id="regDeclaration" class="decl-checkbox-native" required />
+            <span class="decl-check-ui">✓</span>
+            <span class="decl-text">I confirm that all details provided above are accurate and belong to me as a KMCLU member.</span>
           </label>
           <div class="decl-meta">
-            <span id="declHint" class="field-hint">Fill all required details, verify Email OTP, then tick ✓ above.</span>
+            <span id="formChecklistHint" class="field-hint">Fill all required fields (*) &amp; verify email OTP.</span>
             <span id="declBadge" class="badge badge-opt">Required</span>
           </div>
         </div>
 
         <button type="submit" id="registerSubmitBtn" class="submit-btn">✅ Create Student Account</button>
-
-        <div class="switch-hint">
-          Already have an account? <a href="javascript:void(0)" onclick="switchTab('login')">Sign In</a>
-        </div>
+        <div class="switch-hint">Already have an account? <a href="javascript:void(0)" onclick="switchTab('login')">Sign In</a></div>
       </form>
     </div>
   </div>
 
-  <!-- ================= FORGOT USERNAME MODAL ================= -->
-  <div class="modal-backdrop" id="forgotUserModal">
+  <!-- FORGOT USERNAME MODAL (Email OTP) -->
+  <div id="forgotUserModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>🔍 Recover Username</h3>
+        <h3>🔍 Recover Username (Email)</h3>
         <button type="button" class="modal-close" onclick="closeModal('forgotUserModal')">✕</button>
       </div>
-      <p class="modal-desc">Enter your registered Email Address, Mobile Number, and Date of Birth (DD/MM/YYYY) to find your username.</p>
-
+      <p id="fuDesc" class="modal-desc">Enter your registered Email Address to receive a 6-digit OTP and recover your username.</p>
       <div id="fuMsg" class="status-msg"></div>
-
-      <div class="field">
-        <label for="fuEmail">Registered Email Address</label>
-        <input type="email" id="fuEmail" placeholder="name@example.com" />
+      <div id="fuStep1" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field"><label for="fuEmail">Registered Email Address</label><input type="email" id="fuEmail" placeholder="name@example.com" /></div>
+        <button type="button" id="fuSendOtpBtn" class="submit-btn" onclick="sendForgotUsernameOTP(false)">Send OTP to Email</button>
       </div>
-
-      <div class="field">
-        <label for="fuMobile">Registered Mobile Number</label>
-        <input type="tel" id="fuMobile" placeholder="10-digit mobile" maxlength="14" inputmode="tel" />
-      </div>
-
-      <div class="field">
-        <label for="fuDobDay">
-          <span>Date of Birth</span>
-          <span class="badge badge-lock">DD / MM / YYYY</span>
-        </label>
-        <div class="dob-grid">
-          <select id="fuDobDay" aria-label="Day">
-            <option value="">Day</option>
-          </select>
-          <select id="fuDobMonth" aria-label="Month">
-            <option value="">Month</option>
-          </select>
-          <select id="fuDobYear" aria-label="Year">
-            <option value="">Year</option>
-          </select>
+      <div id="fuStep2" style="display:none; flex-direction:column; gap:10px;">
+        <div class="field"><label for="fuOtpInput">Enter 6-Digit Email OTP</label><input type="text" id="fuOtpInput" class="otp-input" placeholder="000000" maxlength="6" inputmode="numeric" /></div>
+        <button type="button" class="submit-btn" onclick="verifyForgotUsernameOTP()">Verify OTP</button>
+        <div class="two-col">
+          <button type="button" id="fuResendBtn" class="secondary-btn" onclick="sendForgotUsernameOTP(true)">Resend OTP</button>
+          <button type="button" class="secondary-btn" onclick="backToForgotUserStep1()">Change Email</button>
         </div>
-        <input type="hidden" id="fuDob" />
       </div>
-
-      <button type="button" class="submit-btn" onclick="handleForgotUsername()">Find My Username</button>
-
       <div id="fuResultBox" class="found-box">
         <small>Your Registered Username</small>
         <div id="fuFoundUsername" class="found-username"></div>
-        <button type="button" class="secondary-btn" onclick="useFoundUsername()">Use This Username to Login</button>
+        <button type="button" class="submit-btn" onclick="useFoundUsername()">Use This Username to Login</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= FORGOT PASSWORD MODAL (EMAIL OTP) ================= -->
-  <div class="modal-backdrop" id="forgotPassModal">
+  <!-- FORGOT PASSWORD MODAL (Email Reset Link) -->
+  <div id="forgotPassModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>🔑 Reset Password (Email OTP)</h3>
+        <h3>🔑 Reset Password (Email)</h3>
         <button type="button" class="modal-close" onclick="closeModal('forgotPassModal')">✕</button>
       </div>
-      <p class="modal-desc" id="fpDesc">Enter your registered Username or Email Address to receive a 6-digit OTP.</p>
-
+      <p class="modal-desc">Enter your Registered Email Address (or Username). We will send a secure password reset link directly to your email.</p>
       <div id="fpMsg" class="status-msg"></div>
-
-      <!-- Step 1: Enter Username or Email & Send OTP -->
-      <div id="fpStep1" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="field">
-          <label for="fpIdentifier">Username or Registered Email</label>
-          <input type="text" id="fpIdentifier" placeholder="Enter username or email" />
-        </div>
-
-        <button type="button" id="fpSendOtpBtn" class="submit-btn" onclick="sendForgotPasswordOTP()">Send OTP to Email</button>
-      </div>
-
-      <!-- Step 2: Verify Email OTP -->
-      <div id="fpStep2" style="display:none; flex-direction:column; gap:10px;">
-        <div class="field">
-          <label for="fpOtpInput">Enter 6-Digit Email OTP</label>
-          <input
-            type="text"
-            id="fpOtpInput"
-            class="otp-input"
-            placeholder="000000"
-            maxlength="6"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-          />
-        </div>
-
-        <button type="button" class="submit-btn" onclick="verifyForgotPasswordOTP()">Verify OTP</button>
-        <button type="button" id="fpResendBtn" class="secondary-btn" onclick="sendForgotPasswordOTP(true)">Resend OTP</button>
-        <button type="button" class="mini-link-btn" style="align-self:center; margin-top:2px;" onclick="backToForgotStep1()">← Change Username / Email</button>
-      </div>
-
-      <!-- Step 3: Set New Password -->
-      <div id="fpStep3" style="display:none; flex-direction:column; gap:10px;">
-        <div class="field">
-          <label for="fpNewPass">New Password</label>
-          <div class="input-wrap">
-            <input type="password" id="fpNewPass" placeholder="Minimum 6 characters" autocomplete="new-password" style="padding-right:42px;" />
-            <button type="button" class="eye-btn" onclick="togglePassword('fpNewPass', this)">👁️</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="fpConfirmPass">Confirm New Password</label>
-          <div class="input-wrap">
-            <input type="password" id="fpConfirmPass" placeholder="Re-enter new password" autocomplete="new-password" style="padding-right:42px;" />
-            <button type="button" class="eye-btn" onclick="togglePassword('fpConfirmPass', this)">👁️</button>
-          </div>
-        </div>
-
-        <button type="button" class="submit-btn" onclick="completePasswordReset()">Update Password</button>
-      </div>
+      <div class="field"><label for="fpIdentifier">Registered Email or Username</label><input type="text" id="fpIdentifier" placeholder="Enter email or username" /></div>
+      <button type="button" id="fpSendOtpBtn" class="submit-btn" onclick="sendForgotPasswordLink()">Send Password Reset Email</button>
     </div>
   </div>
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-  <script>
-    // ================= EMAILJS CONFIG =================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAF_siGwkyvZw5ki4cgGq91r-lITbKl8Yg",
+      authDomain: "kmclu-hub.firebaseapp.com",
+      projectId: "kmclu-hub",
+      storageBucket: "kmclu-hub.firebasestorage.app",
+      messagingSenderId: "525429515647",
+      appId: "1:525429515647:web:6e1e6d0860d57bfdcf264a",
+      measurementId: "G-DC9VYS1BXG"
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) {}
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const SUPER_ADMIN_UID = "WCqNFExRf3aKiNb8YW4Y13FanMs1";
+
     const EMAILJS_PUBLIC_KEY = "eayToLkz-aQcrIFXL";
     const EMAILJS_SERVICE_ID = "service_4zpgqma";
-    const EMAILJS_OTP_TEMPLATE_ID = "template_hca67dg";       // Template 1: Sign Up OTP
-    const EMAILJS_FORGOT_TEMPLATE_ID = "template_u47hejp";    // Template 2: Forgot Password OTP
-    const OTP_EXPIRY_MS = 5 * 60 * 1000;                      // 5 minutes validity
+    const EMAILJS_OTP_TEMPLATE_ID = "template_hca67dg";
+
+    const OTP_EXPIRY_MS = 5 * 60 * 1000;
     const MAX_OTP_ATTEMPTS = 5;
-
-    // ================= STORAGE & REDIRECT CONFIG =================
-    const USERS_STORAGE_KEY = "kmclu_users";
-    const ACTIVE_USER_KEY = "kmclu_current_user";
-    const REMEMBER_USER_KEY = "kmclu_remembered_username";
+    const REMEMBER_USER_KEY = "kmclu_remember_user";
     const WINDOW_SESSION_PREFIX = "KMCLU_SESSION:";
-    const DASHBOARD_PAGE = "dashboard.html";
 
-    // ================= LOCKED ACADEMIC LIST =================
     const KMCLU_ACADEMICS = {
-      "Engineering & Technology": {
-        "B.Tech": [
-          "CSE (AI & DS)",
-          "CSE (AI & ML)",
-          "Computer Science & Engineering (Core)",
-          "Civil Engineering",
-          "Mechanical Engineering",
-          "Biotechnology",
-          "Automation & Robotics"
-        ],
-        "M.Tech": [
-          "Computer Science & Engineering",
-          "Mechanical Engineering",
-          "Civil Engineering"
-        ],
-        "BCA": [
-          "Computer Applications (General)",
-          "AI & Data Science"
-        ],
-        "MCA": [
-          "Master of Computer Applications"
-        ]
+      "Faculty of Engineering & Technology": {
+        "B.Tech": ["Computer Science & Engineering (AI & DS)", "Computer Science & Engineering", "Computer Science & Engineering (AI & ML)", "Civil Engineering", "Mechanical Engineering", "Biotechnology", "Automation & Robotics"],
+        "M.Tech": ["Computer Science & Engineering", "Mechanical Engineering"],
+        "Diploma": ["Computer Science", "Civil Engineering", "Mechanical Engineering"]
       },
-      "Commerce & Management": {
-        "BBA": ["General Management", "Finance", "Marketing", "Human Resource (HR)"],
-        "MBA": ["Finance", "Marketing", "Human Resource (HR)", "International Business"],
-        "B.Com (Hons)": ["Accounting & Finance", "General Commerce"],
+      "Faculty of Computer Science": {
+        "BCA": ["Computer Applications"],
+        "MCA": ["Master of Computer Applications"],
+        "B.Sc": ["Computer Science", "Information Technology"]
+      },
+      "Faculty of Commerce & Management": {
+        "BBA": ["General Management", "Digital Marketing", "Finance"],
+        "B.Com": ["Commerce (Hons)", "Commerce"],
+        "MBA": ["Finance", "HR", "Marketing", "International Business"],
         "M.Com": ["Commerce"]
       },
-      "Science": {
-        "B.Sc": ["PCM", "ZBC", "Computer Science", "Biotechnology", "Microbiology"],
-        "M.Sc": ["Physics", "Chemistry", "Mathematics", "Biotechnology"]
+      "Faculty of Science": {
+        "B.Sc": ["Mathematics", "Physics", "Chemistry", "Biotechnology", "Microbiology", "Zoology / Botany"],
+        "M.Sc": ["Mathematics", "Physics", "Chemistry", "Biotechnology"]
       },
-      "Arts, Humanities & Languages": {
-        "B.A": ["English", "Hindi", "Urdu", "Arabic", "Persian", "History", "Political Science", "Economics", "Journalism & Mass Communication"],
-        "M.A": ["English", "Hindi", "Urdu", "History", "Journalism & Mass Communication"]
+      "Faculty of Arts & Humanities": {
+        "B.A.": ["English", "Hindi", "Urdu", "Arabic", "Persian", "History", "Economics", "Political Science", "Geography", "Home Science", "Journalism & Mass Comm."],
+        "M.A.": ["English", "Hindi", "Urdu", "History", "Journalism & Mass Comm."]
       },
-      "Legal Studies": {
-        "BA LL.B (Integrated)": ["Law"],
-        "LL.B": ["Law"],
-        "LL.M": ["Law"]
+      "Faculty of Legal Studies": {
+        "BA LLB": ["Integrated Law (5 Years)"],
+        "LLB": ["Law (3 Years)"],
+        "LLM": ["Master of Laws"]
       },
-      "Pharmacy": {
+      "Faculty of Pharmacy": {
         "B.Pharm": ["Pharmacy"],
-        "D.Pharm": ["Pharmacy"]
+        "D.Pharm": ["Diploma in Pharmacy"]
       },
-      "Education": {
-        "B.Ed": ["Education"]
+      "Faculty of Education": {
+        "B.Ed": ["Bachelor of Education"],
+        "M.Ed": ["Master of Education"]
       }
     };
-    // ================= LOCKED INDIAN STATES & DISTRICTS =================
-    const INDIA_STATES_DISTRICTS = {
-      "Uttar Pradesh": [
-        "Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh",
-        "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti",
-        "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah",
-        "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad",
-        "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun",
-        "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi",
-        "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba",
-        "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar",
-        "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal",
-        "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur",
-        "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"
-      ],
-      "Bihar": [
-        "Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar",
-        "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur",
-        "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger",
-        "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur",
-        "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"
-      ],
-      "Delhi": [
-        "Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi",
-        "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"
-      ],
-      "Madhya Pradesh": [
-        "Bhopal", "Chhatarpur", "Chhindwara", "Damoh", "Dewas", "Gwalior", "Indore", "Jabalpur",
-        "Katni", "Khandwa", "Morena", "Ratlam", "Rewa", "Sagar", "Satna", "Shivpuri", "Sidhi",
-        "Singrauli", "Tikamgarh", "Ujjain", "Vidisha"
-      ],
-      "Uttarakhand": [
-        "Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital",
-        "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"
-      ],
-      "Rajasthan": [
-        "Ajmer", "Alwar", "Banswara", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Chittorgarh",
-        "Churu", "Dausa", "Jaipur", "Jaisalmer", "Jodhpur", "Kota", "Nagaur", "Pali", "Sikar",
-        "Sri Ganganagar", "Tonk", "Udaipur"
-      ],
-      "Haryana": [
-        "Ambala", "Bhiwani", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind",
-        "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula",
-        "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"
-      ],
-      "Jharkhand": [
-        "Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih",
-        "Godda", "Gumla", "Hazaribagh", "Jamtara", "Koderma", "Latehar", "Lohardaga", "Pakur",
-        "Palamu", "Ramgarh", "Ranchi", "Sahibganj", "Saraikela Kharsawan", "West Singhbhum"
-      ],
-      "West Bengal": [
-        "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Darjeeling", "Hooghly", "Howrah",
-        "Jalpaiguri", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas",
-        "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas"
-      ],
-      "Maharashtra": [
-        "Ahmednagar", "Akola", "Amravati", "Chhatrapati Sambhajinagar", "Jalgaon", "Kolhapur",
-        "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nashik", "Palghar",
-        "Pune", "Raigad", "Sangli", "Satara", "Solapur", "Thane"
-      ],
-      "Gujarat": [
-        "Ahmedabad", "Amreli", "Anand", "Banaskantha", "Bharuch", "Bhavnagar", "Gandhinagar",
-        "Jamnagar", "Junagadh", "Kachchh", "Kheda", "Mehsana", "Morbi", "Navsari", "Rajkot",
-        "Surat", "Vadodara", "Valsad"
-      ],
-      "Punjab": [
-        "Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Ferozepur", "Gurdaspur",
-        "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Mansa", "Moga", "Pathankot",
-        "Patiala", "Rupnagar", "Sangrur", "SAS Nagar (Mohali)", "Tarn Taran"
-      ],
-      "Chhattisgarh": [
-        "Bastar", "Bilaspur", "Dhamtari", "Durg", "Janjgir-Champa", "Korba", "Mahasamund",
-        "Raigarh", "Raipur", "Rajnandgaon", "Surguja"
-      ],
-      "Odisha": [
-        "Balasore", "Bhadrak", "Cuttack", "Ganjam", "Jajpur", "Khordha", "Mayurbhanj", "Puri",
-        "Rayagada", "Sambalpur", "Sundargarh"
-      ],
-      "Assam": [
-        "Barpeta", "Cachar", "Dibrugarh", "Goalpara", "Jorhat", "Kamrup Metropolitan", "Nagaon",
-        "Nalbari", "Sivasagar", "Sonitpur", "Tinsukia"
-      ],
-      "Karnataka": [
-        "Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Dakshina Kannada",
-        "Davanagere", "Dharwad", "Kalaburagi", "Mysuru", "Shivamogga", "Tumakuru", "Udupi", "Vijayapura"
-      ],
-      "Tamil Nadu": [
-        "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Erode", "Kanchipuram", "Kanyakumari",
-        "Madurai", "Salem", "Thanjavur", "Tiruchirappalli", "Tirunelveli", "Tiruppur", "Vellore"
-      ],
-      "Telangana": [
-        "Adilabad", "Hyderabad", "Karimnagar", "Khammam", "Mahabubnagar", "Medchal-Malkajgiri",
-        "Nalgonda", "Nizamabad", "Rangareddy", "Sangareddy", "Warangal"
-      ],
-      "Andhra Pradesh": [
-        "Anantapur", "Chittoor", "East Godavari", "Guntur", "Kakinada", "Krishna", "Kurnool",
-        "Nellore", "Prakasam", "Srikakulam", "Tirupati", "Visakhapatnam", "West Godavari"
-      ],
-      "Kerala": [
-        "Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam",
-        "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"
-      ],
-      "Himachal Pradesh": [
-        "Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"
-      ],
-      "Jammu and Kashmir": [
-        "Anantnag", "Baramulla", "Budgam", "Doda", "Jammu", "Kathua", "Kupwara", "Poonch",
-        "Pulwama", "Rajouri", "Samba", "Srinagar", "Udhampur"
-      ],
-      "Goa": ["North Goa", "South Goa"],
-      "Arunachal Pradesh": ["East Siang", "Itanagar Capital Complex", "Papum Pare", "Tawang", "West Kameng"],
-      "Manipur": ["Bishnupur", "Churachandpur", "Imphal East", "Imphal West", "Thoubal", "Ukhrul"],
-      "Meghalaya": ["East Garo Hills", "East Khasi Hills", "Ri Bhoi", "West Garo Hills", "West Jaintia Hills"],
-      "Mizoram": ["Aizawl", "Champhai", "Kolasib", "Lawngtlai", "Lunglei"],
-      "Nagaland": ["Dimapur", "Kohima", "Mokokchung", "Mon", "Tuensang", "Wokha"],
-      "Sikkim": ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
-      "Tripura": ["Dhalai", "Gomati", "North Tripura", "Sepahijala", "South Tripura", "West Tripura"],
-      "Chandigarh": ["Chandigarh"],
-      "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
-      "Ladakh": ["Kargil", "Leh"],
-      "Andaman and Nicobar Islands": ["Nicobar", "North and Middle Andaman", "South Andaman"],
-      "Dadra and Nagar Haveli and Daman and Diu": ["Dadra and Nagar Haveli", "Daman", "Diu"],
-      "Lakshadweep": ["Lakshadweep"]
-    };
-    // ================= APP STATE =================
-    let emailJsInitialized = false;
 
-    let signupOtpState = {
-      code: null,
-      email: null,
-      expiresAt: 0,
-      attempts: 0,
-      verified: false,
-      timerId: null
-    };
+    const $ = (id) => document.getElementById(id);
+    let emailJsReady = false;
+    let usernameCheckTimer = null;
+    let signupOtpState = { code: null, email: null, expiresAt: 0, attempts: 0, verified: false, timerId: null };
+    let forgotUserOtpState = { email: null, username: null, name: "", code: null, expiresAt: 0, attempts: 0, verified: false, timerId: null };
 
-    let forgotOtpState = {
-      userId: null,
-      email: null,
-      name: "",
-      code: null,
-      expiresAt: 0,
-      attempts: 0,
-      verified: false,
-      timerId: null
-    };
+    function safeGetStorage(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSetStorage(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function safeRemoveStorage(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
-    // ================= DD / MM / YYYY DATE HELPERS =================
-    function parseLocalDate(yyyyMmDd) {
-      const parts = String(yyyyMmDd || "").split("-").map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      const [y, m, d] = parts;
-      const dt = new Date(y, m - 1, d);
-      if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
-      return dt;
+    function clearMsg(id) { const el = $(id); el.className = "status-msg"; el.innerHTML = ""; }
+    function showMsg(id, type, html) {
+      const el = $(id);
+      el.className = `status-msg ${type}`;
+      el.innerHTML = html;
+      if (typeof el.scrollIntoView === "function") el.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function formatDisplayDob(yyyyMmDd) {
-      const parts = String(yyyyMmDd || "").split("-");
-      if (parts.length !== 3) return "";
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function setupDobDropdowns(dayId, monthId, yearId, hiddenId, triggerChecklist = false) {
-      const dayEl = document.getElementById(dayId);
-      const monthEl = document.getElementById(monthId);
-      const yearEl = document.getElementById(yearId);
-      const hiddenEl = document.getElementById(hiddenId);
-      if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
-
-      const months = [
-        "01 - Jan", "02 - Feb", "03 - Mar", "04 - Apr",
-        "05 - May", "06 - Jun", "07 - Jul", "08 - Aug",
-        "09 - Sep", "10 - Oct", "11 - Nov", "12 - Dec"
-      ];
-
-      months.forEach((label, idx) => {
-        const val = String(idx + 1).padStart(2, "0");
-        monthEl.add(new Option(label, val));
-      });
-
-      const currentYear = new Date().getFullYear();
-      for (let y = currentYear - 14; y >= currentYear - 70; y--) {
-        yearEl.add(new Option(String(y), String(y)));
-      }
-
-      function populateDays() {
-        const prevDay = dayEl.value;
-        const m = Number(monthEl.value);
-        const y = Number(yearEl.value) || 2024;
-        const maxDays = m ? new Date(y, m, 0).getDate() : 31;
-
-        dayEl.innerHTML = '<option value="">Day</option>';
-        for (let d = 1; d <= maxDays; d++) {
-          const val = String(d).padStart(2, "0");
-          dayEl.add(new Option(val, val));
-        }
-
-        if (prevDay && Number(prevDay) <= maxDays) {
-          dayEl.value = prevDay;
-        }
-      }
-
-      function syncDobValue() {
-        if (dayEl.value && monthEl.value && yearEl.value) {
-          hiddenEl.value = `${yearEl.value}-${monthEl.value}-${dayEl.value}`;
-        } else {
-          hiddenEl.value = "";
-        }
-        if (triggerChecklist && typeof updateFormChecklist === "function") {
-          updateFormChecklist();
-        }
-      }
-
-      populateDays();
-
-      dayEl.addEventListener("change", syncDobValue);
-      monthEl.addEventListener("change", () => {
-        populateDays();
-        syncDobValue();
-      });
-      yearEl.addEventListener("change", () => {
-        populateDays();
-        syncDobValue();
-      });
-    }
-
-    function resetDobDropdowns(dayId, monthId, yearId, hiddenId) {
-      const dayEl = document.getElementById(dayId);
-      const monthEl = document.getElementById(monthId);
-      const yearEl = document.getElementById(yearId);
-      const hiddenEl = document.getElementById(hiddenId);
-      if (monthEl) monthEl.value = "";
-      if (yearEl) yearEl.value = "";
-      if (dayEl) {
-        dayEl.innerHTML = '<option value="">Day</option>';
-        for (let d = 1; d <= 31; d++) {
-          const val = String(d).padStart(2, "0");
-          dayEl.add(new Option(val, val));
-        }
-        dayEl.value = "";
-      }
-      if (hiddenEl) hiddenEl.value = "";
-    }
-
-    // ================= INITIALIZATION =================
-    (function initPortal() {
-      ensureEmailJS();
-
-      // Initialize DD/MM/YYYY dropdowns for Sign Up & Forgot Username
-      setupDobDropdowns("regDobDay", "regDobMonth", "regDobYear", "regDob", true);
-      setupDobDropdowns("fuDobDay", "fuDobMonth", "fuDobYear", "fuDob", false);
-
-      const deptEl = document.getElementById("regDept");
-      const courseEl = document.getElementById("regCourse");
-      const branchEl = document.getElementById("regBranch");
-      const stateEl = document.getElementById("regState");
-      const districtEl = document.getElementById("regDistrict");
-
-      // Populate Departments
-      Object.keys(KMCLU_ACADEMICS).forEach(dept => deptEl.add(new Option(dept, dept)));
-
-      deptEl.addEventListener("change", () => {
-        const dept = deptEl.value;
-        courseEl.innerHTML = '<option value="">-- Select Course --</option>';
-        branchEl.innerHTML = '<option value="">-- Select Course First --</option>';
-        branchEl.disabled = true;
-
-        if (!dept || !KMCLU_ACADEMICS[dept]) {
-          courseEl.disabled = true;
-          updateFormChecklist();
-          return;
-        }
-        Object.keys(KMCLU_ACADEMICS[dept]).forEach(course => courseEl.add(new Option(course, course)));
-        courseEl.disabled = false;
-        updateFormChecklist();
-      });
-
-      courseEl.addEventListener("change", () => {
-        const dept = deptEl.value;
-        const course = courseEl.value;
-        branchEl.innerHTML = '<option value="">-- Select Branch / Specialization --</option>';
-
-        const branches = KMCLU_ACADEMICS[dept]?.[course];
-        if (!branches) {
-          branchEl.disabled = true;
-          updateFormChecklist();
-          return;
-        }
-        branches.forEach(br => branchEl.add(new Option(br, br)));
-        branchEl.disabled = false;
-        updateFormChecklist();
-      });
-
-      // Populate States (Uttar Pradesh first)
-      const stateNames = Object.keys(INDIA_STATES_DISTRICTS).sort((a, b) => {
-        if (a === "Uttar Pradesh") return -1;
-        if (b === "Uttar Pradesh") return 1;
-        return a.localeCompare(b);
-      });
-      stateNames.forEach(st => stateEl.add(new Option(st, st)));
-
-      stateEl.addEventListener("change", () => {
-        const state = stateEl.value;
-        districtEl.innerHTML = '<option value="">-- Select District --</option>';
-        const districts = INDIA_STATES_DISTRICTS[state];
-        if (!districts) {
-          districtEl.disabled = true;
-          updateFormChecklist();
-          return;
-        }
-        districts.forEach(d => districtEl.add(new Option(d, d)));
-        districtEl.disabled = false;
-        updateFormChecklist();
-      });
-
-      // Restore remembered username safely
-      const remembered = safeGetStorage(REMEMBER_USER_KEY);
-      if (remembered) {
-        document.getElementById("loginUsername").value = remembered;
-      }
-
-      // Check only filename for auto Sign Up tab
-      const fileName = (window.location.pathname.split("/").pop() || "").toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      const urlMode = (params.get("tab") || params.get("mode") || window.location.hash.replace("#", "")).toLowerCase();
-      if (fileName.includes("signup") || fileName.includes("register") || urlMode === "signup" || urlMode === "register") {
-        switchTab("register");
-      }
-
-      updateDeclarationUI();
-      updateFormChecklist();
-    })();
-
-    // Re-enable submit buttons if user returns via Back button
-    window.addEventListener("pageshow", () => {
-      const loginBtn = document.getElementById("loginSubmitBtn");
-      const regBtn = document.getElementById("registerSubmitBtn");
-      if (loginBtn) {
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Login to Dashboard →";
-      }
-      if (regBtn) {
-        regBtn.disabled = false;
-        regBtn.textContent = "✅ Create Student Account";
-      }
-    });
-    // ================= LIVE INPUT HELPERS =================
-    function sanitizeIndianMobile(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
-      if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
-      if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-      return digits.slice(0, 10);
-    }
-
-    ["regMobile", "fuMobile"].forEach(id => {
-      document.getElementById(id).addEventListener("input", function () {
-        this.value = sanitizeIndianMobile(this.value);
-      });
-    });
-
-    ["regOtpInput", "fpOtpInput"].forEach(id => {
-      document.getElementById(id).addEventListener("input", function () {
-        this.value = this.value.replace(/\D/g, "").slice(0, 6);
-      });
-    });
-
-    // Enter-key handlers
-    document.getElementById("regOtpInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        verifySignupOTP();
-      }
-    });
-
-    ["fuDobDay", "fuDobMonth", "fuDobYear"].forEach(id => {
-      document.getElementById(id).addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          handleForgotUsername();
-        }
-      });
-    });
-
-    document.getElementById("fpIdentifier").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        sendForgotPasswordOTP();
-      }
-    });
-
-    document.getElementById("fpOtpInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        verifyForgotPasswordOTP();
-      }
-    });
-
-    document.getElementById("fpConfirmPass").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        completePasswordReset();
-      }
-    });
-
-    // Live ✓ Declaration Box UI & Form Completion Tracker
-    function updateDeclarationUI() {
-      const decl = document.getElementById("regDeclaration");
-      const box = document.getElementById("declarationBox");
-      const badge = document.getElementById("declBadge");
-      if (!decl || !box || !badge) return;
-
-      box.classList.remove("decl-error");
-      box.classList.toggle("checked", decl.checked);
-      if (decl.checked) {
-        badge.className = "badge badge-verified";
-        badge.textContent = "Confirmed ✓";
-      } else {
-        badge.className = "badge badge-opt";
-        badge.textContent = "Required";
-      }
-    }
-
-    function updateFormChecklist() {
-      const hint = document.getElementById("declHint");
-      const decl = document.getElementById("regDeclaration");
-      if (!hint || !decl) return;
-
-      const u = document.getElementById("regUsername").value.trim().toLowerCase();
-      const p1 = document.getElementById("regPassword").value;
-      const p2 = document.getElementById("regConfirmPassword").value;
-      const mobile = sanitizeIndianMobile(document.getElementById("regMobile").value);
-
-      const checks = [
-        /^[a-z0-9_]{4,20}$/.test(u),
-        p1.length >= 6,
-        p2.length >= 6 && p1 === p2,
-        document.getElementById("regName").value.trim().length >= 2,
-        document.getElementById("regFatherName").value.trim().length >= 2,
-        document.getElementById("regMotherName").value.trim().length >= 2,
-        Boolean(document.getElementById("regDob").value),
-        Boolean(document.getElementById("regGender").value),
-        /^[6-9]\d{9}$/.test(mobile),
-        signupOtpState.verified,
-        Boolean(document.getElementById("regState").value),
-        Boolean(document.getElementById("regDistrict").value),
-        document.getElementById("regPlace").value.trim().length >= 2,
-        Boolean(document.getElementById("regDept").value),
-        Boolean(document.getElementById("regCourse").value),
-        Boolean(document.getElementById("regBranch").value),
-        Boolean(document.getElementById("regSemester").value)
-      ];
-
-      const remaining = checks.filter(ok => !ok).length;
-
-      if (remaining === 0 && decl.checked) {
-        hint.className = "field-hint ok";
-        hint.textContent = "Ready to submit ✓ — Click Create Student Account.";
-      } else if (remaining === 0 && !decl.checked) {
-        hint.className = "field-hint ok";
-        hint.textContent = "All required details filled! Now tick the ✓ box above.";
-      } else if (decl.checked) {
-        hint.className = "field-hint";
-        hint.textContent = `✓ Confirmed. Complete ${remaining} remaining required field(s)/OTP above.`;
-      } else {
-        hint.className = "field-hint";
-        hint.textContent = `Remaining: ${remaining} required field(s)/OTP left. Tick ✓ after filling.`;
-      }
-    }
-
-    document.getElementById("regDeclaration").addEventListener("change", () => {
-      updateDeclarationUI();
-      updateFormChecklist();
-    });
-
-    document.getElementById("registerForm").addEventListener("input", updateFormChecklist);
-    document.getElementById("registerForm").addEventListener("change", updateFormChecklist);
-
-    function resetSignupEmailOtp(focusInput = false) {
-      if (signupOtpState.timerId) {
-        clearInterval(signupOtpState.timerId);
-        signupOtpState.timerId = null;
-      }
-      signupOtpState.verified = false;
-      signupOtpState.code = null;
-      signupOtpState.email = null;
-      signupOtpState.expiresAt = 0;
-      signupOtpState.attempts = 0;
-
-      const emailEl = document.getElementById("regEmail");
-      emailEl.disabled = false;
-
-      document.getElementById("changeEmailBtn").style.display = "none";
-      document.getElementById("regOtpBox").classList.remove("show");
-      document.getElementById("regOtpInput").value = "";
-
-      const sendBtn = document.getElementById("sendRegOtpBtn");
-      sendBtn.disabled = false;
-      sendBtn.classList.remove("verify-ok");
-      sendBtn.textContent = "Send OTP";
-
-      const badge = document.getElementById("emailVerifiedBadge");
-      badge.className = "badge badge-opt";
-      badge.textContent = "OTP Required";
-
-      const hint = document.getElementById("regOtpHint");
-      hint.className = "field-hint";
-      hint.textContent = "Verify your email with a 6-digit OTP to create an account.";
-
-      updateFormChecklist();
-      if (focusInput) emailEl.focus();
-    }
-
-    document.getElementById("regEmail").addEventListener("input", function () {
-      if (signupOtpState.verified || signupOtpState.code || signupOtpState.timerId) {
-        resetSignupEmailOtp(false);
-      }
-    });
-
-    // Live Username Sanitizer & Availability Check
-    document.getElementById("regUsername").addEventListener("input", function () {
-      this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
-      const hint = document.getElementById("usernameHint");
-      const val = this.value;
-
-      if (!val) {
-        hint.className = "field-hint";
-        hint.textContent = "4–20 characters: lowercase letters, numbers, or underscore (_)";
-        return;
-      }
-      if (val.length < 4) {
-        hint.className = "field-hint err";
-        hint.textContent = "Username must be at least 4 characters long.";
-        return;
-      }
-
-      const exists = getUsers().some(u => String(u.username || "").toLowerCase() === val);
-      if (exists) {
-        hint.className = "field-hint err";
-        hint.textContent = "This username is already taken. Try another one.";
-      } else {
-        hint.className = "field-hint ok";
-        hint.textContent = "Username is available.";
-      }
-    });
-
-    function updateConfirmPassHint() {
-      const p1 = document.getElementById("regPassword").value;
-      const p2 = document.getElementById("regConfirmPassword").value;
-      const hint = document.getElementById("confirmPassHint");
-      if (!p2) {
-        hint.className = "field-hint";
-        hint.textContent = "";
-      } else if (p1 === p2) {
-        hint.className = "field-hint ok";
-        hint.textContent = "Passwords match.";
-      } else {
-        hint.className = "field-hint err";
-        hint.textContent = "Passwords do not match.";
-      }
-    }
-
-    document.getElementById("regConfirmPassword").addEventListener("input", updateConfirmPassHint);
-
-    document.getElementById("regPassword").addEventListener("input", function () {
-      const val = this.value;
-      const fill = document.getElementById("passStrengthFill");
-      const text = document.getElementById("passStrengthText");
-
-      let score = 0;
-      if (val.length >= 6) score++;
-      if (val.length >= 10) score++;
-      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
-      if (/\d/.test(val)) score++;
-      if (/[^A-Za-z0-9]/.test(val)) score++;
-
-      if (!val) {
-        fill.style.width = "0%";
-        text.className = "field-hint";
-        text.style.color = "";
-        text.textContent = "Use letters, numbers, and symbols for a strong password";
-      } else if (score <= 2) {
-        fill.style.width = "33%";
-        fill.style.background = "#f87171";
-        text.className = "field-hint err";
-        text.style.color = "";
-        text.textContent = "Strength: Weak";
-      } else if (score <= 3) {
-        fill.style.width = "66%";
-        fill.style.background = "#facc15";
-        text.className = "field-hint";
-        text.style.color = "#facc15";
-        text.textContent = "Strength: Medium";
-      } else {
-        fill.style.width = "100%";
-        fill.style.background = "#4ade80";
-        text.className = "field-hint ok";
-        text.style.color = "";
-        text.textContent = "Strength: Strong";
-      }
-
-      updateConfirmPassHint();
-    });
-
-    // ================= CORE HELPERS =================
     function ensureEmailJS() {
       if (typeof emailjs === "undefined") return false;
-      if (!emailJsInitialized) {
-        try {
-          emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-          emailJsInitialized = true;
-        } catch (e) {
-          return false;
-        }
-      }
+      if (!emailJsReady) { emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY }); emailJsReady = true; }
       return true;
-    }
-
-    function switchTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("tabLogin").classList.toggle("active", isLogin);
-      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
-      document.getElementById("loginForm").classList.toggle("active", isLogin);
-      document.getElementById("registerForm").classList.toggle("active", !isLogin);
-      clearMsg("loginMsg");
-      clearMsg("registerMsg");
-      if (!isLogin) updateFormChecklist();
-    }
-
-    function togglePassword(inputId, btn) {
-      const input = document.getElementById(inputId);
-      const isPass = input.type === "password";
-      input.type = isPass ? "text" : "password";
-      btn.textContent = isPass ? "🙈" : "👁️";
-    }
-
-    function showMsg(elId, type, text) {
-      const el = document.getElementById(elId);
-      el.className = `status-msg ${type}`;
-      el.textContent = text;
-      if (typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
-
-    function clearMsg(elId) {
-      const el = document.getElementById(elId);
-      el.className = "status-msg";
-      el.textContent = "";
-    }
-
-    function safeGetStorage(key) {
-      try {
-        const val = localStorage.getItem(key);
-        if (val !== null) return val;
-      } catch (e) {}
-      try {
-        return sessionStorage.getItem(key);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function safeSetStorage(key, value) {
-      let saved = false;
-      try {
-        localStorage.setItem(key, value);
-        saved = true;
-      } catch (e) {}
-      try {
-        sessionStorage.setItem(key, value);
-        saved = true;
-      } catch (e) {}
-      return saved;
-    }
-
-    function safeRemoveStorage(key) {
-      try { localStorage.removeItem(key); } catch (e) {}
-      try { sessionStorage.removeItem(key); } catch (e) {}
-    }
-
-    function buildSafeSessionUser(user) {
-      return {
-        id: user.id,
-        username: user.username,
-        name: user.name,
-        fatherName: user.fatherName,
-        motherName: user.motherName,
-        dob: user.dob,
-        dobDisplay: user.dobDisplay || formatDisplayDob(user.dob),
-        gender: user.gender,
-        mobile: user.mobile,
-        email: user.email,
-        emailVerified: Boolean(user.emailVerified),
-        state: user.state,
-        district: user.district,
-        place: user.place,
-        roll: user.roll || "",
-        enrollment: user.enrollment || "",
-        department: user.department,
-        course: user.course,
-        branch: user.branch,
-        semester: user.semester,
-        declarationAccepted: Boolean(user.declarationAccepted),
-        declarationAcceptedAt: user.declarationAcceptedAt || "",
-        createdAt: user.createdAt,
-        isLoggedIn: true,
-        isGuest: false,
-        loggedInAt: new Date().toISOString()
-      };
-    }
-
-    // Clear old Guest flags & save active session across localStorage, sessionStorage & window.name
-    function saveActiveSession(user) {
-      ["kmclu_guest", "guestMode", "kmclu_guest_mode"].forEach(k => safeRemoveStorage(k));
-
-      const safeUser = buildSafeSessionUser(user);
-      const json = JSON.stringify(safeUser);
-      let ok = safeSetStorage(ACTIVE_USER_KEY, json);
-      try {
-        window.name = WINDOW_SESSION_PREFIX + json;
-        ok = true;
-      } catch (e) {}
-      return ok;
-    }
-
-    function getUsers() {
-      try {
-        const parsed = JSON.parse(safeGetStorage(USERS_STORAGE_KEY) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveUsers(list) {
-      return safeSetStorage(USERS_STORAGE_KEY, JSON.stringify(list));
     }
 
     function generateSixDigitOTP() {
@@ -1951,27 +413,24 @@
         window.crypto.getRandomValues(arr);
         return String(100000 + (arr[0] % 900000));
       }
-      return Math.floor(100000 + Math.random() * 900000).toString();
-    }
-
-    function maskEmail(email) {
-      const parts = String(email || "").split("@");
-      if (parts.length !== 2) return email;
-      const [user, domain] = parts;
-      const visible = user.slice(0, 2);
-      return `${visible}***@${domain}`;
+      return String(Math.floor(100000 + Math.random() * 900000));
     }
 
     function getExpiryTimeString() {
-      const exp = new Date(Date.now() + OTP_EXPIRY_MS);
-      return exp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return new Date(Date.now() + OTP_EXPIRY_MS).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
     }
 
-    function startResendCooldown(btn, defaultLabel, stateObj) {
+    function maskEmail(email) {
+      const [u, d] = String(email || "").split("@");
+      if (!u || !d) return email;
+      return `${u.slice(0, 2)}***@${d}`;
+    }
+
+    function startResendCooldown(btn, label, stateObj) {
       if (stateObj.timerId) clearInterval(stateObj.timerId);
-      let sec = 60;
+      let sec = 45;
       btn.disabled = true;
-      btn.textContent = `Resend (${sec}s)`;
+      btn.textContent = `${sec}s`;
       stateObj.timerId = setInterval(() => {
         sec--;
         if (sec <= 0) {
@@ -1979,729 +438,545 @@
           stateObj.timerId = null;
           if (!stateObj.verified) {
             btn.disabled = false;
-            btn.textContent = defaultLabel;
+            btn.textContent = label;
           }
         } else {
-          btn.textContent = `Resend (${sec}s)`;
+          btn.textContent = `${sec}s`;
         }
       }, 1000);
     }
 
-    function goToDashboard(msgId, text, btnId) {
-      const el = document.getElementById(msgId);
-      el.className = "status-msg success";
-      el.textContent = text;
+    function resetSignupEmailOtp(focusInput = false) {
+      if (signupOtpState.timerId) { clearInterval(signupOtpState.timerId); signupOtpState.timerId = null; }
+      signupOtpState = { code: null, email: null, expiresAt: 0, attempts: 0, verified: false, timerId: null };
+      $("regEmail").disabled = false;
+      $("changeEmailBtn").style.display = "none";
+      $("regOtpBox").classList.remove("show");
+      $("regOtpInput").value = "";
+      const sb = $("sendRegOtpBtn");
+      sb.disabled = false; sb.classList.remove("verify-ok"); sb.textContent = "Send OTP";
+      const b = $("emailVerifiedBadge");
+      b.className = "badge badge-opt"; b.textContent = "OTP Required";
+      const h = $("regOtpHint");
+      h.className = "field-hint"; h.textContent = "Verify your email with a 6-digit OTP to create an account.";
+      if (focusInput) $("regEmail").focus();
+      updateFormChecklist();
+    }
 
-      const link = document.createElement("a");
-      link.href = DASHBOARD_PAGE;
-      link.target = "_self";
-      link.className = "dash-link-btn";
-      link.textContent = `Open Dashboard (${DASHBOARD_PAGE}) →`;
-      el.appendChild(link);
+    function sanitizeIndianMobile(val) {
+      let digits = String(val || "").replace(/\D/g, "");
+      if (digits.length > 10 && digits.startsWith("91")) digits = digits.slice(2);
+      if (digits.length > 10 && digits.startsWith("0")) digits = digits.slice(1);
+      return digits.slice(0, 10);
+    }
 
-      if (typeof el.scrollIntoView === "function") {
-        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+    function setupDobDropdowns() {
+      const dEl = $("regDobDay"), mEl = $("regDobMonth"), yEl = $("regDobYear"), hidden = $("regDob");
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      months.forEach((m, i) => mEl.add(new Option(m, String(i + 1).padStart(2, "0"))));
+      const curY = new Date().getFullYear();
+      for (let y = curY - 14; y >= curY - 70; y--) yEl.add(new Option(String(y), String(y)));
 
-      const btn = btnId ? document.getElementById(btnId) : null;
-      const origLabel = btn ? btn.textContent : "";
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Opening Dashboard...";
-      }
-
-      setTimeout(() => {
-        try {
-          window.location.href = DASHBOARD_PAGE;
-        } catch (err) {
-          window.location.assign(DASHBOARD_PAGE);
+      const populateDays = () => {
+        const prev = dEl.value;
+        const mo = Number(mEl.value);
+        const yr = Number(yEl.value) || 2024;
+        const maxD = mo ? new Date(yr, mo, 0).getDate() : 31;
+        dEl.innerHTML = '<option value="">Day</option>';
+        for (let d = 1; d <= maxD; d++) {
+          const val = String(d).padStart(2, "0");
+          dEl.add(new Option(val, val));
         }
-      }, 500);
+        if (prev && Number(prev) <= maxD) dEl.value = prev;
+      };
 
-      setTimeout(() => {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = origLabel;
-        }
-      }, 2800);
+      const syncDob = () => {
+        hidden.value = (yEl.value && mEl.value && dEl.value) ? `${yEl.value}-${mEl.value}-${dEl.value}` : "";
+        updateFormChecklist();
+      };
+
+      populateDays();
+      dEl.addEventListener("change", syncDob);
+      mEl.addEventListener("change", () => { populateDays(); syncDob(); });
+      yEl.addEventListener("change", () => { populateDays(); syncDob(); });
+    }
+
+    function parseLocalDate(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+      if (!m) return null;
+      const y = +m[1], mo = +m[2] - 1, d = +m[3];
+      const dt = new Date(y, mo, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+      return dt;
+    }
+
+    function formatDisplayDob(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ""));
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : str;
     }
 
     function isAcademicValid(dept, course, branch) {
-      return Boolean(
-        KMCLU_ACADEMICS[dept] &&
-        KMCLU_ACADEMICS[dept][course] &&
-        KMCLU_ACADEMICS[dept][course].includes(branch)
-      );
+      return Boolean(dept && course && branch && KMCLU_ACADEMICS[dept]?.[course]?.includes(branch));
     }
 
-    function isLocationValid(state, district) {
-      return Boolean(
-        INDIA_STATES_DISTRICTS[state] &&
-        INDIA_STATES_DISTRICTS[state].includes(district)
-      );
+    function updateDeclarationUI() {
+      const box = $("declarationBox"), chk = $("regDeclaration").checked, badge = $("declBadge");
+      box.classList.remove("decl-error");
+      box.classList.toggle("checked", chk);
+      if (badge) {
+        badge.className = chk ? "badge badge-verified" : "badge badge-opt";
+        badge.textContent = chk ? "Confirmed ✓" : "Required";
+      }
     }
-    // ================= SIGN UP EMAIL OTP (TEMPLATE 1) =================
+
+    function updateFormChecklist() {
+      const hint = $("formChecklistHint");
+      if (!hint) return;
+      const u = $("regUsername").value.trim().toLowerCase();
+      const p1 = $("regPassword").value;
+      const p2 = $("regConfirmPassword").value;
+      const mob = sanitizeIndianMobile($("regMobile").value);
+      const checks = [
+        /^[a-z0-9_]{4,20}$/.test(u),
+        p1.length >= 6,
+        p2.length >= 6 && p1 === p2,
+        $("regName").value.trim().length >= 2,
+        Boolean($("regDob").value),
+        Boolean($("regGender").value),
+        /^[6-9]\d{9}$/.test(mob),
+        signupOtpState.verified,
+        Boolean($("regDept").value),
+        Boolean($("regCourse").value),
+        Boolean($("regBranch").value),
+        Boolean($("regSemester").value)
+      ];
+      const left = checks.filter(ok => !ok).length;
+      const chk = $("regDeclaration").checked;
+      if (left === 0 && chk) {
+        hint.className = "field-hint ok";
+        hint.textContent = "Ready to create your KMCLU account ✓";
+      } else if (left === 0 && !chk) {
+        hint.className = "field-hint ok";
+        hint.textContent = "All details filled! Now tick the ✓ box above.";
+      } else {
+        hint.className = "field-hint";
+        hint.textContent = `Remaining: ${left} required field(s)/OTP left.`;
+      }
+    }
+
+    function switchTab(tab) {
+      const isLogin = tab === "login";
+      $("tabLogin").classList.toggle("active", isLogin);
+      $("tabRegister").classList.toggle("active", !isLogin);
+      $("loginForm").classList.toggle("active", isLogin);
+      $("registerForm").classList.toggle("active", !isLogin);
+      clearMsg("loginMsg"); clearMsg("registerMsg");
+      if (!isLogin) updateFormChecklist();
+    }
+
+    function togglePassword(inputId, btn) {
+      const inp = $(inputId);
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.textContent = show ? "🙈" : "👁️";
+    }
+
+    async function resolveEmailFromIdentifier(identifier) {
+      const clean = String(identifier || "").trim().toLowerCase();
+      if (!clean) return null;
+      if (clean.includes("@")) return clean;
+      try {
+        const snap = await getDoc(doc(db, "usernames", clean));
+        if (snap.exists() && snap.data().email) return String(snap.data().email).toLowerCase();
+      } catch (e) {}
+      return null;
+    }
+
+    function saveActiveSession(profile) {
+      ["guestMode", "kmclu_guest", "kmclu_guest_mode"].forEach(k => safeRemoveStorage(k));
+      const safeProfile = { ...profile, isLoggedIn: true, isGuest: false, loggedInAt: new Date().toISOString() };
+      const data = JSON.stringify(safeProfile);
+      safeSetStorage("kmclu_current_user", data);
+      safeSetStorage("currentUser", data);
+      safeSetStorage("kmcluUser", data);
+      safeSetStorage("profileCompleted", "true");
+      try { window.name = WINDOW_SESSION_PREFIX + data; } catch (e) {}
+    }
+
+    function goToDashboard(msgId, text, btnId) {
+      showMsg(msgId, "success", `${text}<a class="dash-link-btn" href="dashboard.html">Open Dashboard →</a>`);
+      if (btnId && $(btnId)) { $(btnId).disabled = true; $(btnId).textContent = "Redirecting..."; }
+      setTimeout(() => { window.location.href = "dashboard.html"; }, 800);
+    }
+
+    function mapFirebaseAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found" || code === "auth/invalid-email") {
+        return "Invalid Username/Email or Password. Please double-check your Email & Password.";
+      }
+      if (code === "auth/email-already-in-use") return "This Email Address is already registered. Please Login.";
+      if (code === "auth/too-many-requests") return "Too many failed attempts. Please wait a few minutes and try again.";
+      if (code === "auth/network-request-failed") return "Network error. Please check your internet connection.";
+      if (code === "auth/unauthorized-domain") return "Domain not authorized in Firebase Console (add your GitHub Pages domain).";
+      return err?.message || "Something went wrong. Please try again.";
+    }
+
+    // ================= SIGN UP OTP =================
     async function sendSignupOTP() {
       clearMsg("registerMsg");
-      const emailEl = document.getElementById("regEmail");
-      const btn = document.getElementById("sendRegOtpBtn");
-      const hint = document.getElementById("regOtpHint");
-      const email = emailEl.value.trim().toLowerCase();
-      const name = document.getElementById("regName").value.trim() || "Student";
-
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        hint.className = "field-hint err";
-        hint.textContent = "Please enter a valid Email Address first.";
-        emailEl.focus();
-        return;
-      }
-
-      if (getUsers().some(u => String(u.email || "").toLowerCase() === email)) {
-        hint.className = "field-hint err";
-        hint.textContent = "This Email Address is already registered. Please sign in.";
-        return;
-      }
-
-      if (!ensureEmailJS()) {
-        hint.className = "field-hint err";
-        hint.textContent = "Email service failed to load. Check your internet connection and refresh the page.";
-        return;
-      }
-
-      const otp = generateSixDigitOTP();
-      btn.disabled = true;
-      btn.textContent = "Sending...";
-      hint.className = "field-hint";
-      hint.textContent = "Sending OTP to your email...";
-
+      const btn = $("sendRegOtpBtn"), hint = $("regOtpHint"), email = $("regEmail").value.trim().toLowerCase(), name = $("regName").value.trim() || "Student";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { hint.className = "field-hint err"; hint.textContent = "Please enter a valid Email Address first."; $("regEmail").focus(); return; }
+      if (!ensureEmailJS()) { hint.className = "field-hint err"; hint.textContent = "Email service failed to load. Refresh the page."; return; }
+      btn.disabled = true; btn.textContent = "Checking...";
       try {
-        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_OTP_TEMPLATE_ID, {
-          email: email,
-          to_email: email,
-          passcode: otp,
-          otp: otp,
-          time: getExpiryTimeString(),
-          name: name
-        });
-
-        signupOtpState.code = otp;
-        signupOtpState.email = email;
-        signupOtpState.expiresAt = Date.now() + OTP_EXPIRY_MS;
-        signupOtpState.attempts = 0;
-        signupOtpState.verified = false;
-
-        document.getElementById("regOtpBox").classList.add("show");
-        document.getElementById("regOtpInput").value = "";
-        document.getElementById("regOtpInput").focus();
-
-        hint.className = "field-hint ok";
-        hint.textContent = `6-digit OTP sent to ${maskEmail(email)}. Valid for 5 minutes.`;
+        const lk = await getDoc(doc(db, "email_lookup", email));
+        if (lk.exists()) { btn.disabled = false; btn.textContent = "Send OTP"; hint.className = "field-hint err"; hint.textContent = "This Email Address is already registered. Please sign in."; return; }
+      } catch (e) {}
+      const otp = generateSixDigitOTP(); btn.textContent = "Sending..."; hint.className = "field-hint"; hint.textContent = "Sending OTP to your email...";
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_OTP_TEMPLATE_ID, { email, to_email: email, passcode: otp, otp, time: getExpiryTimeString(), name });
+        Object.assign(signupOtpState, { code: otp, email, expiresAt: Date.now() + OTP_EXPIRY_MS, attempts: 0, verified: false });
+        $("regOtpBox").classList.add("show"); $("regOtpInput").value = ""; $("regOtpInput").focus();
+        hint.className = "field-hint ok"; hint.textContent = `6-digit OTP sent to ${maskEmail(email)}. Valid for 5 minutes.`;
         startResendCooldown(btn, "Resend OTP", signupOtpState);
       } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Send OTP";
-        const errDetail = (err && (err.text || err.message)) ? ` (${err.text || err.message})` : "";
-        hint.className = "field-hint err";
-        hint.textContent = `Failed to send OTP${errDetail}. Check internet or EmailJS settings.`;
+        btn.disabled = false; btn.textContent = "Send OTP";
+        hint.className = "field-hint err"; hint.textContent = `Failed to send OTP${err?.text || err?.message ? ` (${err.text || err.message})` : ""}.`;
       }
     }
 
     function verifySignupOTP() {
-      const entered = document.getElementById("regOtpInput").value.trim();
-      const email = document.getElementById("regEmail").value.trim().toLowerCase();
-      const hint = document.getElementById("regOtpHint");
-
-      if (!signupOtpState.code || signupOtpState.email !== email) {
-        hint.className = "field-hint err";
-        hint.textContent = "Please request a new OTP for this email.";
-        return;
-      }
-
-      if (Date.now() > signupOtpState.expiresAt) {
-        signupOtpState.code = null;
-        hint.className = "field-hint err";
-        hint.textContent = "OTP expired. Please click Resend OTP.";
-        return;
-      }
-
-      if (entered.length !== 6) {
-        hint.className = "field-hint err";
-        hint.textContent = "Please enter the complete 6-digit OTP.";
-        return;
-      }
-
+      const entered = $("regOtpInput").value.trim(), email = $("regEmail").value.trim().toLowerCase(), hint = $("regOtpHint");
+      if (!signupOtpState.code || signupOtpState.email !== email) { hint.className = "field-hint err"; hint.textContent = "Request a new OTP for this email."; return; }
+      if (Date.now() > signupOtpState.expiresAt) { signupOtpState.code = null; hint.className = "field-hint err"; hint.textContent = "OTP expired. Click Resend OTP."; return; }
+      if (entered.length !== 6) { hint.className = "field-hint err"; hint.textContent = "Enter the complete 6-digit OTP."; return; }
       if (entered !== signupOtpState.code) {
-        signupOtpState.attempts++;
-        const left = MAX_OTP_ATTEMPTS - signupOtpState.attempts;
-        if (left <= 0) {
-          signupOtpState.code = null;
-          signupOtpState.expiresAt = 0;
-          hint.className = "field-hint err";
-          hint.textContent = "Too many wrong attempts. Please click Resend OTP.";
-        } else {
-          hint.className = "field-hint err";
-          hint.textContent = `Invalid OTP. ${left} attempt(s) left.`;
-        }
+        signupOtpState.attempts++; const left = MAX_OTP_ATTEMPTS - signupOtpState.attempts;
+        if (left <= 0) { signupOtpState.code = null; signupOtpState.expiresAt = 0; hint.className = "field-hint err"; hint.textContent = "Too many wrong attempts. Click Resend OTP."; }
+        else { hint.className = "field-hint err"; hint.textContent = `Invalid OTP. ${left} attempt(s) left.`; }
         return;
       }
-
-      signupOtpState.verified = true;
-      signupOtpState.code = null;
-      if (signupOtpState.timerId) {
-        clearInterval(signupOtpState.timerId);
-        signupOtpState.timerId = null;
-      }
-
-      document.getElementById("regOtpBox").classList.remove("show");
-      document.getElementById("regEmail").disabled = true;
-      document.getElementById("changeEmailBtn").style.display = "inline";
-
-      const sendBtn = document.getElementById("sendRegOtpBtn");
-      sendBtn.disabled = true;
-      sendBtn.classList.add("verify-ok");
-      sendBtn.textContent = "Verified ✓";
-
-      const badge = document.getElementById("emailVerifiedBadge");
-      badge.className = "badge badge-verified";
-      badge.textContent = "Verified ✓";
-
-      hint.className = "field-hint ok";
-      hint.textContent = "Email verified successfully!";
-      updateFormChecklist();
+      signupOtpState.verified = true; signupOtpState.code = null;
+      if (signupOtpState.timerId) { clearInterval(signupOtpState.timerId); signupOtpState.timerId = null; }
+      $("regOtpBox").classList.remove("show"); $("regEmail").disabled = true; $("changeEmailBtn").style.display = "inline";
+      const sb = $("sendRegOtpBtn"); sb.disabled = true; sb.classList.add("verify-ok"); sb.textContent = "Verified ✓";
+      const b = $("emailVerifiedBadge"); b.className = "badge badge-verified"; b.textContent = "Verified ✓";
+      hint.className = "field-hint ok"; hint.textContent = "Email verified successfully!"; updateFormChecklist();
     }
 
-    // ================= SIGN UP HANDLER =================
-    function handleRegister(e) {
-      e.preventDefault();
-      clearMsg("registerMsg");
+    // ================= REGISTER (FIREBASE) =================
+    async function handleRegister(e) {
+      e.preventDefault(); clearMsg("registerMsg");
+      const btn = $("registerSubmitBtn");
+      const username = $("regUsername").value.trim().toLowerCase();
+      const password = $("regPassword").value;
+      const confirmPassword = $("regConfirmPassword").value;
+      const name = $("regName").value.trim();
+      const dob = $("regDob").value;
+      const gender = $("regGender").value;
+      const mobile = sanitizeIndianMobile($("regMobile").value);
+      const email = $("regEmail").value.trim().toLowerCase();
+      const roll = $("regRoll").value.trim().toUpperCase();
+      const enrollment = $("regEnrollment").value.trim().toUpperCase();
+      const department = $("regDept").value;
+      const course = $("regCourse").value;
+      const branch = $("regBranch").value;
+      const semester = $("regSemester").value;
+      const decl = $("regDeclaration").checked;
+      $("regMobile").value = mobile;
 
+      const nameRx = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
+      if (!/^[a-z0-9_]{4,20}$/.test(username)) return showMsg("registerMsg", "error", "Username must be 4–20 characters (lowercase, numbers, underscore).");
+      if (password.length < 6) return showMsg("registerMsg", "error", "Password must be at least 6 characters long.");
+      if (password !== confirmPassword) return showMsg("registerMsg", "error", "Passwords do not match.");
+      if (!nameRx.test(name)) return showMsg("registerMsg", "error", "Enter a valid Full Name (letters only).");
+      const dobDate = parseLocalDate(dob); if (!dobDate) return showMsg("registerMsg", "error", "Select complete Date of Birth.");
+      const now = new Date(); let age = now.getFullYear() - dobDate.getFullYear(); if (now.getMonth() < dobDate.getMonth() || (now.getMonth() === dobDate.getMonth() && now.getDate() < dobDate.getDate())) age--;
+      if (age < 14 || age > 70) return showMsg("registerMsg", "error", "Age must be between 14 and 70 years.");
+      if (!["Male", "Female", "Other"].includes(gender)) return showMsg("registerMsg", "error", "Select your Gender.");
+      if (!/^[6-9]\d{9}$/.test(mobile)) return showMsg("registerMsg", "error", "Enter a valid 10-digit Indian Mobile Number.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg("registerMsg", "error", "Enter a valid Email Address.");
+      if (!signupOtpState.verified || signupOtpState.email !== email) return showMsg("registerMsg", "error", "Verify your Email using OTP first.");
+      if (!isAcademicValid(department, course, branch) || !semester) return showMsg("registerMsg", "error", "Select valid Academic details and Semester.");
+      if (!decl) { $("declarationBox").classList.add("decl-error"); return showMsg("registerMsg", "error", "Please tick the confirmation checkbox (✓)."); }
+
+      btn.disabled = true; btn.textContent = "Creating Account...";
       try {
-        const username = document.getElementById("regUsername").value.trim().toLowerCase();
-        const password = document.getElementById("regPassword").value;
-        const confirmPassword = document.getElementById("regConfirmPassword").value;
-        const name = document.getElementById("regName").value.trim();
-        const fatherName = document.getElementById("regFatherName").value.trim();
-        const motherName = document.getElementById("regMotherName").value.trim();
-        const dob = document.getElementById("regDob").value;
-        const gender = document.getElementById("regGender").value;
-        const mobile = sanitizeIndianMobile(document.getElementById("regMobile").value);
-        const email = document.getElementById("regEmail").value.trim().toLowerCase();
-        const state = document.getElementById("regState").value;
-        const district = document.getElementById("regDistrict").value;
-        const place = document.getElementById("regPlace").value.trim();
-        const roll = document.getElementById("regRoll").value.trim().toUpperCase();
-        const enrollment = document.getElementById("regEnrollment").value.trim().toUpperCase();
-        const department = document.getElementById("regDept").value;
-        const course = document.getElementById("regCourse").value;
-        const branch = document.getElementById("regBranch").value;
-        const semester = document.getElementById("regSemester").value;
-        const declarationChecked = document.getElementById("regDeclaration").checked;
+        // Check if Admin paused new signups
+        try {
+          const stSnap = await getDoc(doc(db, "settings", "portal"));
+          if (stSnap.exists() && stSnap.data().signupsEnabled === false) {
+            btn.disabled = false; btn.textContent = "✅ Create Student Account";
+            return showMsg("registerMsg", "error", "⏸️ Naye accounts banana abhi Admin dwara temporarily band kiya gaya hai.");
+          }
+        } catch (e) {}
 
-        document.getElementById("regMobile").value = mobile;
+        const uDoc = await getDoc(doc(db, "usernames", username));
+        if (uDoc.exists()) { btn.disabled = false; btn.textContent = "✅ Create Student Account"; return showMsg("registerMsg", "error", "Username already taken. Try another one."); }
 
-        const nameRegex = /^[A-Za-z][A-Za-z\s.'-]{1,59}$/;
-
-        if (!/^[a-z0-9_]{4,20}$/.test(username)) {
-          showMsg("registerMsg", "error", "Username must be 4–20 characters using only lowercase letters, numbers, or underscores.");
-          return;
-        }
-        if (password.length < 6) {
-          showMsg("registerMsg", "error", "Password must be at least 6 characters long.");
-          return;
-        }
-        if (password !== confirmPassword) {
-          showMsg("registerMsg", "error", "Password and Confirm Password do not match.");
-          return;
-        }
-        if (!nameRegex.test(name)) {
-          showMsg("registerMsg", "error", "Please enter a valid Student Full Name (letters only).");
-          return;
-        }
-        if (!nameRegex.test(fatherName)) {
-          showMsg("registerMsg", "error", "Please enter a valid Father's Name (letters only).");
-          return;
-        }
-        if (!nameRegex.test(motherName)) {
-          showMsg("registerMsg", "error", "Please enter a valid Mother's Name (letters only).");
-          return;
-        }
-
-        const dobDate = parseLocalDate(dob);
-        if (!dobDate) {
-          showMsg("registerMsg", "error", "Please select your complete Date of Birth (Day, Month, and Year).");
-          return;
-        }
-        const now = new Date();
-        let age = now.getFullYear() - dobDate.getFullYear();
-        const mDiff = now.getMonth() - dobDate.getMonth();
-        if (mDiff < 0 || (mDiff === 0 && now.getDate() < dobDate.getDate())) age--;
-        if (age < 14 || age > 70) {
-          showMsg("registerMsg", "error", "Please select a valid Date of Birth (age must be between 14 and 70 years).");
-          return;
-        }
-
-        if (!["Male", "Female", "Other"].includes(gender)) {
-          showMsg("registerMsg", "error", "Please select your Gender.");
-          return;
-        }
-        if (!/^[6-9]\d{9}$/.test(mobile)) {
-          showMsg("registerMsg", "error", "Please enter a valid 10-digit Indian Mobile Number.");
-          return;
-        }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          showMsg("registerMsg", "error", "Please enter a valid Email Address.");
-          return;
-        }
-        if (!signupOtpState.verified || signupOtpState.email !== email) {
-          showMsg("registerMsg", "error", "Please verify your Email Address using OTP before creating an account.");
-          return;
-        }
-        if (!isLocationValid(state, district)) {
-          showMsg("registerMsg", "error", "Please select a valid State and District from the list.");
-          return;
-        }
-        if (place.length < 2 || place.length > 80) {
-          showMsg("registerMsg", "error", "Please enter your Place, Town, or Village name.");
-          return;
-        }
-        if (roll && !/^[A-Z0-9/-]{4,24}$/.test(roll)) {
-          showMsg("registerMsg", "error", "Please enter a valid Roll Number or leave it blank.");
-          return;
-        }
-        if (enrollment && !/^[A-Z0-9/-]{4,28}$/.test(enrollment)) {
-          showMsg("registerMsg", "error", "Please enter a valid Enrollment Number or leave it blank.");
-          return;
-        }
-        if (!isAcademicValid(department, course, branch)) {
-          showMsg("registerMsg", "error", "Please select a valid Department, Course, and Branch from the verified list.");
-          return;
-        }
-        if (!semester) {
-          showMsg("registerMsg", "error", "Please select your current Semester.");
-          return;
-        }
-        if (!declarationChecked) {
-          const declBox = document.getElementById("declarationBox");
-          declBox.classList.add("decl-error");
-          declBox.scrollIntoView({ behavior: "smooth", block: "center" });
-          showMsg("registerMsg", "error", "Please tick the confirmation checkbox (✓) at the bottom before creating your account.");
-          return;
-        }
-
-        const users = getUsers();
-        if (users.some(u => String(u.username || "").toLowerCase() === username)) {
-          showMsg("registerMsg", "error", "This username is already taken. Please choose another one.");
-          return;
-        }
-        if (users.some(u => String(u.email || "").toLowerCase() === email)) {
-          showMsg("registerMsg", "error", "This Email Address is already registered. Please sign in.");
-          return;
-        }
-        if (users.some(u => String(u.mobile || "") === mobile)) {
-          showMsg("registerMsg", "error", "This Mobile Number is already registered.");
-          return;
-        }
-        if (roll && users.some(u => u.roll && String(u.roll).toUpperCase() === roll)) {
-          showMsg("registerMsg", "error", "This Roll Number is already registered.");
-          return;
-        }
-        if (enrollment && users.some(u => u.enrollment && String(u.enrollment).toUpperCase() === enrollment)) {
-          showMsg("registerMsg", "error", "This Enrollment Number is already registered.");
-          return;
-        }
-
-        const timestamp = new Date().toISOString();
-        const newUser = {
-          id: Date.now().toString(),
-          username,
-          password,
-          name,
-          fatherName,
-          motherName,
-          dob,
-          dobDisplay: formatDisplayDob(dob),
-          gender,
-          mobile,
-          email,
-          emailVerified: true,
-          state,
-          district,
-          place,
-          roll,
-          enrollment,
-          department,
-          course,
-          branch,
-          semester,
-          declarationAccepted: true,
-          declarationAcceptedAt: timestamp,
-          createdAt: timestamp
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+        const ts = new Date().toISOString();
+        const profile = {
+          id: cred.user.uid, uid: cred.user.uid, username, name, dob,
+          dobDisplay: formatDisplayDob(dob), gender, mobile, email, emailVerified: true,
+          roll, enrollment, department, course, branch, semester,
+          role: "student", status: "active", declarationAccepted: true, declarationAcceptedAt: ts, createdAt: ts
         };
+        await setDoc(doc(db, "users", cred.user.uid), { ...profile, serverCreatedAt: serverTimestamp() });
+        await setDoc(doc(db, "usernames", username), { username, email, uid: cred.user.uid, createdAt: serverTimestamp() });
+        try { await setDoc(doc(db, "email_lookup", email), { username, name, uid: cred.user.uid, updatedAt: serverTimestamp() }); } catch (e) {}
 
-        users.push(newUser);
-        if (!saveUsers(users)) {
-          showMsg("registerMsg", "error", "Could not save account in browser storage. Open login.html in Chrome or check storage permissions.");
-          return;
-        }
-
-        if (!saveActiveSession(newUser)) {
-          showMsg("registerMsg", "error", "Account saved, but active session could not be stored. Please try opening in Chrome.");
-          return;
-        }
-        safeSetStorage(REMEMBER_USER_KEY, username);
-
-        signupOtpState.code = null;
-        signupOtpState.expiresAt = 0;
-
+        saveActiveSession(profile); safeSetStorage(REMEMBER_USER_KEY, username);
         goToDashboard("registerMsg", `Account created successfully ✓ Welcome, ${name}.`, "registerSubmitBtn");
       } catch (err) {
-        showMsg("registerMsg", "error", "Something went wrong: " + (err && err.message ? err.message : "Unknown error"));
+        btn.disabled = false; btn.textContent = "✅ Create Student Account";
+        showMsg("registerMsg", "error", mapFirebaseAuthError(err));
       }
     }
 
-    // ================= LOGIN HANDLER =================
-    function handleLogin(e) {
-      e.preventDefault();
-      clearMsg("loginMsg");
-
+    // ================= LOGIN (STUDENT / PROFESSOR / SUPER ADMIN) =================
+    async function handleLogin(e) {
+      e.preventDefault(); clearMsg("loginMsg");
+      const btn = $("loginSubmitBtn"), loginInput = $("loginUsername").value.trim().toLowerCase(), password = $("loginPassword").value, remember = $("rememberMe").checked;
+      if (!loginInput || !password) return showMsg("loginMsg", "error", "Enter both Username/Email and Password.");
+      btn.disabled = true; btn.textContent = "Signing in...";
       try {
-        const loginInput = document.getElementById("loginUsername").value.trim().toLowerCase();
-        const password = document.getElementById("loginPassword").value;
-        const remember = document.getElementById("rememberMe").checked;
+        const emailToLogin = await resolveEmailFromIdentifier(loginInput);
+        if (!emailToLogin) { btn.disabled = false; btn.textContent = "Login to Dashboard →"; return showMsg("loginMsg", "error", "Username not found. Please login with your registered Email."); }
 
-        if (!loginInput || !password) {
-          showMsg("loginMsg", "error", "Please enter both your Username/Email and Password.");
-          return;
+        const cred = await signInWithEmailAndPassword(auth, emailToLogin, password);
+        let profile = {
+          id: cred.user.uid, uid: cred.user.uid,
+          email: (cred.user.email || emailToLogin).toLowerCase(),
+          name: cred.user.displayName || "KMCLU User",
+          username: loginInput.includes("@") ? "" : loginInput,
+          role: "student", status: "active"
+        };
+
+        try {
+          const snap = await getDoc(doc(db, "users", cred.user.uid));
+          if (snap.exists()) profile = { ...profile, ...snap.data(), id: cred.user.uid, uid: cred.user.uid };
+        } catch (e) {}
+
+        // Super Admin always allowed & never blocked
+        if (cred.user.uid === SUPER_ADMIN_UID) {
+          profile.role = "super_admin";
+          profile.status = "active";
+          if (!profile.name || profile.name === "KMCLU User") profile.name = "Super Admin";
+        } else if (profile.status === "blocked") {
+          await signOut(auth);
+          btn.disabled = false; btn.textContent = "Login to Dashboard →";
+          return showMsg("loginMsg", "error", "🚫 Aapka account Super Admin dwara block kar diya gaya hai.");
         }
 
-        const users = getUsers();
-        const matched = users.find(u =>
-          (String(u.username || "").toLowerCase() === loginInput ||
-           String(u.email || "").toLowerCase() === loginInput) &&
-          u.password === password
-        );
-
-        if (!matched) {
-          showMsg("loginMsg", "error", "Invalid Username/Email or Password. Please try again or use Forgot options below.");
-          return;
+        // Sync email_lookup silently so Forgot Username always works
+        if (profile.email && profile.username) {
+          try { await setDoc(doc(db, "email_lookup", profile.email.toLowerCase()), { username: profile.username, name: profile.name, uid: cred.user.uid, updatedAt: serverTimestamp() }, { merge: true }); } catch (e) {}
         }
 
-        if (remember) safeSetStorage(REMEMBER_USER_KEY, String(matched.username || "").toLowerCase());
+        if (remember) safeSetStorage(REMEMBER_USER_KEY, String(profile.username || loginInput).toLowerCase());
         else safeRemoveStorage(REMEMBER_USER_KEY);
 
-        if (!saveActiveSession(matched)) {
-          showMsg("loginMsg", "error", "Could not store login session in this browser. Please open login.html in Chrome.");
-          return;
-        }
-
-        goToDashboard("loginMsg", `Welcome back, ${matched.name}! ✓`, "loginSubmitBtn");
+        saveActiveSession(profile);
+        goToDashboard("loginMsg", `Welcome back, ${profile.name}! ✓`, "loginSubmitBtn");
       } catch (err) {
-        showMsg("loginMsg", "error", "Something went wrong: " + (err && err.message ? err.message : "Unknown error"));
-      }
-    }
-    // ================= MODAL HELPERS =================
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove("open");
-      if (modalId === "forgotPassModal" && forgotOtpState.timerId) {
-        clearInterval(forgotOtpState.timerId);
-        forgotOtpState.timerId = null;
+        btn.disabled = false; btn.textContent = "Login to Dashboard →";
+        showMsg("loginMsg", "error", mapFirebaseAuthError(err));
       }
     }
 
-    // ================= FORGOT USERNAME MODAL =================
+    // ================= MODALS & EMAIL FORGOT OPTIONS =================
+    function closeModal(id) {
+      $(id).classList.remove("open");
+      if (id === "forgotUserModal" && forgotUserOtpState.timerId) { clearInterval(forgotUserOtpState.timerId); forgotUserOtpState.timerId = null; }
+    }
+
     function openForgotUsername() {
+      if (forgotUserOtpState.timerId) clearInterval(forgotUserOtpState.timerId);
+      forgotUserOtpState = { email: null, username: null, name: "", code: null, expiresAt: 0, attempts: 0, verified: false, timerId: null };
       clearMsg("fuMsg");
-      document.getElementById("fuEmail").value = "";
-      document.getElementById("fuMobile").value = "";
-      resetDobDropdowns("fuDobDay", "fuDobMonth", "fuDobYear", "fuDob");
-      document.getElementById("fuResultBox").style.display = "none";
-      document.getElementById("forgotUserModal").classList.add("open");
+      $("fuDesc").textContent = "Enter your registered Email Address to receive a 6-digit OTP and recover your username.";
+      $("fuEmail").value = ""; $("fuOtpInput").value = "";
+      $("fuSendOtpBtn").disabled = false; $("fuSendOtpBtn").textContent = "Send OTP to Email";
+      $("fuResendBtn").disabled = false; $("fuResendBtn").textContent = "Resend OTP";
+      $("fuStep1").style.display = "flex"; $("fuStep2").style.display = "none"; $("fuResultBox").style.display = "none";
+      $("forgotUserModal").classList.add("open");
     }
 
-    function handleForgotUsername() {
+    function backToForgotUserStep1() { openForgotUsername(); $("fuEmail").focus(); }
+
+    async function sendForgotUsernameOTP(isResend = false) {
       clearMsg("fuMsg");
-      const email = document.getElementById("fuEmail").value.trim().toLowerCase();
-      const mobile = sanitizeIndianMobile(document.getElementById("fuMobile").value);
-      const dob = document.getElementById("fuDob").value;
-
-      document.getElementById("fuMobile").value = mobile;
-
-      if (!email || !mobile || !dob) {
-        showMsg("fuMsg", "error", "Please fill in Email Address, Mobile Number, and complete Date of Birth (Day, Month, Year).");
-        return;
+      const email = (isResend && forgotUserOtpState.email) ? forgotUserOtpState.email : $("fuEmail").value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg("fuMsg", "error", "Please enter a valid Email Address.");
+      if (!ensureEmailJS()) return showMsg("fuMsg", "error", "Email service failed to load. Refresh the page.");
+      const btn = isResend ? $("fuResendBtn") : $("fuSendOtpBtn");
+      btn.disabled = true; btn.textContent = "Checking Email...";
+      try {
+        let matched = null;
+        try {
+          const lkSnap = await getDoc(doc(db, "email_lookup", email));
+          if (lkSnap.exists()) matched = lkSnap.data();
+        } catch (e) {}
+        if (!matched) {
+          try {
+            const snap = await getDocs(query(collection(db, "users"), where("email", "==", email)));
+            if (!snap.empty) matched = snap.docs[0].data();
+          } catch (e) {}
+        }
+        if (!matched || !matched.username) {
+          btn.disabled = false; btn.textContent = isResend ? "Resend OTP" : "Send OTP to Email";
+          return showMsg("fuMsg", "error", "Username not found for this email. You can login directly using your Email Address.");
+        }
+        const otp = generateSixDigitOTP(); btn.textContent = "Sending OTP...";
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_OTP_TEMPLATE_ID, { email, to_email: email, passcode: otp, otp, time: getExpiryTimeString(), name: matched.name || "Student" });
+        Object.assign(forgotUserOtpState, { email, username: matched.username, name: matched.name || "Student", code: otp, expiresAt: Date.now() + OTP_EXPIRY_MS, attempts: 0, verified: false });
+        $("fuStep1").style.display = "none"; $("fuStep2").style.display = "flex"; $("fuResultBox").style.display = "none";
+        $("fuDesc").textContent = `A 6-digit OTP has been sent to ${maskEmail(email)}.`;
+        $("fuOtpInput").value = ""; $("fuOtpInput").focus();
+        $("fuSendOtpBtn").disabled = false; $("fuSendOtpBtn").textContent = "Send OTP to Email";
+        showMsg("fuMsg", "success", `OTP sent to ${maskEmail(email)}. Valid for 5 minutes.`);
+        startResendCooldown($("fuResendBtn"), "Resend OTP", forgotUserOtpState);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = isResend ? "Resend OTP" : "Send OTP to Email";
+        showMsg("fuMsg", "error", `Could not send OTP${err?.text || err?.message ? ` (${err.text || err.message})` : ""}.`);
       }
+    }
 
-      const matched = getUsers().find(u =>
-        String(u.email || "").toLowerCase() === email &&
-        String(u.mobile || "") === mobile &&
-        u.dob === dob
-      );
-
-      if (!matched) {
-        document.getElementById("fuResultBox").style.display = "none";
-        showMsg("fuMsg", "error", "No account matched those details. Please double-check your information.");
-        return;
+    function verifyForgotUsernameOTP() {
+      clearMsg("fuMsg");
+      const entered = $("fuOtpInput").value.trim();
+      if (!forgotUserOtpState.code || !forgotUserOtpState.email) return showMsg("fuMsg", "error", "Session expired. Request a new OTP.");
+      if (Date.now() > forgotUserOtpState.expiresAt) { forgotUserOtpState.code = null; return showMsg("fuMsg", "error", "OTP expired. Click Resend OTP."); }
+      if (entered.length !== 6) return showMsg("fuMsg", "error", "Enter the complete 6-digit OTP.");
+      if (entered !== forgotUserOtpState.code) {
+        forgotUserOtpState.attempts++; const left = MAX_OTP_ATTEMPTS - forgotUserOtpState.attempts;
+        if (left <= 0) { forgotUserOtpState.code = null; forgotUserOtpState.expiresAt = 0; return showMsg("fuMsg", "error", "Too many wrong attempts. Click Resend OTP."); }
+        return showMsg("fuMsg", "error", `Incorrect OTP. ${left} attempt(s) left.`);
       }
-
-      document.getElementById("fuFoundUsername").textContent = matched.username;
-      document.getElementById("fuResultBox").style.display = "block";
-      showMsg("fuMsg", "success", "Account verified successfully ✓");
+      forgotUserOtpState.verified = true; forgotUserOtpState.code = null;
+      if (forgotUserOtpState.timerId) { clearInterval(forgotUserOtpState.timerId); forgotUserOtpState.timerId = null; }
+      $("fuStep2").style.display = "none";
+      $("fuFoundUsername").textContent = forgotUserOtpState.username;
+      $("fuResultBox").style.display = "block";
+      $("fuDesc").textContent = "Email OTP verified ✓ Here is your registered username.";
+      showMsg("fuMsg", "success", "Email verified successfully ✓");
     }
 
     function useFoundUsername() {
-      const uname = document.getElementById("fuFoundUsername").textContent.trim();
-      if (uname) {
-        switchTab("login");
-        document.getElementById("loginUsername").value = uname;
-        closeModal("forgotUserModal");
-        document.getElementById("loginPassword").focus();
-      }
+      const uname = $("fuFoundUsername").textContent.trim();
+      if (uname) { switchTab("login"); $("loginUsername").value = uname; closeModal("forgotUserModal"); $("loginPassword").focus(); }
     }
 
-    // ================= FORGOT PASSWORD MODAL (EMAIL OTP - TEMPLATE 2) =================
     function openForgotPassword() {
-      if (forgotOtpState.timerId) {
-        clearInterval(forgotOtpState.timerId);
-        forgotOtpState.timerId = null;
-      }
-      forgotOtpState = {
-        userId: null,
-        email: null,
-        name: "",
-        code: null,
-        expiresAt: 0,
-        attempts: 0,
-        verified: false,
-        timerId: null
-      };
-
-      clearMsg("fpMsg");
-      document.getElementById("fpDesc").textContent = "Enter your registered Username or Email Address to receive a 6-digit OTP.";
-      document.getElementById("fpIdentifier").value = document.getElementById("loginUsername").value.trim();
-      document.getElementById("fpOtpInput").value = "";
-      document.getElementById("fpNewPass").value = "";
-      document.getElementById("fpConfirmPass").value = "";
-      document.getElementById("fpSendOtpBtn").disabled = false;
-      document.getElementById("fpSendOtpBtn").textContent = "Send OTP to Email";
-      document.getElementById("fpResendBtn").disabled = false;
-      document.getElementById("fpResendBtn").textContent = "Resend OTP";
-
-      document.getElementById("fpStep1").style.display = "flex";
-      document.getElementById("fpStep2").style.display = "none";
-      document.getElementById("fpStep3").style.display = "none";
-      document.getElementById("forgotPassModal").classList.add("open");
+      clearMsg("fpMsg"); $("fpIdentifier").value = $("loginUsername").value.trim();
+      const btn = $("fpSendOtpBtn"); btn.disabled = false; btn.textContent = "Send Password Reset Email";
+      $("forgotPassModal").classList.add("open");
     }
 
-    function backToForgotStep1() {
-      if (forgotOtpState.timerId) {
-        clearInterval(forgotOtpState.timerId);
-        forgotOtpState.timerId = null;
-      }
-      forgotOtpState.userId = null;
-      forgotOtpState.email = null;
-      forgotOtpState.code = null;
-      forgotOtpState.expiresAt = 0;
-      forgotOtpState.attempts = 0;
-      forgotOtpState.verified = false;
-
+    async function sendForgotPasswordLink() {
       clearMsg("fpMsg");
-      document.getElementById("fpDesc").textContent = "Enter your registered Username or Email Address to receive a 6-digit OTP.";
-      document.getElementById("fpSendOtpBtn").disabled = false;
-      document.getElementById("fpSendOtpBtn").textContent = "Send OTP to Email";
-      document.getElementById("fpResendBtn").disabled = false;
-      document.getElementById("fpResendBtn").textContent = "Resend OTP";
-
-      document.getElementById("fpStep2").style.display = "none";
-      document.getElementById("fpStep1").style.display = "flex";
-      document.getElementById("fpIdentifier").focus();
-    }
-
-    async function sendForgotPasswordOTP(isResend = false) {
-      clearMsg("fpMsg");
-      const identifier = document.getElementById("fpIdentifier").value.trim().toLowerCase();
-
-      let matched = null;
-      if (isResend && forgotOtpState.userId) {
-        matched = getUsers().find(u => u.id === forgotOtpState.userId);
-      } else {
-        if (!identifier) {
-          showMsg("fpMsg", "error", "Please enter your Username or Registered Email Address.");
-          return;
-        }
-        matched = getUsers().find(u =>
-          String(u.username || "").toLowerCase() === identifier ||
-          String(u.email || "").toLowerCase() === identifier
-        );
-      }
-
-      if (!matched) {
-        showMsg("fpMsg", "error", "No registered account found with that Username or Email.");
-        return;
-      }
-
-      if (!ensureEmailJS()) {
-        showMsg("fpMsg", "error", "Email service failed to load. Check your internet connection and refresh the page.");
-        return;
-      }
-
-      const activeBtn = isResend ? document.getElementById("fpResendBtn") : document.getElementById("fpSendOtpBtn");
-      activeBtn.disabled = true;
-      activeBtn.textContent = "Sending OTP...";
-
-      const otp = generateSixDigitOTP();
-
+      const identifier = $("fpIdentifier").value.trim().toLowerCase(), btn = $("fpSendOtpBtn");
+      if (!identifier) return showMsg("fpMsg", "error", "Enter your Registered Email or Username.");
+      btn.disabled = true; btn.textContent = "Sending Reset Email...";
       try {
-        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_FORGOT_TEMPLATE_ID, {
-          email: matched.email,
-          to_email: matched.email,
-          passcode: otp,
-          otp: otp,
-          link: otp, // Backup if template_u47hejp uses {{link}}
-          time: getExpiryTimeString(),
-          name: matched.name
-        });
-
-        forgotOtpState.userId = matched.id;
-        forgotOtpState.email = matched.email;
-        forgotOtpState.name = matched.name;
-        forgotOtpState.code = otp;
-        forgotOtpState.expiresAt = Date.now() + OTP_EXPIRY_MS;
-        forgotOtpState.attempts = 0;
-        forgotOtpState.verified = false;
-
-        document.getElementById("fpStep1").style.display = "none";
-        document.getElementById("fpStep2").style.display = "flex";
-        document.getElementById("fpDesc").textContent = `A 6-digit OTP has been sent to ${maskEmail(matched.email)}.`;
-        document.getElementById("fpOtpInput").value = "";
-        document.getElementById("fpOtpInput").focus();
-
-        showMsg("fpMsg", "success", `OTP sent to ${maskEmail(matched.email)}. Valid for 5 minutes.`);
-        startResendCooldown(document.getElementById("fpResendBtn"), "Resend OTP", forgotOtpState);
+        const email = await resolveEmailFromIdentifier(identifier);
+        if (!email) { btn.disabled = false; btn.textContent = "Send Password Reset Email"; return showMsg("fpMsg", "error", "No registered account found with that username. Try entering your Email directly."); }
+        await sendPasswordResetEmail(auth, email);
+        showMsg("fpMsg", "success", `Password reset email sent to ${maskEmail(email)} ✓ Check your Inbox or Spam folder.`);
+        btn.textContent = "Reset Email Sent ✓";
       } catch (err) {
-        activeBtn.disabled = false;
-        activeBtn.textContent = isResend ? "Resend OTP" : "Send OTP to Email";
-        const errDetail = (err && (err.text || err.message)) ? ` (${err.text || err.message})` : "";
-        showMsg("fpMsg", "error", `Failed to send OTP email${errDetail}. Check internet or EmailJS template settings.`);
+        btn.disabled = false; btn.textContent = "Send Password Reset Email";
+        showMsg("fpMsg", "error", mapFirebaseAuthError(err));
       }
     }
 
-    function verifyForgotPasswordOTP() {
-      clearMsg("fpMsg");
-      const entered = document.getElementById("fpOtpInput").value.trim();
+    Object.assign(window, {
+      switchTab, togglePassword, resetSignupEmailOtp, sendSignupOTP, verifySignupOTP,
+      handleRegister, handleLogin, closeModal, openForgotUsername, backToForgotUserStep1,
+      sendForgotUsernameOTP, verifyForgotUsernameOTP, useFoundUsername,
+      openForgotPassword, sendForgotPasswordLink
+    });
 
-      if (!forgotOtpState.code || !forgotOtpState.userId) {
-        showMsg("fpMsg", "error", "Session expired. Please request a new OTP.");
-        return;
-      }
-      if (Date.now() > forgotOtpState.expiresAt) {
-        forgotOtpState.code = null;
-        showMsg("fpMsg", "error", "OTP expired. Please click Resend OTP.");
-        return;
-      }
-      if (entered.length !== 6) {
-        showMsg("fpMsg", "error", "Please enter the complete 6-digit OTP.");
-        return;
-      }
-      if (entered !== forgotOtpState.code) {
-        forgotOtpState.attempts++;
-        const left = MAX_OTP_ATTEMPTS - forgotOtpState.attempts;
-        if (left <= 0) {
-          forgotOtpState.code = null;
-          forgotOtpState.expiresAt = 0;
-          showMsg("fpMsg", "error", "Too many wrong attempts. Please click Resend OTP.");
-        } else {
-          showMsg("fpMsg", "error", `Incorrect OTP. ${left} attempt(s) left.`);
-        }
-        return;
-      }
-
-      forgotOtpState.verified = true;
-      forgotOtpState.code = null;
-      if (forgotOtpState.timerId) {
-        clearInterval(forgotOtpState.timerId);
-        forgotOtpState.timerId = null;
-      }
-
-      document.getElementById("fpStep2").style.display = "none";
-      document.getElementById("fpStep3").style.display = "flex";
-      document.getElementById("fpDesc").textContent = "OTP verified ✓ Set a strong new password below.";
-      showMsg("fpMsg", "success", "Email OTP verified successfully ✓");
-    }
-
-    function completePasswordReset() {
-      clearMsg("fpMsg");
-      try {
-        if (!forgotOtpState.userId || !forgotOtpState.verified) {
-          showMsg("fpMsg", "error", "OTP verification required. Please start again.");
-          return;
-        }
-
-        const newPass = document.getElementById("fpNewPass").value;
-        const confirmPass = document.getElementById("fpConfirmPass").value;
-
-        if (newPass.length < 6) {
-          showMsg("fpMsg", "error", "New password must be at least 6 characters long.");
-          return;
-        }
-        if (newPass !== confirmPass) {
-          showMsg("fpMsg", "error", "New Password and Confirm Password do not match.");
-          return;
-        }
-
-        const users = getUsers();
-        const idx = users.findIndex(u => u.id === forgotOtpState.userId);
-        if (idx === -1) {
-          showMsg("fpMsg", "error", "Account not found.");
-          return;
-        }
-
-        users[idx].password = newPass;
-        if (!saveUsers(users)) {
-          showMsg("fpMsg", "error", "Could not update password in browser storage. Please try again.");
-          return;
-        }
-
-        const updatedUsername = users[idx].username;
-        forgotOtpState.userId = null;
-        forgotOtpState.verified = false;
-        forgotOtpState.expiresAt = 0;
-
-        showMsg("fpMsg", "success", "Password updated successfully ✓ You can now log in.");
-        setTimeout(() => {
-          switchTab("login");
-          document.getElementById("loginUsername").value = updatedUsername;
-          document.getElementById("loginPassword").value = "";
-          closeModal("forgotPassModal");
-          document.getElementById("loginPassword").focus();
-        }, 900);
-      } catch (err) {
-        showMsg("fpMsg", "error", "Something went wrong: " + (err && err.message ? err.message : "Unknown error"));
-      }
-    }
-
-    // Close modals on backdrop click or Escape key
-    ["forgotUserModal", "forgotPassModal"].forEach(id => {
-      document.getElementById(id).addEventListener("click", (e) => {
-        if (e.target.id === id) closeModal(id);
+    // ================= INIT & LIVE INPUT LISTENERS =================
+    (function initPortal() {
+      ensureEmailJS(); setupDobDropdowns();
+      const deptEl = $("regDept"), courseEl = $("regCourse"), branchEl = $("regBranch");
+      Object.keys(KMCLU_ACADEMICS).forEach(d => deptEl.add(new Option(d, d)));
+      deptEl.addEventListener("change", () => {
+        const d = deptEl.value;
+        courseEl.innerHTML = '<option value="">-- Select Course --</option>';
+        branchEl.innerHTML = '<option value="">-- Select Course First --</option>';
+        branchEl.disabled = true;
+        if (!d || !KMCLU_ACADEMICS[d]) { courseEl.disabled = true; updateFormChecklist(); return; }
+        Object.keys(KMCLU_ACADEMICS[d]).forEach(c => courseEl.add(new Option(c, c)));
+        courseEl.disabled = false; updateFormChecklist();
       });
-    });
+      courseEl.addEventListener("change", () => {
+        const b = KMCLU_ACADEMICS[deptEl.value]?.[courseEl.value];
+        branchEl.innerHTML = '<option value="">-- Select Branch / Specialization --</option>';
+        if (!b) { branchEl.disabled = true; updateFormChecklist(); return; }
+        b.forEach(x => branchEl.add(new Option(x, x)));
+        branchEl.disabled = false; updateFormChecklist();
+      });
+      const rem = safeGetStorage(REMEMBER_USER_KEY); if (rem) $("loginUsername").value = rem;
+      const fn = (window.location.pathname.split("/").pop() || "").toLowerCase();
+      const p = new URLSearchParams(window.location.search);
+      const mode = (p.get("tab") || p.get("mode") || window.location.hash.replace("#", "")).toLowerCase();
+      if (fn.includes("signup") || fn.includes("register") || mode === "signup" || mode === "register") switchTab("register");
+      updateDeclarationUI(); updateFormChecklist();
+    })();
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        ["forgotUserModal", "forgotPassModal"].forEach(id => {
-          if (document.getElementById(id).classList.contains("open")) {
-            closeModal(id);
-          }
-        });
-      }
+    window.addEventListener("pageshow", () => {
+      $("loginSubmitBtn").disabled = false; $("loginSubmitBtn").textContent = "Login to Dashboard →";
+      $("registerSubmitBtn").disabled = false; $("registerSubmitBtn").textContent = "✅ Create Student Account";
     });
+    $("regMobile").addEventListener("input", function () { this.value = sanitizeIndianMobile(this.value); });
+    ["regOtpInput", "fuOtpInput"].forEach(id => $(id).addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); }));
+    $("regOtpInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); verifySignupOTP(); } });
+    $("fuEmail").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendForgotUsernameOTP(); } });
+    $("fuOtpInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); verifyForgotUsernameOTP(); } });
+    $("fpIdentifier").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendForgotPasswordLink(); } });
+    $("regDeclaration").addEventListener("change", () => { updateDeclarationUI(); updateFormChecklist(); });
+    $("registerForm").addEventListener("input", updateFormChecklist);
+    $("registerForm").addEventListener("change", updateFormChecklist);
+    $("regEmail").addEventListener("input", () => { if (signupOtpState.verified || signupOtpState.code || signupOtpState.timerId) resetSignupEmailOtp(false); });
+    $("regUsername").addEventListener("input", function () {
+      this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const h = $("usernameHint"), val = this.value;
+      clearTimeout(usernameCheckTimer);
+      if (!val) { h.className = "field-hint"; h.textContent = "4–20 characters: lowercase letters, numbers, or underscore (_)"; return; }
+      if (val.length < 4) { h.className = "field-hint err"; h.textContent = "Username must be at least 4 characters long."; return; }
+      h.className = "field-hint"; h.textContent = "Checking availability...";
+      usernameCheckTimer = setTimeout(async () => {
+        try {
+          const s = await getDoc(doc(db, "usernames", val));
+          if ($("regUsername").value !== val) return;
+          h.className = s.exists() ? "field-hint err" : "field-hint ok";
+          h.textContent = s.exists() ? "This username is already taken. Try another one." : "Username is available ✓";
+        } catch (e) { h.className = "field-hint ok"; h.textContent = "Valid username format."; }
+      }, 450);
+    });
+    const updateConfirmPassHint = () => {
+      const p1 = $("regPassword").value, p2 = $("regConfirmPassword").value, h = $("confirmPassHint");
+      if (!p2) { h.className = "field-hint"; h.textContent = ""; }
+      else if (p1 === p2) { h.className = "field-hint ok"; h.textContent = "Passwords match."; }
+      else { h.className = "field-hint err"; h.textContent = "Passwords do not match."; }
+    };
+    $("regConfirmPassword").addEventListener("input", updateConfirmPassHint);
+    $("regPassword").addEventListener("input", function () {
+      const v = this.value, fill = $("passStrengthFill"), t = $("passStrengthText");
+      let s = 0; if (v.length >= 6) s++; if (v.length >= 10) s++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++;
+      if (!v) { fill.style.width = "0%"; t.className = "field-hint"; t.style.color = ""; t.textContent = "Use letters, numbers, and symbols for a strong password"; }
+      else if (s <= 2) { fill.style.width = "33%"; fill.style.background = "#f87171"; t.className = "field-hint err"; t.style.color = ""; t.textContent = "Strength: Weak"; }
+      else if (s <= 3) { fill.style.width = "66%"; fill.style.background = "#facc15"; t.className = "field-hint"; t.style.color = "#facc15"; t.textContent = "Strength: Medium"; }
+      else { fill.style.width = "100%"; fill.style.background = "#4ade80"; t.className = "field-hint ok"; t.style.color = ""; t.textContent = "Strength: Strong"; }
+      updateConfirmPassHint();
+    });
+    ["forgotUserModal", "forgotPassModal"].forEach(id => $(id).addEventListener("click", e => { if (e.target.id === id) closeModal(id); }));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") ["forgotUserModal", "forgotPassModal"].forEach(id => { if ($(id).classList.contains("open")) closeModal(id); }); });
   </script>
- <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
+  <script type="module" src="./kmclu-live.js"></script>
 </body>
 </html>
