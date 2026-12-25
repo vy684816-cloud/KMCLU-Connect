@@ -700,7 +700,7 @@
 
     const META_KEY = 'kmclu_timetables_v3';
     const MY_CLASS_KEY = 'kmclu_my_class_v3';
-    const ADMIN_PIN = '2026';
+  
     const ADMIN_SESSION_KEY = 'kmclu_admin_unlocked_v3';
 
     let isAdminUnlocked = false;
@@ -1349,30 +1349,107 @@
     document.getElementById('adminPinInput').addEventListener('input', () => {
       document.getElementById('pinError').textContent = '';
     });
+// Admin / Professor Role Check (No PIN)
+function canManageOfficialTimetable() {
+  const live = window.KMCLU_LIVE;
+  return Boolean(
+    live && (
+      live.isSuperAdmin ||
+      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+    )
+  );
+}
 
-    document.getElementById('pinForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const entered = document.getElementById('adminPinInput').value.trim();
-      if (entered === ADMIN_PIN) {
-        const nextFn = pendingAdminAction;
-        isAdminUnlocked = true;
-        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (err) {}
-        closePinModal();
-        updateAdminUI();
-        updateUpTabHint();
-        renderCards();
-        showToast('Admin / CR Mode unlock ho gaya!');
-        if (nextFn) nextFn();
-      } else {
-        document.getElementById('pinError').textContent = 'Galat PIN! Sirf Admin / CR unlock kar sakte hain.';
-        const card = document.getElementById('pinCard');
-        card.classList.remove('shake');
-        void card.offsetWidth;
-        card.classList.add('shake');
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPinInput').focus();
-      }
-    });
+function syncTimetableAdminRole() {
+  isAdminUnlocked = canManageOfficialTimetable();
+  updateAdminUI();
+  updateUpTabHint();
+  renderCards();
+}
+
+function updateAdminUI() {
+  const strip = document.getElementById('adminStrip');
+  const text = document.getElementById('adminStripText');
+  const btn = document.getElementById('adminToggleBtn');
+  const allowed = canManageOfficialTimetable();
+  isAdminUnlocked = allowed;
+
+  if (!strip) return;
+  if (!allowed || currentTab !== 'official') {
+    strip.style.display = 'none';
+    return;
+  }
+
+  strip.style.display = 'flex';
+  strip.classList.add('unlocked');
+  if (text) text.textContent = '✅ Admin / Professor Mode Active';
+  if (btn) {
+    btn.textContent = '📤 Upload Official';
+    btn.classList.add('unlocked');
+    btn.style.background = 'linear-gradient(135deg, #06b6d4, #10b981)';
+    btn.style.color = '#ffffff';
+    btn.style.border = 'none';
+    btn.style.boxShadow = '0 0 12px rgba(16,185,129,0.45)';
+  }
+}
+
+function updateUpTabHint() {
+  const hint = document.getElementById('upTabHint');
+  const val = document.getElementById('upTab')?.value;
+  if (!hint) return;
+  if (canManageOfficialTimetable()) {
+    hint.textContent = '✓ Admin / Professor Official upload active hai';
+    hint.style.color = '#6ee7b7';
+  } else if (val === 'my') {
+    hint.textContent = 'Sirf Super Admin ya Professor official upload kar sakte hain';
+    hint.style.color = '#fcd34d';
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function toggleAdminLock() {
+  if (!canManageOfficialTimetable()) {
+    showToast('🚫 Sirf Super Admin ya Professor hi official timetable upload kar sakte hain.', true);
+    return;
+  }
+  isAdminUnlocked = true;
+  if (typeof openUploadModal === 'function') {
+    openUploadModal('any');
+    const upTab = document.getElementById('upTab');
+    if (upTab) upTab.value = 'official';
+    updateUpTabHint();
+  }
+}
+
+function requestAdminUnlock(afterUnlockFn) {
+  if (!canManageOfficialTimetable()) {
+    showToast('🚫 Sirf Super Admin ya Professor hi official timetable edit/upload kar sakte hain.', true);
+    return;
+  }
+  isAdminUnlocked = true;
+  updateAdminUI();
+  updateUpTabHint();
+  renderCards();
+  if (typeof afterUnlockFn === 'function') afterUnlockFn();
+}
+
+function closePinModal() {
+  const modal = document.getElementById('pinModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function handlePinBackdropClose(e) {
+  if (e.target.id === 'pinModal') closePinModal();
+}
+
+function togglePinVisibility() {}
+
+window.addEventListener('load', syncTimetableAdminRole);
+setTimeout(syncTimetableAdminRole, 1000);
+setTimeout(syncTimetableAdminRole, 2500);
+
+
 
     document.getElementById('upTab').addEventListener('change', (e) => {
       if (e.target.value === 'official' && !isAdminUnlocked) {
