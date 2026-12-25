@@ -1,0 +1,851 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1633">
+  <link rel="manifest" href="./manifest.json">
+  <title>KMCLU Super Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.18), transparent 40%),
+        linear-gradient(180deg, #0b1633, #040b1a);
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 14px 14px 36px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+    .header h2 { font-size: 17px; color: #ffca28; text-align: center; flex: 1; }
+    .nav-btn {
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .box {
+      background: rgba(16, 37, 74, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.32);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 13px;
+    }
+
+    /* 4 Colorful Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 13px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+    .stat-card.s-rep { border-color: rgba(251, 146, 60, 0.45); background: rgba(249, 115, 22, 0.12); cursor: pointer; }
+    .stat-num { font-size: 21px; font-weight: 800; color: #ffca28; }
+    .stat-lbl { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+
+    /* Main Section Switcher */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .main-tab {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .main-tab.active {
+      background: linear-gradient(90deg, #3b82f6, #6366f1);
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.6);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35);
+    }
+    .badge-cnt {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    /* Switches & Inputs */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .switch-btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .switch-on { background: #22c55e; color: #052e16; }
+    .switch-off { background: #ef4444; color: #ffffff; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: rgba(0,0,0,0.38);
+      color: #ffffff;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #60a5fa; }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .tab {
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: #ffca28; color: #040b1a; font-weight: 700; border-color: #ffca28; }
+
+    /* Cards (Users & Reports) */
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card.blocked {
+      border-color: rgba(248,113,113,0.65);
+      background: rgba(239,68,68,0.09);
+    }
+    .card.rep-pending {
+      border-left: 4px solid #f97316;
+      background: rgba(249, 115, 22, 0.08);
+    }
+    .card.rep-resolved {
+      border-left: 4px solid #22c55e;
+      opacity: 0.88;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .card-meta { font-size: 12px; color: #94a3b8; line-height: 1.5; margin-bottom: 9px; }
+    .rep-msg {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .reply-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .reply-row input { margin-bottom: 0; font-size: 12px; padding: 8px 10px; }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-prof { background: rgba(74,222,128,0.2); color: #86efac; }
+    .pill-stu { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .pill-blk { background: rgba(248,113,113,0.25); color: #fca5a5; }
+    .pill-pend { background: rgba(251,146,60,0.24); color: #fdba74; }
+    .pill-res { background: rgba(34,197,94,0.22); color: #86efac; }
+    .pill-cat { background: rgba(168,85,247,0.24); color: #d8b4fe; }
+
+    .actions { display: flex; gap: 7px; flex-wrap: wrap; }
+    .act-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-prof { background: #3b82f6; color: #ffffff; }
+    .btn-demote { background: #475569; color: #ffffff; }
+    .btn-block { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .btn-unblock { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid #22c55e; }
+    .btn-save { background: #8b5cf6; color: #ffffff; flex: 0 0 auto; min-width: 66px; }
+    .btn-del { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); flex: 0 0 auto; min-width: 72px; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ffd54f, #ffb300);
+      color: #040b1a;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .empty-msg { text-align: center; padding: 28px 14px; color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <button type="button" class="nav-btn" onclick="goBack()">&larr; Back</button>
+    <h2>👑 Super Admin</h2>
+    <div style="display:flex; gap:6px;">
+      <a href="notices.html" class="nav-btn">📢 Notices</a>
+      <button id="logoutBtn" class="nav-btn" style="display:none;" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Super Admin Login Box -->
+  <div id="authBox" class="box">
+    <h4 style="color:#ffca28; margin-bottom:10px;">Super Admin Login</h4>
+    <input type="email" id="saEmail" placeholder="Super Admin Email">
+    <input type="password" id="saPass" placeholder="Password">
+    <button class="primary-btn" onclick="adminLogin()">Open Master Panel</button>
+    <p id="authMsg" style="font-size:12px; color:#fca5a5; margin-top:8px;"></p>
+  </div>
+
+  <!-- Main Admin Area -->
+  <div id="adminArea" style="display:none;">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div id="statTotal" class="stat-num">0</div>
+        <div class="stat-lbl">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div id="statProf" class="stat-num" style="color:#4ade80;">0</div>
+        <div class="stat-lbl">Professors</div>
+      </div>
+      <div class="stat-card">
+        <div id="statBlocked" class="stat-num" style="color:#f87171;">0</div>
+        <div class="stat-lbl">Blocked</div>
+      </div>
+      <div class="stat-card s-rep" onclick="switchSection('reports')">
+        <div id="statReports" class="stat-num" style="color:#fb923c;">0</div>
+        <div class="stat-lbl">Pending Reports</div>
+      </div>
+    </div>
+
+    <!-- Main 3 Tabs -->
+    <div class="main-tabs">
+      <button id="mTabUsers" class="main-tab active" onclick="switchSection('users')">👥 Users</button>
+      <button id="mTabReports" class="main-tab" onclick="switchSection('reports')">
+        📩 Reports <span id="reportBadge" class="badge-cnt">0</span>
+      </button>
+      <button id="mTabControls" class="main-tab" onclick="switchSection('controls')">⚙️ Controls</button>
+    </div>
+
+    <!-- SECTION 1: USERS -->
+    <div id="secUsers">
+      <input type="text" id="searchInput" placeholder="🔍 Search by Name, Username, Email ya Department..." oninput="renderUsers()">
+
+      <div class="tabs">
+        <button class="tab active" onclick="setFilter('all', this)">All</button>
+        <button class="tab" onclick="setFilter('professor', this)">👨‍🏫 Professors</button>
+        <button class="tab" onclick="setFilter('student', this)">🎓 Students</button>
+        <button class="tab" onclick="setFilter('blocked', this)">🚫 Blocked</button>
+      </div>
+
+      <div id="userList" class="empty-msg">Users load ho rahe hain...</div>
+    </div>
+
+    <!-- SECTION 2: STUDENT REPORTS INBOX -->
+    <div id="secReports" style="display:none;">
+      <input type="text" id="reportSearch" placeholder="🔍 Search report by subject, message, student ya category..." oninput="renderReports()">
+
+      <div class="tabs">
+        <button class="tab active" onclick="setReportFilter('pending', this)">⏳ Pending</button>
+        <button class="tab" onclick="setReportFilter('resolved', this)">✅ Resolved</button>
+        <button class="tab" onclick="setReportFilter('all', this)">📋 All Reports</button>
+      </div>
+
+      <div id="reportList" class="empty-msg">Student reports load ho rahi hain...</div>
+    </div>
+
+    <!-- SECTION 3: LIVE PORTAL CONTROLS -->
+    <div id="secControls" style="display:none;">
+      <!-- Emergency Professor Switch -->
+      <div class="box">
+        <div class="switch-row">
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#ffca28;">Emergency Professor Switch</div>
+            <div id="switchDesc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+              Sabhi active professors notices post kar sakte hain.
+            </div>
+          </div>
+          <button id="masterSwitchBtn" class="switch-btn switch-on" onclick="toggleSetting('professorPostingEnabled')">ON ✓</button>
+        </div>
+      </div>
+
+      <!-- New Signups Switch -->
+      <div class="box">
+        <div class="switch-row">
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#60a5fa;">New Student Signups</div>
+            <div id="signupDesc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">
+              Naye students account bana sakte hain.
+            </div>
+          </div>
+          <button id="signupSwitchBtn" class="switch-btn switch-on" onclick="toggleSetting('signupsEnabled')">ON ✓</button>
+        </div>
+      </div>
+
+      <!-- Live Announcement Banner -->
+      <div class="box">
+        <div style="font-size:14px; font-weight:700; color:#ffca28; margin-bottom:8px;">📣 Live Announcement Banner</div>
+        <input type="text" id="bannerTextInput" placeholder="Jaise: Tomorrow exam forms last date hai...">
+        <select id="bannerTypeInput">
+          <option value="info">🔵 Normal Info Banner</option>
+          <option value="urgent">🔴 Urgent Red Alert</option>
+        </select>
+        <div class="actions">
+          <button class="act-btn btn-prof" onclick="saveBanner(true)">Publish Banner</button>
+          <button class="act-btn btn-demote" onclick="saveBanner(false)">Hide Banner</button>
+        </div>
+      </div>
+
+      <!-- Maintenance Mode -->
+      <div class="box">
+        <div class="switch-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#fca5a5;">🛠️ Maintenance Mode</div>
+            <div id="maintDesc" style="font-size:11.5px; color:#94a3b8; margin-top:3px;">Portal sabhi ke liye live hai.</div>
+          </div>
+          <button id="maintSwitchBtn" class="switch-btn switch-off" onclick="toggleMaintenance()">OFF</button>
+        </div>
+        <input type="text" id="maintMsgInput" placeholder="Maintenance message (optional)">
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      updateDoc,
+      deleteDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAF_siGwkyvZw5ki4cgGq91r-lITbKl8Yg",
+      authDomain: "kmclu-hub.firebaseapp.com",
+      projectId: "kmclu-hub",
+      storageBucket: "kmclu-hub.firebasestorage.app",
+      messagingSenderId: "525429515647",
+      appId: "1:525429515647:web:6e1e6d0860d57bfdcf264a",
+      measurementId: "G-DC9VYS1BXG"
+    };
+
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const SUPER_ADMIN_UID = "WCqNFExRf3aKiNb8YW4Y13FanMs1";
+
+    let allUsers = [];
+    let allReports = [];
+    let currentFilter = "all";
+    let reportFilter = "pending";
+    let portalSettings = {
+      professorPostingEnabled: true,
+      signupsEnabled: true,
+      maintenanceMode: false,
+      maintenanceMessage: "",
+      bannerEnabled: false,
+      bannerText: "",
+      bannerType: "info"
+    };
+    let unsubUsers = null;
+    let unsubReports = null;
+    let unsubSettings = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTime(ts) {
+      try {
+        if (!ts) return "Just now";
+        const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+        return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    function goBack() {
+      if (window.history.length > 1 && document.referrer && document.referrer.startsWith(window.location.origin)) {
+        window.history.back();
+      } else {
+        window.location.href = "dashboard.html";
+      }
+    }
+
+    function switchSection(sec) {
+      document.getElementById("secUsers").style.display = sec === "users" ? "block" : "none";
+      document.getElementById("secReports").style.display = sec === "reports" ? "block" : "none";
+      document.getElementById("secControls").style.display = sec === "controls" ? "block" : "none";
+
+      document.getElementById("mTabUsers").classList.toggle("active", sec === "users");
+      document.getElementById("mTabReports").classList.toggle("active", sec === "reports");
+      document.getElementById("mTabControls").classList.toggle("active", sec === "controls");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubReports) { unsubReports(); unsubReports = null; }
+      if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+
+      if (user && user.uid === SUPER_ADMIN_UID) {
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("adminArea").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+        startLiveListeners();
+      } else {
+        document.getElementById("adminArea").style.display = "none";
+        document.getElementById("authBox").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "none";
+        if (user) {
+          document.getElementById("authMsg").textContent = "🚫 Access Denied! Yeh panel sirf Super Admin ke liye hai.";
+        }
+      }
+    });
+
+    function startLiveListeners() {
+      // 1. Live Portal Settings
+      unsubSettings = onSnapshot(doc(db, "settings", "portal"), (snap) => {
+        if (snap.exists()) {
+          portalSettings = { ...portalSettings, ...snap.data() };
+        }
+        renderSettingsUI();
+      });
+
+      // 2. Live Users
+      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs
+          .map((d) => ({ uid: d.id, ...d.data() }))
+          .filter((u) => u.uid !== SUPER_ADMIN_UID);
+        updateStats();
+        renderUsers();
+      }, (err) => {
+        document.getElementById("userList").innerHTML =
+          `<div style="color:#fca5a5; padding:20px; text-align:center;">Error: ${escapeHtml(err.message)}</div>`;
+      });
+
+      // 3. Live Student Reports
+      unsubReports = onSnapshot(collection(db, "reports"), (snap) => {
+        allReports = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+            return tb - ta;
+          });
+        updateStats();
+        renderReports();
+      }, (err) => {
+        document.getElementById("reportList").innerHTML =
+          `<div style="color:#fca5a5; padding:20px; text-align:center;">Reports load nahi hui: ${escapeHtml(err.message)}<br><small>Firestore Rules mein 'reports' collection allow karein.</small></div>`;
+      });
+    }
+
+    function renderSettingsUI() {
+      const profOn = portalSettings.professorPostingEnabled !== false;
+      const mBtn = document.getElementById("masterSwitchBtn");
+      mBtn.className = "switch-btn " + (profOn ? "switch-on" : "switch-off");
+      mBtn.textContent = profOn ? "ON ✓" : "OFF ✕";
+      document.getElementById("switchDesc").textContent = profOn
+        ? "Sabhi active professors notices post kar sakte hain."
+        : "Emergency Lock ON: Koi bhi professor notice post nahi kar sakta.";
+
+      const sigOn = portalSettings.signupsEnabled !== false;
+      const sBtn = document.getElementById("signupSwitchBtn");
+      sBtn.className = "switch-btn " + (sigOn ? "switch-on" : "switch-off");
+      sBtn.textContent = sigOn ? "ON ✓" : "PAUSED";
+      document.getElementById("signupDesc").textContent = sigOn
+        ? "Naye students account bana sakte hain."
+        : "Naye signups temporarily band hain.";
+
+      const maintOn = portalSettings.maintenanceMode === true;
+      const mtBtn = document.getElementById("maintSwitchBtn");
+      mtBtn.className = "switch-btn " + (maintOn ? "switch-on" : "switch-off");
+      mtBtn.textContent = maintOn ? "ON 🛠️" : "OFF";
+      document.getElementById("maintDesc").textContent = maintOn
+        ? "Portal students ke liye locked hai (Sirf aap access kar sakte hain)."
+        : "Portal sabhi ke liye live hai.";
+
+      if (document.activeElement.id !== "bannerTextInput") {
+        document.getElementById("bannerTextInput").value = portalSettings.bannerText || "";
+      }
+      document.getElementById("bannerTypeInput").value = portalSettings.bannerType || "info";
+      if (document.activeElement.id !== "maintMsgInput") {
+        document.getElementById("maintMsgInput").value = portalSettings.maintenanceMessage || "";
+      }
+    }
+
+    function updateStats() {
+      const pendingCount = allReports.filter((r) => (r.status || "pending") === "pending").length;
+      document.getElementById("statTotal").textContent = allUsers.length;
+      document.getElementById("statProf").textContent = allUsers.filter((u) => u.role === "professor" && u.status !== "blocked").length;
+      document.getElementById("statBlocked").textContent = allUsers.filter((u) => u.status === "blocked").length;
+      document.getElementById("statReports").textContent = pendingCount;
+
+      const badge = document.getElementById("reportBadge");
+      badge.textContent = pendingCount;
+      badge.style.display = pendingCount > 0 ? "inline-block" : "none";
+    }
+
+    function renderUsers() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = document.getElementById("userList");
+
+      const filtered = allUsers.filter((u) => {
+        const isBlocked = u.status === "blocked";
+        const role = u.role || "student";
+        if (currentFilter === "professor" && role !== "professor") return false;
+        if (currentFilter === "student" && role !== "student") return false;
+        if (currentFilter === "blocked" && !isBlocked) return false;
+        if (!q) return true;
+        const hay = `${u.name || ""} ${u.username || ""} ${u.email || ""} ${u.department || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-msg">Koi user nahi mila.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((u) => {
+        const isProf = u.role === "professor";
+        const isBlocked = u.status === "blocked";
+
+        const rolePill = isProf
+          ? `<span class="pill pill-prof">👨‍🏫 Professor</span>`
+          : `<span class="pill pill-stu">🎓 Student</span>`;
+        const blkPill = isBlocked ? `<span class="pill pill-blk">🚫 Blocked</span>` : "";
+
+        const roleBtn = isProf
+          ? `<button class="act-btn btn-demote" onclick="changeRole('${escapeHtml(u.uid)}', 'student')">Remove Professor</button>`
+          : `<button class="act-btn btn-prof" onclick="changeRole('${escapeHtml(u.uid)}', 'professor')">Make Professor</button>`;
+
+        const blockBtn = isBlocked
+          ? `<button class="act-btn btn-unblock" onclick="changeStatus('${escapeHtml(u.uid)}', 'active')">✅ Unblock</button>`
+          : `<button class="act-btn btn-block" onclick="changeStatus('${escapeHtml(u.uid)}', 'blocked')">🚫 Block</button>`;
+
+        return `
+          <div class="card ${isBlocked ? "blocked" : ""}">
+            <div class="card-top">
+              <div class="card-title">${escapeHtml(u.name || "Unnamed User")}</div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">${rolePill}${blkPill}</div>
+            </div>
+            <div class="card-meta">
+              📧 ${escapeHtml(u.email || "-")} | 🆔 @${escapeHtml(u.username || "-")}<br>
+              🏛️ ${escapeHtml(u.department || "No Dept")} ${u.course ? " • " + escapeHtml(u.course) : ""}
+            </div>
+            <div class="actions">
+              ${roleBtn}
+              ${blockBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderReports() {
+      const q = document.getElementById("reportSearch").value.trim().toLowerCase();
+      const list = document.getElementById("reportList");
+
+      const filtered = allReports.filter((r) => {
+        const st = r.status || "pending";
+        if (reportFilter === "pending" && st !== "pending") return false;
+        if (reportFilter === "resolved" && st !== "resolved") return false;
+        if (!q) return true;
+        const hay = `${r.title || ""} ${r.message || ""} ${r.category || ""} ${r.userName || ""} ${r.userEmail || ""} ${r.page || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-msg">Is category mein abhi koi report nahi hai.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((r) => {
+        const isResolved = (r.status || "pending") === "resolved";
+        const safeId = escapeHtml(r.id);
+        const statusPill = isResolved
+          ? `<span class="pill pill-res">✅ Resolved</span>`
+          : `<span class="pill pill-pend">⏳ Pending</span>`;
+        const resolveBtn = isResolved
+          ? `<button class="act-btn btn-demote" onclick="setReportStatus('${safeId}', 'pending')">↩️ Reopen</button>`
+          : `<button class="act-btn btn-unblock" onclick="setReportStatus('${safeId}', 'resolved')">✅ Mark Resolved</button>`;
+        const blockSenderBtn = (r.uid && r.uid !== SUPER_ADMIN_UID)
+          ? `<button class="act-btn btn-block" onclick="changeStatus('${escapeHtml(r.uid)}', 'blocked')">🚫 Block User</button>`
+          : "";
+
+        return `
+          <div class="card ${isResolved ? "rep-resolved" : "rep-pending"}">
+            <div class="card-top">
+              <div class="card-title">${escapeHtml(r.title || "Student Report")}</div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <span class="pill pill-cat">${escapeHtml(r.category || "General")}</span>
+                ${statusPill}
+              </div>
+            </div>
+            <div class="card-meta">
+              👤 ${escapeHtml(r.userName || "Student")} (${escapeHtml(r.userEmail || "-")})<br>
+              📄 Page: ${escapeHtml(r.page || "-")} &bull; 🕒 ${escapeHtml(formatTime(r.createdAt))}
+            </div>
+            <div class="rep-msg">${escapeHtml(r.message || "")}</div>
+            <div class="reply-row">
+              <input type="text" id="reply_${safeId}" value="${escapeHtml(r.adminReply || "")}" placeholder="Student ke liye reply likhein (optional)...">
+              <button class="act-btn btn-save" onclick="saveReportReply('${safeId}')">Reply</button>
+            </div>
+            <div class="actions">
+              ${resolveBtn}
+              ${blockSenderBtn}
+              <button class="act-btn btn-del" onclick="deleteReport('${safeId}')">🗑️ Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById("saEmail").value.trim();
+      const pass = document.getElementById("saPass").value;
+      const msg = document.getElementById("authMsg");
+      msg.textContent = "";
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        if (cred.user.uid !== SUPER_ADMIN_UID) {
+          await signOut(auth);
+          msg.textContent = "🚫 Sirf Super Admin hi is panel mein login kar sakte hain.";
+        }
+      } catch (err) {
+        msg.textContent = "Login fail: " + err.code;
+      }
+    }
+
+    async function adminLogout() {
+      await signOut(auth);
+    }
+
+    async function toggleSetting(key) {
+      const nextVal = !(portalSettings[key] !== false);
+      if (!confirm(`Kya aap is setting ko ${nextVal ? "ON" : "OFF"} karna chahte hain?`)) return;
+      try {
+        await setDoc(doc(db, "settings", "portal"), {
+          [key]: nextVal,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        alert("Update fail: " + err.message);
+      }
+    }
+
+    async function saveBanner(enabled) {
+      const text = document.getElementById("bannerTextInput").value.trim();
+      const type = document.getElementById("bannerTypeInput").value;
+      if (enabled && !text) { alert("Pehle banner ka text likhein."); return; }
+      try {
+        await setDoc(doc(db, "settings", "portal"), {
+          bannerEnabled: enabled,
+          bannerText: enabled ? text : "",
+          bannerType: type,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        alert(enabled ? "✅ Live Banner publish ho gaya!" : "Banner chhupa diya gaya.");
+      } catch (err) {
+        alert("Banner update fail: " + err.message);
+      }
+    }
+
+    async function toggleMaintenance() {
+      const nextVal = !(portalSettings.maintenanceMode === true);
+      const msg = document.getElementById("maintMsgInput").value.trim() || "Portal update ho raha hai. Kripya thodi der baad try karein.";
+      if (!confirm(nextVal ? "Portal ko Maintenance Mode mein LOCK karna hai?" : "Maintenance Mode OFF karke portal LIVE karna hai?")) return;
+      try {
+        await setDoc(doc(db, "settings", "portal"), {
+          maintenanceMode: nextVal,
+          maintenanceMessage: msg,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        alert("Maintenance update fail: " + err.message);
+      }
+    }
+
+    async function changeRole(uid, newRole) {
+      try {
+        await updateDoc(doc(db, "users", uid), { role: newRole });
+      } catch (err) {
+        alert("Role update fail: " + err.message);
+      }
+    }
+
+    async function changeStatus(uid, newStatus) {
+      const action = (newStatus === "blocked") ? "BLOCK" : "UNBLOCK";
+      if (!confirm(`Kya aap is user ko ${action} karna chahte hain?`)) return;
+      try {
+        await updateDoc(doc(db, "users", uid), { status: newStatus });
+      } catch (err) {
+        alert("Status update fail: " + err.message);
+      }
+    }
+
+    async function setReportStatus(id, status) {
+      try {
+        await updateDoc(doc(db, "reports", id), {
+          status,
+          updatedAt: serverTimestamp()
+        });
+      } catch (err) {
+        alert("Report update fail: " + err.message);
+      }
+    }
+
+    async function saveReportReply(id) {
+      const inp = document.getElementById("reply_" + id);
+      const reply = inp ? inp.value.trim() : "";
+      if (!reply) { alert("Pehle reply likhein."); return; }
+      try {
+        await updateDoc(doc(db, "reports", id), {
+          adminReply: reply,
+          status: "resolved",
+          updatedAt: serverTimestamp()
+        });
+        alert("✅ Reply save ho gaya aur report Resolved mark ho gayi!");
+      } catch (err) {
+        alert("Reply fail: " + err.message);
+      }
+    }
+
+    async function deleteReport(id) {
+      if (!confirm("Kya aap is report ko permanently delete karna chahte hain?")) return;
+      try {
+        await deleteDoc(doc(db, "reports", id));
+      } catch (err) {
+        alert("Delete fail: " + err.message);
+      }
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      btn.parentElement.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderUsers();
+    }
+
+    function setReportFilter(f, btn) {
+      reportFilter = f;
+      btn.parentElement.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+      renderReports();
+    }
+
+    Object.assign(window, {
+      goBack,
+      switchSection,
+      adminLogin,
+      adminLogout,
+      toggleSetting,
+      saveBanner,
+      toggleMaintenance,
+      changeRole,
+      changeStatus,
+      setReportStatus,
+      saveReportReply,
+      deleteReport,
+      setFilter,
+      setReportFilter,
+      renderUsers,
+      renderReports
+    });
+  </script>
+  <script type="module" src="./kmclu-live.js"></script>
+
+</body>
+</html>
