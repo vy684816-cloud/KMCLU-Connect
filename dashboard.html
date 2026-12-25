@@ -1543,7 +1543,7 @@ setTimeout(syncSchedBtnVisibility, 2500);
 
   if (!isSchedAdmin) {
     isSchedAdmin = true;
-    if (btn) btn.innerText = "🔓 Unlock";
+    if (btn) btn.innerText = "✖ Close";
     if (btn) btn.classList.add("unlocked");
     if (form) form.style.display = "block";
     const data = safeJSON("kmcluAdminSchedule", {});
@@ -1551,7 +1551,7 @@ setTimeout(syncSchedBtnVisibility, 2500);
     document.getElementById("schedSubInput").value = data?.sub || "";
   } else {
     isSchedAdmin = false;
-    if (btn) btn.innerText = "🔒 Admin";
+    if (btn) btn.innerText ="📤 Post Update";
     if (btn) btn.classList.remove("unlocked");
     if (form) form.style.display = "none";
   }
