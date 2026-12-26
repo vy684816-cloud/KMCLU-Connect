@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMCLU Notes &amp; PDF Hub</title>
   <link rel="stylesheet" href="kmclu-hub.css">
+  <style>
+    .gold-btn:disabled, .red-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
   <div class="page-top">
@@ -12,7 +18,6 @@
     <div class="page-title">📘 Notes &amp; PDF Hub</div>
     <div class="top-actions">
       <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Upload</button>
-      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
     </div>
   </div>
 
@@ -34,16 +39,16 @@
     </div>
 
     <div class="tab-row">
-      <button class="f-tab active" onclick="filterCat('All', this)">All</button>
-      <button class="f-tab" onclick="filterCat('Notes', this)">📓 Notes</button>
-      <button class="f-tab" onclick="filterCat('PDF', this)">📄 PDF</button>
-      <button class="f-tab" onclick="filterCat('Syllabus', this)">📋 Syllabus</button>
-      <button class="f-tab" onclick="filterCat('PYQ', this)">📝 PYQ</button>
+      <button type="button" class="f-tab active" data-cat="All" onclick="filterCat('All', this)">All</button>
+      <button type="button" class="f-tab" data-cat="Notes" onclick="filterCat('Notes', this)">📓 Notes</button>
+      <button type="button" class="f-tab" data-cat="PDF" onclick="filterCat('PDF', this)">📄 PDF</button>
+      <button type="button" class="f-tab" data-cat="Syllabus" onclick="filterCat('Syllabus', this)">📋 Syllabus</button>
+      <button type="button" class="f-tab" data-cat="PYQ" onclick="filterCat('PYQ', this)">📝 PYQ</button>
     </div>
 
     <div id="uploadForm" class="form-box">
-      <h4>Admin Upload: Notes / PDF / Syllabus / PYQ</h4>
-      <input type="text" id="nTitle" class="inp" placeholder="Title (e.g. Unit-1 C Pointers Complete Notes)">
+      <h4>Admin / Professor Upload: Notes / PDF / PYQ (Live)</h4>
+      <input type="text" id="nTitle" class="inp" maxlength="110" placeholder="Title (e.g. Unit-1 C Pointers Complete Notes)">
       <div class="acad-grid" style="margin-bottom:9px;">
         <select id="nDept" class="inp"></select>
         <select id="nCourse" class="inp"></select>
@@ -56,92 +61,213 @@
         <option value="Syllabus">📋 Syllabus</option>
         <option value="PYQ">📝 PYQ</option>
       </select>
-      <input type="text" id="nSubject" class="inp" placeholder="Subject / Topic">
+      <input type="text" id="nSubject" class="inp" maxlength="120" placeholder="Subject / Topic">
       <label class="file-pick-lbl">
-        <span id="nFileName">📄 Phone se PDF ya Photo chunein</span>
-        <input type="file" id="nFile" accept="application/pdf,.pdf,image/*" onchange="document.getElementById('nFileName').innerText = this.files[0] ? ('✓ ' + this.files[0].name) : '📄 Phone se PDF ya Photo chunein'">
+        <span id="nFileName">📄 Phone se PDF (max 550 KB) ya Photo chunein</span>
+        <input type="file" id="nFile" accept="application/pdf,.pdf,image/*" onchange="onNoteFileChange(this)">
       </label>
-      <input type="url" id="nLink" class="inp" placeholder="Ya Google Drive / Online Link (Optional)">
-      <button type="button" class="gold-btn" onclick="saveItem()">Upload Notes / PDF</button>
+      <input type="url" id="nLink" class="inp" placeholder="Ya Badi PDF ka Google Drive / Online Link (Optional)">
+      <button type="button" id="nSaveBtn" class="gold-btn" onclick="saveItem()">Upload Notes / PDF Live</button>
     </div>
 
-    <div id="notesList"></div>
+    <div id="notesList">
+      <div class="empty-msg">⏳ Live Notes &amp; PDFs load ho rahe hain...</div>
+    </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+    const DEFAULT_FILE_LABEL = "📄 Phone se PDF (max 550 KB) ya Photo chunein";
+
     let isAdmin = false;
     let currentCat = "All";
     let allNotes = [];
+    let isLoaded = false;
+    let loadError = "";
 
     initAcademicCascade("nfDept", "nfCourse", "nfBranch", "nfSem", renderNotes);
     initAcademicCascade("nDept", "nCourse", "nBranch", "nSem", null);
 
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("File read nahi ho payi."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fallbackCompressImage(file, maxSide = 1050, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Photo read nahi ho payi."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Valid JPG/PNG photo select karein."));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compressNotePhoto(file, maxSide, quality) {
+      if (typeof compressImageToDataURL === "function") {
+        return await compressImageToDataURL(file, maxSide, quality);
+      }
+      return await fallbackCompressImage(file, maxSide, quality);
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) throw new Error("Invalid file data.");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function detectFileKind(file) {
+      if (!file) return "";
+      const name = (file.name || "").toLowerCase();
+      if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+      if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(name)) return "photo";
+      return "";
+    }
+
+    function resetNoteFileInput() {
+      const inp = document.getElementById("nFile");
+      const lbl = document.getElementById("nFileName");
+      if (inp) inp.value = "";
+      if (lbl) lbl.innerText = DEFAULT_FILE_LABEL;
+    }
+
+    function onNoteFileChange(input) {
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) {
+        resetNoteFileInput();
+        return;
+      }
+
+      const kind = detectFileKind(file);
+      if (!kind) {
+        alert("Sirf PDF ya Photo (JPG/PNG) file hi select karein!");
+        resetNoteFileInput();
+        return;
+      }
+
+      if (kind === "pdf" && file.size > 550 * 1024) {
+        alert("Direct upload ke liye PDF 550 KB se chhoti honi chahiye.\nBadi PDF ke liye neeche Google Drive Link paste karein!");
+        resetNoteFileInput();
+        return;
+      }
+
+      if (kind === "photo" && file.size > 15 * 1024 * 1024) {
+        alert("Photo 15 MB se badi hai. Chhoti photo select karein.");
+        resetNoteFileInput();
+        return;
+      }
+
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      document.getElementById("nFileName").innerText = `✓ ${file.name} (${kb} KB)`;
+    }
+
     function applyMine() {
-      setCascadeValues("nfDept", "nfCourse", "nfBranch", "nfSem", student.dept, student.course, student.branch, student.sem);
+      const p = (live && live.profile) || {};
+      setCascadeValues(
+        "nfDept", "nfCourse", "nfBranch", "nfSem",
+        p.dept || student.dept || "All",
+        p.course || student.course || "All",
+        p.branch || student.branch || "All",
+        p.sem || student.sem || "All"
+      );
       renderNotes();
     }
+
     function resetFilter() {
       setCascadeValues("nfDept", "nfCourse", "nfBranch", "nfSem", "All", "All", "All", "All");
       renderNotes();
     }
-    function syncDirectUploadAccess(live) {
-  const btn = document.getElementById("lockBtn");
-  const addBtn = document.getElementById("addBtn");
-  const form = document.getElementById("uploadForm");
 
-  if (btn) btn.style.display = "none";
+    function syncDirectUploadAccess(liveState) {
+      const state = liveState || window.KMCLU_LIVE;
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("uploadForm");
 
-  const canUpload = Boolean(
-    live && (
-      live.isSuperAdmin ||
-      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
-    )
-  );
+      const canUpload = Boolean(
+        state && (
+          state.isSuperAdmin ||
+          (state.isProfessor && (!state.settings || state.settings.professorPostingEnabled !== false))
+        )
+      );
 
-  if (canUpload) {
-    isAdmin = true;
-    if (addBtn) addBtn.style.display = "inline-block";
-  } else {
-    isAdmin = false;
-    if (addBtn) addBtn.style.display = "none";
-    if (form) form.style.display = "none";
-  }
-  if (typeof renderNotes === "function") renderNotes();
-}
+      isAdmin = canUpload;
+      if (addBtn) addBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && form) form.style.display = "none";
 
-function toggleAdmin() {
-  syncDirectUploadAccess(window.KMCLU_LIVE);
-}
+      renderNotes();
+    }
 
-function toggleForm() {
-  if (!isAdmin) return;
-  const f = document.getElementById("uploadForm");
-  const isOpening = f.style.display !== "block";
-  f.style.display = isOpening ? "block" : "none";
-  if (isOpening) {
-    setCascadeValues(
-      "nDept", "nCourse", "nBranch", "nSem",
-      document.getElementById("nfDept")?.value || "All",
-      document.getElementById("nfCourse")?.value || "All",
-      document.getElementById("nfBranch")?.value || "All",
-      document.getElementById("nfSem")?.value || "All"
-    );
-  }
-}
-
-setTimeout(() => syncDirectUploadAccess(window.KMCLU_LIVE), 0);
-window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
+    function toggleForm() {
+      if (!isAdmin) return;
+      const f = document.getElementById("uploadForm");
+      const isOpening = f.style.display !== "block";
+      f.style.display = isOpening ? "block" : "none";
+      if (isOpening) {
+        setCascadeValues(
+          "nDept", "nCourse", "nBranch", "nSem",
+          document.getElementById("nfDept")?.value || "All",
+          document.getElementById("nfCourse")?.value || "All",
+          document.getElementById("nfBranch")?.value || "All",
+          document.getElementById("nfSem")?.value || "All"
+        );
+        window.scrollTo(0, 0);
+      }
+    }
 
     function filterCat(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".f-tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.cat === cat);
+      });
       renderNotes();
     }
-    function saveItem() {
-      if (!isAdmin) return;
+
+    async function saveItem() {
+      if (!isAdmin || !live.user) {
+        return alert("🚫 Sirf Super Admin ya Professor hi Notes / PDF upload kar sakte hain.");
+      }
+
       const title = document.getElementById("nTitle").value.trim();
       const dept = document.getElementById("nDept").value;
       const course = document.getElementById("nCourse").value;
@@ -153,80 +279,215 @@ window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.det
       const link = document.getElementById("nLink").value.trim();
 
       if (!title) return alert("Title likhein!");
-      if (!file && !link) return alert("PDF/Photo chunein ya Online Link dalein!");
+      if (!file && !link) return alert("PDF/Photo chunein ya Google Drive / Online Link dalein!");
       if (!file && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
 
-      const rec = {
-        id: Date.now(), title, dept, course, branch, sem, cat,
-        subject: subject || "KMCLU Study Material",
-        fileBlob: file || null, fileName: file ? file.name : "",
-        link: file ? "" : link
-      };
-      openCampusDB(db => {
-        const tx = db.transaction("notes", "readwrite");
-        tx.objectStore("notes").add(rec);
-        tx.oncomplete = () => {
-          document.getElementById("nTitle").value = "";
-          document.getElementById("nSubject").value = "";
-          document.getElementById("nFile").value = "";
-          document.getElementById("nFileName").innerText = "📄 Phone se PDF ya Photo chunein";
-          document.getElementById("nLink").value = "";
-          toggleForm();
-          loadNotes();
+      const saveBtn = document.getElementById("nSaveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Uploading Live...";
+
+      try {
+        let fileData = "";
+        let fileType = "link";
+        let fileName = "";
+
+        if (file) {
+          const kind = detectFileKind(file);
+          if (!kind) {
+            resetNoteFileInput();
+            throw new Error("Sirf PDF ya Photo (JPG/PNG) file select karein.");
+          }
+          fileType = kind;
+          fileName = file.name;
+
+          if (kind === "photo") {
+            if (file.size > 15 * 1024 * 1024) {
+              resetNoteFileInput();
+              throw new Error("Photo 15 MB se badi hai. Chhoti photo select karein.");
+            }
+            fileData = await compressNotePhoto(file, 1050, 0.72);
+            if (fileData.length > 780000) {
+              fileData = await compressNotePhoto(file, 820, 0.58);
+            }
+          } else {
+            if (file.size > 550 * 1024) {
+              resetNoteFileInput();
+              throw new Error("PDF 550 KB se badi hai. Chhoti PDF upload karein ya neeche Google Drive link paste karein.");
+            }
+            fileData = await fileToDataURL(file);
+          }
+
+          if (fileData.length > 900000) {
+            resetNoteFileInput();
+            throw new Error("File size cloud limit se zyada hai. Chhoti file chunein ya Google Drive link dalein.");
+          }
+        }
+
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
+        const rec = {
+          title,
+          dept,
+          course,
+          branch,
+          sem,
+          cat,
+          subject: subject || "KMCLU Study Material",
+          fileType,
+          fileData,
+          fileName,
+          link: file ? "" : link,
+          uploadedByUid: live.user.uid,
+          uploadedByName: uploader,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
         };
-      });
+
+        await addDoc(collection(db, "notes"), rec);
+
+        document.getElementById("nTitle").value = "";
+        document.getElementById("nSubject").value = "";
+        document.getElementById("nLink").value = "";
+        resetNoteFileInput();
+        document.getElementById("uploadForm").style.display = "none";
+
+        setCascadeValues("nfDept", "nfCourse", "nfBranch", "nfSem", dept, course, branch, sem);
+        filterCat("All", null);
+        alert("✅ Notes / PDF LIVE upload ho gaya! Ab sabhi students isse dekh sakte hain.");
+      } catch (err) {
+        console.error("Notes upload error:", err);
+        alert("Upload fail ho gaya: " + (err.message || "Permission error"));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Upload Notes / PDF Live";
+      }
     }
+
     function openItem(id) {
-      const it = allNotes.find(x => x.id === id);
-      if (it) openBlobOrLink(it.fileBlob, it.link, it.fileName);
-    }
-    function deleteItem(id) {
-      if (!isAdmin) return;
-      openCampusDB(db => {
-        const tx = db.transaction("notes", "readwrite");
-        tx.objectStore("notes").delete(id);
-        tx.oncomplete = () => loadNotes();
-      });
-    }
-    function loadNotes() {
-      openCampusDB(db => {
-        const req = db.transaction("notes", "readonly").objectStore("notes").getAll();
-        req.onsuccess = () => { allNotes = req.result.reverse(); renderNotes(); };
-      });
-    }
-    function renderNotes() {
-      const list = document.getElementById("notesList");
-      const items = allNotes.filter(n =>
-        (currentCat === "All" || n.cat === currentCat) &&
-        matchesAcademicFilter(n, document.getElementById("nfDept").value, document.getElementById("nfCourse").value,
-          document.getElementById("nfBranch").value, document.getElementById("nfSem").value)
-      );
-      if (!items.length) {
-        list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Notes ya PDF nahi hai.<br>Upar <b>All</b> ya Admin 🔒 se upload karein.</div>';
+      const it = allNotes.find(x => String(x.id) === String(id));
+      if (!it) return;
+
+      if (it.fileData) {
+        const isImg = it.fileType === "photo" || String(it.fileData).startsWith("data:image/");
+        if (isImg && typeof openPhotoViewer === "function") {
+          openPhotoViewer([it.fileData], 0, it.title);
+          return;
+        }
+        try {
+          const blob = dataURLtoBlob(it.fileData);
+          openBlobOrLink(blob, "", it.fileName || (isImg ? "notes.jpg" : "notes.pdf"));
+        } catch (err) {
+          alert("File open nahi ho payi.");
+        }
         return;
       }
-      list.innerHTML = items.map(n => `
-        <div class="item-card">
-          <div class="item-top"><span class="tag-green">${esc(n.cat)}</span><span style="color:#ffd54f; font-weight:700;">${esc(n.sem !== "All" ? n.sem : "All Sem")}</span></div>
-          <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(n.title)}</h4>
-          <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(n.subject)}</p>
-          ${renderMetaBadges(n)}
-          <div style="display:flex; gap:8px;">
-            <button class="blue-btn" onclick="openItem(${n.id})">📄 Open Notes / PDF</button>
-            ${isAdmin ? `<button class="red-btn" onclick="deleteItem(${n.id})">Delete</button>` : ""}
-          </div>
-        </div>`).join("");
+
+      if (it.link && /^https?:\/\//i.test(it.link)) {
+        openBlobOrLink(null, it.link, it.fileName || it.title);
+      } else {
+        alert("Is item mein koi valid file ya link nahi mila.");
+      }
     }
 
+    async function deleteItem(id, btnEl) {
+      if (!isAdmin) return;
+      if (!confirm("Kya aap is Notes / PDF ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "notes", String(id)));
+      } catch (err) {
+        console.error("Notes delete error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
+    }
+
+    function renderNotes() {
+      const list = document.getElementById("notesList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
+      const items = allNotes.filter(n =>
+        (currentCat === "All" || n.cat === currentCat) &&
+        matchesAcademicFilter(
+          n,
+          document.getElementById("nfDept").value,
+          document.getElementById("nfCourse").value,
+          document.getElementById("nfBranch").value,
+          document.getElementById("nfSem").value
+        )
+      );
+
+      if (!items.length) {
+        list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Notes ya PDF nahi hai.<br>Upar <b>All</b> dekhein ya Admin / Professor se upload karwayein.</div>';
+        return;
+      }
+
+      list.innerHTML = items.map(n => {
+        const nid = esc(String(n.id));
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <span class="tag-green">${esc(n.cat)}</span>
+              <span style="color:#ffd54f; font-weight:700;">${esc(n.sem && n.sem !== "All" ? n.sem : "All Sem")}</span>
+            </div>
+            <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(n.title)}</h4>
+            <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(n.subject || "KMCLU Study Material")}${n.createdAt ? ` • ${esc(n.createdAt)}` : ""}</p>
+            ${renderMetaBadges(n)}
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="blue-btn" onclick="openItem('${nid}')">📄 Open Notes / PDF</button>
+              ${isAdmin ? `<button type="button" class="red-btn" onclick="deleteItem('${nid}', this)">Delete</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // HTML onclick/onchange handlers ke liye global export
+    window.applyMine = applyMine;
+    window.resetFilter = resetFilter;
+    window.toggleForm = toggleForm;
+    window.filterCat = filterCat;
+    window.onNoteFileChange = onNoteFileChange;
+    window.saveItem = saveItem;
+    window.openItem = openItem;
+    window.deleteItem = deleteItem;
+
     applyMine();
-    loadNotes();
+    syncDirectUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess((e && e.detail) || window.KMCLU_LIVE));
+
+    // Real-time Firestore listener
+    const qNotes = query(collection(db, "notes"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qNotes,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNotes();
+      },
+      (err) => {
+        console.error("Notes live error:", err);
+        loadError = "Live Notes load nahi ho paye. Firebase Firestore Rules mein <b>notes</b> allow karein.";
+        renderNotes();
+      }
+    );
   </script>
-  <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
