@@ -34,10 +34,15 @@
       line-height: 1.5;
       margin-bottom: 8px;
       white-space: pre-line;
+      word-break: break-word;
     }
     .notif-card.urgent-border {
       border-color: rgba(248, 113, 113, 0.65);
       background: linear-gradient(150deg, rgba(127, 29, 29, 0.26), rgba(15, 28, 58, 0.78));
+    }
+    .gold-btn:disabled, .red-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   </style>
 </head>
@@ -47,7 +52,6 @@
     <div class="page-title">📋 Syllabus Updates</div>
     <div class="top-actions">
       <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Notify</button>
-      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
     </div>
   </div>
 
@@ -80,17 +84,17 @@
 
     <!-- Syllabus Type Category Tabs -->
     <div class="tab-row">
-      <button class="f-tab active" onclick="filterType('All', this)">All</button>
-      <button class="f-tab" onclick="filterType('Urgent', this)">🚨 Urgent</button>
-      <button class="f-tab" onclick="filterType('Full Syllabus', this)">📋 Full Syllabus</button>
-      <button class="f-tab" onclick="filterType('Unit Update', this)">📖 Unit Update</button>
-      <button class="f-tab" onclick="filterType('Exam / Pattern', this)">📅 Exam / Pattern</button>
-      <button class="f-tab" onclick="filterType('Lab Syllabus', this)">🧪 Lab Syllabus</button>
+      <button type="button" class="f-tab active" data-type="All" onclick="filterType('All', this)">All</button>
+      <button type="button" class="f-tab" data-type="Urgent" onclick="filterType('Urgent', this)">🚨 Urgent</button>
+      <button type="button" class="f-tab" data-type="Full Syllabus" onclick="filterType('Full Syllabus', this)">📋 Full Syllabus</button>
+      <button type="button" class="f-tab" data-type="Unit Update" onclick="filterType('Unit Update', this)">📖 Unit Update</button>
+      <button type="button" class="f-tab" data-type="Exam / Pattern" onclick="filterType('Exam / Pattern', this)">📅 Exam / Pattern</button>
+      <button type="button" class="f-tab" data-type="Lab Syllabus" onclick="filterType('Lab Syllabus', this)">🧪 Lab Syllabus</button>
     </div>
 
-    <!-- Admin Publish Syllabus Notification Form -->
+    <!-- Admin / Professor Publish Syllabus Notification Form -->
     <div id="notifForm" class="form-box">
-      <h4>📢 Admin: Syllabus Notification Publish Karein</h4>
+      <h4>📢 Admin / Professor: Syllabus Notification (Live)</h4>
 
       <div class="acad-grid" style="margin-bottom:9px;">
         <select id="snDept" class="inp"></select>
@@ -107,52 +111,169 @@
           <option value="Lab Syllabus">🧪 Lab Syllabus</option>
           <option value="Urgent">🚨 Urgent</option>
         </select>
-        <input type="text" id="snUnit" class="inp" placeholder="Unit / Part (e.g. Unit 1-3)">
+        <input type="text" id="snUnit" class="inp" maxlength="60" placeholder="Unit / Part (e.g. Unit 1-3)">
       </div>
 
-      <input type="text" id="snSubject" class="inp" placeholder="Subject Name / Code (e.g. Programming in C / Chemistry AS-101)">
-      <input type="text" id="snTitle" class="inp" placeholder="Notification Title (e.g. Mid-Sem Syllabus Revised)">
-      <textarea id="snMsg" class="inp" placeholder="Notification ki poori jankari likhein (kaun-kaun se topics aayenge, kya change hua hai)..."></textarea>
+      <input type="text" id="snSubject" class="inp" maxlength="100" placeholder="Subject Name / Code (e.g. Programming in C / Chemistry AS-101)">
+      <input type="text" id="snTitle" class="inp" maxlength="120" placeholder="Notification Title (e.g. Mid-Sem Syllabus Revised)">
+      <textarea id="snMsg" class="inp" maxlength="1500" placeholder="Notification ki poori jankari likhein (kaun-kaun se topics aayenge, kya change hua hai)..."></textarea>
 
       <label class="file-pick-lbl">
-        <span id="snFileLbl">📎 Optional: Syllabus PDF ya Notice Photo chunein</span>
+        <span id="snFileLbl">📎 Optional: PDF (max 550 KB) ya Notice Photo chunein</span>
         <input type="file" id="snFile" accept="application/pdf,.pdf,image/*" onchange="updateFileLabel(this)">
       </label>
 
       <input type="url" id="snLink" class="inp" placeholder="Optional: Official Syllabus / Drive Link (https://...)">
 
-      <button type="button" class="gold-btn" onclick="publishNotif()">📢 Publish Notification</button>
+      <button type="button" id="snPublishBtn" class="gold-btn" onclick="publishNotif()">📢 Publish Live Notification</button>
     </div>
 
-    <div id="notifList"></div>
+    <div id="notifList">
+      <div class="empty-msg">⏳ Live Syllabus Updates load ho rahe hain...</div>
+    </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+    const DEFAULT_FILE_LABEL = "📎 Optional: PDF (max 550 KB) ya Notice Photo chunein";
+    const SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+    const SAFE_PDF_REGEX = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/i;
+
     let isAdmin = false;
     let currentType = "All";
     let allNotifs = [];
-
-    // Dedicated IndexedDB for Syllabus Notifications (does not conflict with KMCLU_DOCS_DB)
-    function openSyllabusDB(cb) {
-      const req = indexedDB.open("KMCLU_SYLLABUS_DB", 1);
-      req.onupgradeneeded = function (e) {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains("syllabusNotifs")) {
-          db.createObjectStore("syllabusNotifs", { keyPath: "id" });
-        }
-      };
-      req.onsuccess = function (e) { cb(e.target.result); };
-      req.onerror = function () { alert("Syllabus database open nahi ho paya."); };
-    }
+    let isLoaded = false;
+    let loadError = "";
 
     initAcademicCascade("sfDept", "sfCourse", "sfBranch", "sfSem", renderNotifs);
     initAcademicCascade("snDept", "snCourse", "snBranch", "snSem", null);
 
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("File read nahi ho payi."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fallbackCompressImage(file, maxSide = 1000, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Photo read nahi ho payi."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Valid JPG/PNG photo chunein."));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+              else { w = Math.round((w * maxSide) / h); h = maxSide; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compressNotifPhoto(file, maxSide, quality) {
+      if (typeof compressImageToDataURL === "function") {
+        return await compressImageToDataURL(file, maxSide, quality);
+      }
+      return await fallbackCompressImage(file, maxSide, quality);
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) throw new Error("Invalid file data.");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function detectFileKind(file) {
+      if (!file) return "";
+      const name = (file.name || "").toLowerCase();
+      if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+      if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(name)) return "photo";
+      return "";
+    }
+
+    function formatErrMsg(err) {
+      if (err && err.code === "permission-denied") {
+        return "Permission denied — Super Admin/Professor login ya Firebase Rules (syllabusNotifs) check karein.";
+      }
+      return (err && err.message) || "Permission error";
+    }
+
+    function resetSylFileInput() {
+      const inp = document.getElementById("snFile");
+      const lbl = document.getElementById("snFileLbl");
+      if (inp) inp.value = "";
+      if (lbl) lbl.innerText = DEFAULT_FILE_LABEL;
+    }
+
+    function updateFileLabel(inp) {
+      const file = inp && inp.files ? inp.files[0] : null;
+      if (!file) {
+        resetSylFileInput();
+        return;
+      }
+      const kind = detectFileKind(file);
+      if (!kind) {
+        alert("Sirf PDF ya Photo (JPG/PNG) file hi select karein!");
+        resetSylFileInput();
+        return;
+      }
+      if (kind === "pdf" && file.size > 550 * 1024) {
+        alert("Direct upload ke liye PDF 550 KB se chhoti honi chahiye.\nBadi PDF ke liye neeche Google Drive / Official Link paste karein!");
+        resetSylFileInput();
+        return;
+      }
+      if (kind === "photo" && file.size > 15 * 1024 * 1024) {
+        alert("Photo 15 MB se badi hai. Chhoti photo select karein.");
+        resetSylFileInput();
+        return;
+      }
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      document.getElementById("snFileLbl").innerText = `✓ Attached: ${file.name} (${kb} KB)`;
+    }
+
     function applyMine() {
-      if (!student) return;
-      setCascadeValues("sfDept", "sfCourse", "sfBranch", "sfSem", student.dept, student.course, student.branch, student.sem);
+      const p = (live && live.profile) || {};
+      setCascadeValues(
+        "sfDept", "sfCourse", "sfBranch", "sfSem",
+        p.dept || student.dept || "All",
+        p.course || student.course || "All",
+        p.branch || student.branch || "All",
+        p.sem || student.sem || "All"
+      );
       renderNotifs();
     }
 
@@ -161,33 +282,23 @@
       renderNotifs();
     }
 
-         function syncDirectUploadAccess(live) {
-      const btn = document.getElementById("lockBtn");
+    function syncDirectUploadAccess(liveState) {
+      const state = liveState || window.KMCLU_LIVE;
       const addBtn = document.getElementById("addBtn");
       const form = document.getElementById("notifForm");
 
-      if (btn) btn.style.display = "none";
-
       const canUpload = Boolean(
-        live && (
-          live.isSuperAdmin ||
-          (live.isProfessor && live.settings?.professorPostingEnabled !== false)
+        state && (
+          state.isSuperAdmin ||
+          (state.isProfessor && (!state.settings || state.settings.professorPostingEnabled !== false))
         )
       );
 
-      if (canUpload) {
-        isAdmin = true;
-        if (addBtn) addBtn.style.display = "inline-block";
-      } else {
-        isAdmin = false;
-        if (addBtn) addBtn.style.display = "none";
-        if (form) form.style.display = "none";
-      }
-      if (typeof renderNotifs === "function") renderNotifs();
-    }
+      isAdmin = canUpload;
+      if (addBtn) addBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && form) form.style.display = "none";
 
-    function toggleAdmin() {
-      syncDirectUploadAccess(window.KMCLU_LIVE);
+      renderNotifs();
     }
 
     function toggleForm() {
@@ -198,38 +309,33 @@
       if (isOpening) {
         setCascadeValues(
           "snDept", "snCourse", "snBranch", "snSem",
-          document.getElementById("sfDept").value,
-          document.getElementById("sfCourse").value,
-          document.getElementById("sfBranch").value,
-          document.getElementById("sfSem").value
+          document.getElementById("sfDept")?.value || "All",
+          document.getElementById("sfCourse")?.value || "All",
+          document.getElementById("sfBranch")?.value || "All",
+          document.getElementById("sfSem")?.value || "All"
         );
+        window.scrollTo(0, 0);
       }
     }
 
-    syncDirectUploadAccess(window.KMCLU_LIVE);
-    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
-
     function filterType(type, btn) {
       currentType = type;
-      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".f-tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.type === type);
+      });
       renderNotifs();
     }
 
-    function updateFileLabel(inp) {
-      const lbl = document.getElementById("snFileLbl");
-      lbl.innerText = (inp.files && inp.files[0])
-        ? ("✓ Attached: " + inp.files[0].name)
-        : "📎 Optional: Syllabus PDF ya Notice Photo chunein";
-    }
-
     async function publishNotif() {
-      if (!isAdmin) return;
-      const dept = document.getElementById("snDept").value;
-      const course = document.getElementById("snCourse").value;
-      const branch = document.getElementById("snBranch").value;
-      const sem = document.getElementById("snSem").value;
-      const sylType = document.getElementById("snType").value;
+      if (!isAdmin || !live.user) {
+        return alert("🚫 Sirf Super Admin ya Professor hi Syllabus Notification publish kar sakte hain.");
+      }
+
+      const dept = document.getElementById("snDept")?.value || "All";
+      const course = document.getElementById("snCourse")?.value || "All";
+      const branch = document.getElementById("snBranch")?.value || "All";
+      const sem = document.getElementById("snSem")?.value || "All";
+      const sylType = document.getElementById("snType")?.value || "Full Syllabus";
       const unit = document.getElementById("snUnit").value.trim();
       const subject = document.getElementById("snSubject").value.trim();
       const title = document.getElementById("snTitle").value.trim();
@@ -241,143 +347,237 @@
       if (!message && !file && !link) return alert("Notification message likhein ya PDF/Photo/Link attach karein!");
       if (link && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
 
-      let photoData = "";
-      let pdfBlob = null;
-      let fileName = "";
+      const btn = document.getElementById("snPublishBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Live...";
 
-      if (file) {
-        fileName = file.name || "attachment";
-        const isPdf = (file.type && file.type.toLowerCase().includes("pdf")) || /\.pdf$/i.test(fileName);
-        if (isPdf) {
-          pdfBlob = file;
-        } else {
-          try {
-            photoData = await compressImageToDataURL(file, 1000, 0.8);
-          } catch (err) {
-            pdfBlob = file; // Fallback if non-image file
+      try {
+        let photoData = "";
+        let pdfData = "";
+        let fileName = "";
+
+        if (file) {
+          const kind = detectFileKind(file);
+          if (!kind) {
+            resetSylFileInput();
+            throw new Error("Sirf PDF ya Photo (JPG/PNG) file select karein.");
+          }
+          fileName = file.name || (kind === "pdf" ? "syllabus.pdf" : "notice.jpg");
+
+          if (kind === "pdf") {
+            if (file.size > 550 * 1024) {
+              resetSylFileInput();
+              throw new Error("PDF 550 KB se badi hai. Chhoti PDF upload karein ya neeche Official/Drive link dalein.");
+            }
+            pdfData = await fileToDataURL(file);
+            if (!SAFE_PDF_REGEX.test(pdfData) || pdfData.length > 900000) {
+              resetSylFileInput();
+              throw new Error("Valid PDF select karein (max 550 KB) ya Google Drive link use karein.");
+            }
+          } else {
+            if (file.size > 15 * 1024 * 1024) {
+              resetSylFileInput();
+              throw new Error("Photo 15 MB se badi hai. Chhoti photo chunein.");
+            }
+            photoData = await compressNotifPhoto(file, 1000, 0.74);
+            if (photoData.length > 780000) {
+              photoData = await compressNotifPhoto(file, 780, 0.58);
+            }
+            if (!SAFE_IMG_REGEX.test(photoData) || photoData.length > 900000) {
+              resetSylFileInput();
+              throw new Error("Photo size cloud limit se zyada hai. Chhoti photo chunein.");
+            }
           }
         }
+
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
+        const rec = {
+          dept,
+          course,
+          branch,
+          sem,
+          sylType,
+          unit: unit || "General",
+          subject: subject || "All Subjects",
+          title,
+          message: message || "Attached syllabus file / link dekhein.",
+          photo: photoData,
+          pdfData,
+          fileName,
+          link,
+          uploadedByUid: live.user.uid,
+          uploadedByName: uploader,
+          postedAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
+        };
+
+        await addDoc(collection(db, "syllabusNotifs"), rec);
+
+        ["snUnit", "snSubject", "snTitle", "snMsg", "snLink"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        resetSylFileInput();
+        document.getElementById("notifForm").style.display = "none";
+
+        document.getElementById("sylSearch").value = "";
+        setCascadeValues("sfDept", "sfCourse", "sfBranch", "sfSem", dept, course, branch, sem);
+        filterType("All", null);
+        alert("✅ Syllabus Notification LIVE publish ho gaya! Ab sabhi students isse dekh sakte hain.");
+      } catch (err) {
+        console.error("Syllabus publish error:", err);
+        alert("Publish fail ho gaya: " + formatErrMsg(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📢 Publish Live Notification";
       }
-
-      const rec = {
-        id: Date.now(),
-        dept, course, branch, sem,
-        sylType,
-        unit: unit || "General",
-        subject: subject || "All Subjects",
-        title,
-        message: message || "Attached syllabus file / link dekhein.",
-        photo: photoData,
-        pdfBlob,
-        fileName,
-        link,
-        postedAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
-      };
-
-      openSyllabusDB(db => {
-        const tx = db.transaction("syllabusNotifs", "readwrite");
-        tx.objectStore("syllabusNotifs").add(rec);
-        tx.oncomplete = () => {
-          ["snUnit", "snSubject", "snTitle", "snMsg", "snLink"].forEach(id => {
-            document.getElementById(id).value = "";
-          });
-          document.getElementById("snFile").value = "";
-          document.getElementById("snFileLbl").innerText = "📎 Optional: Syllabus PDF ya Notice Photo chunein";
-          toggleForm();
-          loadNotifs();
-        };
-      });
-    }
-
-    function loadNotifs() {
-      openSyllabusDB(db => {
-        const req = db.transaction("syllabusNotifs", "readonly").objectStore("syllabusNotifs").getAll();
-        req.onsuccess = () => {
-          allNotifs = req.result.reverse();
-          renderNotifs();
-        };
-      });
     }
 
     function openNotifPhoto(id) {
-      const it = allNotifs.find(x => x.id === id);
-      if (it && it.photo) openPhotoViewer([it.photo], 0, it.title);
+      const it = allNotifs.find(x => String(x.id) === String(id));
+      if (!it || !it.photo || !SAFE_IMG_REGEX.test(String(it.photo))) return;
+      if (typeof openPhotoViewer === "function") {
+        openPhotoViewer([it.photo], 0, it.title || "Syllabus Notice");
+      } else {
+        try {
+          const blob = dataURLtoBlob(it.photo);
+          openBlobOrLink(blob, "", it.fileName || "notice.jpg");
+        } catch (err) {
+          alert("Photo open nahi ho payi.");
+        }
+      }
     }
 
     function openNotifPdf(id) {
-      const it = allNotifs.find(x => x.id === id);
-      if (it && it.pdfBlob) openBlobOrLink(it.pdfBlob, "", it.fileName || "syllabus.pdf");
+      const it = allNotifs.find(x => String(x.id) === String(id));
+      if (!it || !it.pdfData || !SAFE_PDF_REGEX.test(String(it.pdfData))) return;
+      try {
+        const blob = dataURLtoBlob(it.pdfData);
+        openBlobOrLink(blob, "", it.fileName || "syllabus.pdf");
+      } catch (err) {
+        alert("PDF open nahi ho payi.");
+      }
     }
 
-    function deleteNotif(id) {
+    async function deleteNotif(id, btnEl) {
       if (!isAdmin) return;
-      openSyllabusDB(db => {
-        const tx = db.transaction("syllabusNotifs", "readwrite");
-        tx.objectStore("syllabusNotifs").delete(id);
-        tx.oncomplete = () => loadNotifs();
-      });
+      if (!confirm("Kya aap is Syllabus Notification ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "syllabusNotifs", String(id)));
+      } catch (err) {
+        console.error("Syllabus delete error:", err);
+        alert("Delete fail ho gaya: " + formatErrMsg(err));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
 
     function renderNotifs() {
       const list = document.getElementById("notifList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
       const q = (document.getElementById("sylSearch").value || "").trim().toLowerCase();
-      const dF = document.getElementById("sfDept").value;
-      const cF = document.getElementById("sfCourse").value;
-      const bF = document.getElementById("sfBranch").value;
-      const sF = document.getElementById("sfSem").value;
+      const dF = document.getElementById("sfDept")?.value || "All";
+      const cF = document.getElementById("sfCourse")?.value || "All";
+      const bF = document.getElementById("sfBranch")?.value || "All";
+      const sF = document.getElementById("sfSem")?.value || "All";
 
       const items = allNotifs.filter(it => {
         const typeOk = (currentType === "All" || it.sylType === currentType);
         const acadOk = matchesAcademicFilter(it, dF, cF, bF, sF);
-        const searchOk = !q || (it.title + " " + it.subject + " " + it.unit + " " + it.message + " " + it.sylType).toLowerCase().includes(q);
+        const hay = `${it.title || ""} ${it.subject || ""} ${it.unit || ""} ${it.message || ""} ${it.sylType || ""}`.toLowerCase();
+        const searchOk = !q || hay.includes(q);
         return typeOk && acadOk && searchOk;
       });
 
       if (!items.length) {
-        list.innerHTML = '<div class="empty-msg">Is Department / Course / Specialization ke syllabus ke liye abhi koi notification nahi hai.<br>Upar <b>All</b> par tap karein ya Admin 🔒 se naya update dalein.</div>';
+        list.innerHTML = '<div class="empty-msg">Is Department / Course / Specialization ke syllabus ke liye abhi koi notification nahi hai.<br>Upar <b>All</b> par tap karein ya Admin / Professor se naya update dalein.</div>';
         return;
       }
 
       list.innerHTML = items.map(it => {
+        const sid = esc(String(it.id));
         const isUrgent = it.sylType === "Urgent";
         const badgeClass = isUrgent ? "tag-urgent" : (it.sylType === "Exam / Pattern" ? "tag-orange" : "tag-blue");
         const semLabel = (it.sem && it.sem !== "All") ? it.sem : "All Sem";
+        const validPhoto = it.photo && SAFE_IMG_REGEX.test(String(it.photo));
+        const validPdf = it.pdfData && SAFE_PDF_REGEX.test(String(it.pdfData));
+        const cleanLink = String(it.link || "").trim();
+        const validLink = /^https?:\/\//i.test(cleanLink);
 
         return `
           <div class="item-card notif-card ${isUrgent ? 'urgent-border' : ''}">
             <div class="item-top">
-              <span class="${badgeClass}">${esc(it.sylType)}</span>
-              <span style="color:#ffd54f; font-weight:700;">${esc(semLabel)} • ${esc(it.postedAt)}</span>
+              <span class="${badgeClass}">${esc(it.sylType || "Syllabus")}</span>
+              <span style="color:#ffd54f; font-weight:700;">${esc(semLabel)}${it.postedAt ? ` • ${esc(it.postedAt)}` : ""}</span>
             </div>
 
-            <div class="syl-subj-line">📚 ${esc(it.subject)} &bull; ${esc(it.unit)}</div>
-            <h4 style="font-size:15px; margin-bottom:5px; color:#ffffff;">${esc(it.title)}</h4>
-            <p class="notif-msg">${esc(it.message)}</p>
+            <div class="syl-subj-line">📚 ${esc(it.subject || "All Subjects")} &bull; ${esc(it.unit || "General")}</div>
+            <h4 style="font-size:15px; margin-bottom:5px; color:#ffffff;">${esc(it.title || "Syllabus Update")}</h4>
+            <p class="notif-msg">${esc(it.message || "")}</p>
 
             ${renderMetaBadges(it)}
 
-            ${it.photo ? `<img src="${it.photo}" class="doubt-photo-preview" onclick="openNotifPhoto(${it.id})" alt="Syllabus Notice">` : ""}
+            ${validPhoto ? `<img src="${esc(it.photo)}" class="doubt-photo-preview" onclick="openNotifPhoto('${sid}')" alt="Syllabus Notice">` : ""}
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${it.pdfBlob ? `<button class="blue-btn" onclick="openNotifPdf(${it.id})">📄 Open PDF: ${esc(it.fileName || 'Syllabus.pdf')}</button>` : ""}
-              ${it.link ? `<a class="green-btn" style="text-align:center; text-decoration:none;" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">🔗 Open Official Link</a>` : ""}
-              ${isAdmin ? `<button class="red-btn" onclick="deleteNotif(${it.id})">Delete</button>` : ""}
+              ${validPdf ? `<button type="button" class="blue-btn" onclick="openNotifPdf('${sid}')">📄 Open PDF: ${esc(it.fileName || 'Syllabus.pdf')}</button>` : ""}
+              ${validLink ? `<a class="green-btn" style="text-align:center; text-decoration:none;" href="${esc(cleanLink)}" target="_blank" rel="noopener noreferrer">🔗 Open Official Link</a>` : ""}
+              ${isAdmin ? `<button type="button" class="red-btn" onclick="deleteNotif('${sid}', this)">Delete</button>` : ""}
             </div>
           </div>`;
       }).join("");
     }
 
-    if (student) {
-      applyMine();
-      loadNotifs();
-    }
+    // HTML onclick/onchange/oninput handlers ke liye global export
+    window.applyMine = applyMine;
+    window.resetFilter = resetFilter;
+    window.toggleForm = toggleForm;
+    window.filterType = filterType;
+    window.updateFileLabel = updateFileLabel;
+    window.publishNotif = publishNotif;
+    window.openNotifPhoto = openNotifPhoto;
+    window.openNotifPdf = openNotifPdf;
+    window.deleteNotif = deleteNotif;
+    window.renderNotifs = renderNotifs;
+
+    applyMine();
+    syncDirectUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess((e && e.detail) || window.KMCLU_LIVE));
+
+    // Real-time Firestore listener
+    const qSyl = query(collection(db, "syllabusNotifs"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qSyl,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allNotifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderNotifs();
+      },
+      (err) => {
+        console.error("Syllabus live error:", err);
+        loadError = "Live Syllabus Updates load nahi ho paye. Firebase Firestore Rules mein <b>syllabusNotifs</b> allow karein.";
+        renderNotifs();
+      }
+    );
   </script>
-  <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
