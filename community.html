@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -50,20 +50,6 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .lock-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 7px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .lock-btn.unlocked {
-      background: rgba(74, 222, 128, 0.2);
-      border-color: #4ade80;
-      color: #4ade80;
-    }
 
     /* 2. Category Filter Tabs */
     .tabs {
@@ -103,6 +89,22 @@
       margin-bottom: 10px;
       font-size: 15px;
     }
+    .login-hint {
+      display: none;
+      background: rgba(255, 202, 40, 0.14);
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      color: #fde68a;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .login-hint a {
+      color: #ffca28;
+      font-weight: bold;
+      text-decoration: underline;
+    }
     .form-box input, .form-box select, .form-box textarea {
       width: 100%;
       padding: 10px;
@@ -134,6 +136,10 @@
       font-weight: bold;
       font-size: 14px;
       cursor: pointer;
+    }
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* 4. Community Post Cards */
@@ -168,6 +174,7 @@
       font-size: 13px;
       font-weight: bold;
       color: #ffca28;
+      flex-shrink: 0;
     }
     .author-name {
       font-size: 13px;
@@ -190,6 +197,7 @@
       font-size: 15px;
       color: #ffca28;
       margin-bottom: 5px;
+      word-break: break-word;
     }
     .post-msg {
       font-size: 13px;
@@ -197,6 +205,7 @@
       line-height: 1.5;
       white-space: pre-line;
       margin-bottom: 10px;
+      word-break: break-word;
     }
     .post-img {
       width: 100%;
@@ -242,6 +251,10 @@
       font-size: 11px;
       cursor: pointer;
     }
+    .del-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
     /* 6. Replies Section */
     .replies-box {
@@ -261,9 +274,14 @@
       color: #ffca28;
       font-size: 11px;
     }
+    .reply-item span.rep-time {
+      color: #9fb3d4;
+      font-size: 10px;
+    }
     .reply-item p {
       color: #dbe7ff;
       margin-top: 2px;
+      word-break: break-word;
     }
     .reply-input-row {
       display: flex;
@@ -289,6 +307,10 @@
       font-size: 12px;
       cursor: pointer;
     }
+    .reply-send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -298,229 +320,373 @@
     <a href="dashboard.html" class="back-btn">&larr; Back</a>
     <h3 style="color: #ffca28; font-size: 16px;">Community</h3>
     <div class="header-right">
-      <button class="post-btn" onclick="togglePostForm()">+ Post</button>
-      <button id="adminLockBtn" class="lock-btn" onclick="toggleAdmin()" title="Admin Moderation">🔒</button>
+      <button type="button" class="post-btn" onclick="togglePostForm()">+ Post</button>
     </div>
   </div>
 
   <!-- 2. Filter Tabs -->
   <div class="tabs">
-    <button class="tab active" onclick="filterPosts('All', this)">All</button>
-    <button class="tab" onclick="filterPosts('Doubt', this)">❓ Doubts</button>
-    <button class="tab" onclick="filterPosts('LostFound', this)">🔍 Lost &amp; Found</button>
-    <button class="tab" onclick="filterPosts('StudyGroup', this)">🤝 Study Group</button>
-    <button class="tab" onclick="filterPosts('Buzz', this)">💡 Campus Buzz</button>
+    <button type="button" class="tab active" data-cat="All" onclick="filterPosts('All', this)">All</button>
+    <button type="button" class="tab" data-cat="Doubt" onclick="filterPosts('Doubt', this)">❓ Doubts</button>
+    <button type="button" class="tab" data-cat="LostFound" onclick="filterPosts('LostFound', this)">🔍 Lost &amp; Found</button>
+    <button type="button" class="tab" data-cat="StudyGroup" onclick="filterPosts('StudyGroup', this)">🤝 Study Group</button>
+    <button type="button" class="tab" data-cat="Buzz" onclick="filterPosts('Buzz', this)">💡 Campus Buzz</button>
   </div>
 
   <!-- 3. Naya Post Likhne ka Form -->
   <div id="postForm" class="form-box">
-    <h4>Apna Sawal ya Update Post Karein</h4>
+    <h4>Apna Sawal ya Update Post Karein (Live)</h4>
+    <div id="loginHint" class="login-hint">
+      ⚠️ Post publish karne ke liye pehle <a href="login.html">Login karein</a>.
+    </div>
     <select id="postCat">
       <option value="Doubt">❓ Study / Exam Doubt</option>
       <option value="LostFound">🔍 Lost &amp; Found</option>
       <option value="StudyGroup">🤝 Study Group / Coding Team</option>
       <option value="Buzz">💡 Campus Buzz / Discussion</option>
     </select>
-    <input type="text" id="postTitle" placeholder="Topic / Heading (e.g. C++ Pointer samajh nahi aa raha)">
-    <textarea id="postMsg" placeholder="Poori baat yahan likhein..."></textarea>
+    <input type="text" id="postTitle" maxlength="120" placeholder="Topic / Heading (e.g. C++ Pointer samajh nahi aa raha)">
+    <textarea id="postMsg" maxlength="1500" placeholder="Poori baat yahan likhein..."></textarea>
     <label class="photo-label">📷 Photo Upload Karein (Optional — Notebook doubt ya Lost item):</label>
     <input type="file" id="postPhoto" accept="image/*">
-    <button class="submit-btn" onclick="addPost()">Publish Post</button>
+    <button type="button" id="publishBtn" class="submit-btn" onclick="addPost()">Publish Post</button>
   </div>
 
   <!-- 4. Posts Feed -->
-  <div id="postList"></div>
+  <div id="postList">
+    <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
+      <p style="font-size:14px;">⏳ Live Community feed load ho raha hai...</p>
+    </div>
+  </div>
 
-  <script>
-    const ADMIN_PIN = "2026";
-    let isAdmin = false;
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+
     let currentCat = "All";
-    let posts = JSON.parse(localStorage.getItem("kmcluCommunity")) || [];
+    let posts = [];
+    let isLoaded = false;
+    let loadError = "";
+    const openReplyIds = new Set();
+    const pendingLikes = new Set();
+    const pendingReplies = new Set();
 
-    function getCurrentUser() {
-      return localStorage.getItem("studentName") || "KMCLU Student";
+    const SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
+
+    function getActiveUser() {
+      const uid = live.user ? live.user.uid : "";
+      const name =
+        (live.profile && live.profile.name) ||
+        (live.user && live.user.displayName) ||
+        localStorage.getItem("studentName") ||
+        "KMCLU Student";
+      return { uid, name };
     }
 
     function safeText(str) {
-      return String(str)
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    // 1. Admin Moderation Lock (Spam delete karne ke liye)
-    function toggleAdmin() {
-      let lockBtn = document.getElementById("adminLockBtn");
-      if (!isAdmin) {
-        let pin = prompt("Admin Moderation PIN dalein:");
-        if (pin === null) return;
-        if (pin === ADMIN_PIN) {
-          isAdmin = true;
-          lockBtn.innerText = "🔓";
-          lockBtn.classList.add("unlocked");
-          showPosts();
-        } else {
-          alert("Galat PIN!");
-        }
-      } else {
-        isAdmin = false;
-        lockBtn.innerText = "🔒";
-        lockBtn.classList.remove("unlocked");
-        showPosts();
-      }
+    function updateLoginHint() {
+      const hint = document.getElementById("loginHint");
+      if (!hint) return;
+      hint.style.display = (live.ready && !live.user) ? "block" : "none";
     }
 
-    // 2. Post Form kholna / band karna
-    function togglePostForm() {
-      let box = document.getElementById("postForm");
-      box.style.display = (box.style.display === "block") ? "none" : "block";
-    }
-
-    // 3. Post data save karna aur form reset karna
-    function savePostData(cat, title, msg, photoData) {
-      let now = new Date();
-      let timeStr = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) +
-                    " • " +
-                    now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-
-      posts.unshift({
-        id: Date.now(),
-        author: getCurrentUser(),
-        cat: cat,
-        title: title,
-        msg: msg,
-        photo: photoData,
-        time: timeStr,
-        likes: 0,
-        likedByMe: false,
-        replies: []
+    function compressPhoto(file, maxW = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Photo read nahi ho payi."));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Valid JPG/PNG photo chunein."));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       });
-
-      try {
-        localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
-      } catch (e) {
-        posts.shift();
-        alert("Phone storage full ho gaya hai, purane photo posts delete karein!");
-        return;
-      }
-
-      document.getElementById("postTitle").value = "";
-      document.getElementById("postMsg").value = "";
-      document.getElementById("postPhoto").value = "";
-      togglePostForm();
-      showPosts();
     }
 
-    // 4. Publish Post button dabane par (Photo optional + compression)
-    function addPost() {
-      let cat = document.getElementById("postCat").value;
-      let title = document.getElementById("postTitle").value.trim();
-      let msg = document.getElementById("postMsg").value.trim();
-      let photoFile = document.getElementById("postPhoto").files[0];
+    function requireLogin(actionText) {
+      if (live.user) return true;
+      if (confirm(actionText + " ke liye pehle Login karein. Login page kholein?")) {
+        window.location.href = "login.html";
+      }
+      return false;
+    }
+
+    function canDeletePost(post) {
+      if (!live.user) return false;
+      const isProf = live.isProfessor && (!live.settings || live.settings.professorPostingEnabled !== false);
+      return Boolean(
+        live.isSuperAdmin ||
+        isProf ||
+        (post.authorUid && post.authorUid === live.user.uid)
+      );
+    }
+
+    function togglePostForm() {
+      const box = document.getElementById("postForm");
+      box.style.display = (box.style.display === "block") ? "none" : "block";
+      updateLoginHint();
+    }
+
+    async function addPost() {
+      if (!requireLogin("Post publish karne")) return;
+
+      const cat = document.getElementById("postCat").value;
+      const title = document.getElementById("postTitle").value.trim();
+      const msg = document.getElementById("postMsg").value.trim();
+      const photoFile = document.getElementById("postPhoto").files[0];
 
       if (!title || !msg) {
         alert("Topic aur message dono likhna zaroori hai!");
         return;
       }
 
-      // Bina photo ka post
-      if (!photoFile) {
-        savePostData(cat, title, msg, "");
+      if (photoFile) {
+        const isImg = photoFile.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(photoFile.name || "");
+        if (!isImg) {
+          alert("Sirf JPG, PNG ya WEBP photo hi select karein!");
+          return;
+        }
+        if (photoFile.size > 15 * 1024 * 1024) {
+          alert("Photo 15 MB se badi hai. Chhoti photo select karein.");
+          return;
+        }
+      }
+
+      const btn = document.getElementById("publishBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Live...";
+
+      try {
+        let photoData = "";
+        if (photoFile) {
+          photoData = await compressPhoto(photoFile, 720, 0.72);
+          if (photoData.length > 750000) {
+            photoData = await compressPhoto(photoFile, 540, 0.58);
+          }
+          if (photoData.length > 850000) {
+            throw new Error("Photo size zyada hai. Thodi chhoti photo select karein.");
+          }
+        }
+
+        const now = new Date();
+        const timeStr =
+          now.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) +
+          " • " +
+          now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+        const me = getActiveUser();
+
+        await addDoc(collection(db, "communityPosts"), {
+          authorUid: me.uid,
+          author: me.name,
+          cat,
+          title,
+          msg,
+          photo: photoData,
+          time: timeStr,
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp(),
+          likedBy: [],
+          replies: []
+        });
+
+        document.getElementById("postTitle").value = "";
+        document.getElementById("postMsg").value = "";
+        document.getElementById("postPhoto").value = "";
+        document.getElementById("postForm").style.display = "none";
+
+        if (currentCat !== "All" && currentCat !== cat) {
+          filterPosts("All", null);
+        }
+      } catch (err) {
+        console.error("Community post error:", err);
+        alert("Post fail ho gaya: " + (err.message || "Permission error"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Post";
+      }
+    }
+
+    async function toggleLike(id) {
+      if (!requireLogin("Post like karne")) return;
+      if (pendingLikes.has(id)) return;
+
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      const uid = live.user.uid;
+      const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+      const alreadyLiked = likedBy.includes(uid);
+
+      pendingLikes.add(id);
+      try {
+        await updateDoc(doc(db, "communityPosts", id), {
+          likedBy: alreadyLiked ? arrayRemove(uid) : arrayUnion(uid)
+        });
+      } catch (err) {
+        console.error("Like error:", err);
+        alert("Like update nahi ho paya: " + (err.message || "Error"));
+      } finally {
+        pendingLikes.delete(id);
+      }
+    }
+
+    function toggleReplies(id) {
+      const box = document.getElementById("repBox-" + id);
+      if (!box) return;
+      if (openReplyIds.has(id)) {
+        openReplyIds.delete(id);
+        box.style.display = "none";
+      } else {
+        openReplyIds.add(id);
+        box.style.display = "block";
+      }
+    }
+
+    async function addReply(id) {
+      if (!requireLogin("Reply bhejne")) return;
+      if (pendingReplies.has(id)) return;
+
+      const input = document.getElementById("repInput-" + id);
+      const btnEl = document.getElementById("repBtn-" + id);
+      const text = input ? input.value.trim() : "";
+      if (!text) return;
+
+      pendingReplies.add(id);
+      openReplyIds.add(id);
+      if (input) input.value = "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        const me = getActiveUser();
+        const replyObj = {
+          id: Date.now(),
+          authorUid: me.uid,
+          author: me.name,
+          text,
+          time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+        };
+
+        await updateDoc(doc(db, "communityPosts", id), {
+          replies: arrayUnion(replyObj)
+        });
+      } catch (err) {
+        console.error("Reply error:", err);
+        const curInp = document.getElementById("repInput-" + id);
+        if (curInp && !curInp.value) curInp.value = text;
+        if (String(err.message || "").toLowerCase().includes("maximum allowed size")) {
+          alert("Is post ki reply limit full ho gayi hai.");
+        } else {
+          alert("Reply send nahi ho paya: " + (err.message || "Error"));
+        }
+      } finally {
+        pendingReplies.delete(id);
+        const curBtn = document.getElementById("repBtn-" + id);
+        if (curBtn) {
+          curBtn.disabled = false;
+          curBtn.textContent = "Send";
+        }
+      }
+    }
+
+    async function deletePost(id, btnEl) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+
+      if (!canDeletePost(post)) {
+        alert("🚫 Sirf Author, Professor, ya Super Admin hi is post ko delete kar sakte hain.");
         return;
       }
 
-      // Photo select ki hai to chhota (compress) karke save karo
-      let reader = new FileReader();
-      reader.onload = function (e) {
-        let img = new Image();
-        img.onload = function () {
-          let canvas = document.createElement("canvas");
-          let maxW = 480;
-          let scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+      if (!confirm("Kya aap is post ko permanently delete karna chahte hain?")) return;
 
-          let ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          let smallPhoto = canvas.toDataURL("image/jpeg", 0.7);
-          savePostData(cat, title, msg, smallPhoto);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(photoFile);
-    }
-
-    // 5. Like / Unlike Toggle
-    function toggleLike(id) {
-      let post = posts.find(function (p) { return p.id === id; });
-      if (!post) return;
-
-      if (post.likedByMe) {
-        post.likes--;
-        post.likedByMe = false;
-      } else {
-        post.likes++;
-        post.likedByMe = true;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
       }
 
-      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
-      showPosts();
+      try {
+        await deleteDoc(doc(db, "communityPosts", id));
+        openReplyIds.delete(id);
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
 
-    // 6. Replies box kholna / band karna
-    function toggleReplies(id) {
-      let box = document.getElementById("repBox-" + id);
-      if (!box) return;
-      box.style.display = (box.style.display === "block") ? "none" : "block";
-    }
-
-    // 7. Kisi post par naya Reply jodna
-    function addReply(id) {
-      let input = document.getElementById("repInput-" + id);
-      let text = input.value.trim();
-      if (!text) return;
-
-      let post = posts.find(function (p) { return p.id === id; });
-      if (!post) return;
-
-      post.replies.push({
-        author: getCurrentUser(),
-        text: text
-      });
-
-      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
-      showPosts();
-
-      let box = document.getElementById("repBox-" + id);
-      if (box) box.style.display = "block";
-    }
-
-    // 8. Post Delete karna (Author ya Admin)
-    function deletePost(id) {
-      posts = posts.filter(function (p) { return p.id !== id; });
-      localStorage.setItem("kmcluCommunity", JSON.stringify(posts));
-      showPosts();
-    }
-
-    // 9. Category Filter
     function filterPosts(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll(".tab").forEach(function (t) {
-        t.classList.remove("active");
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.cat === cat);
       });
-      btn.classList.add("active");
       showPosts();
     }
 
-    // 10. Screen par saare Posts dikhana
     function showPosts() {
-      let list = document.getElementById("postList");
-      list.innerHTML = "";
+      const list = document.getElementById("postList");
+      if (!list) return;
 
-      let filtered = (currentCat === "All")
+      if (loadError) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:40px 15px; color:#fca5a5;">
+            <p style="font-size:14px;">⚠️ ${loadError}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!isLoaded) return;
+
+      // Live re-render ke dauran likha hua draft safe rakhein
+      const drafts = {};
+      list.querySelectorAll('input[id^="repInput-"]').forEach(el => {
+        if (el.value) drafts[el.id] = el.value;
+      });
+
+      const filtered = (currentCat === "All")
         ? posts
-        : posts.filter(function (p) { return p.cat === currentCat; });
+        : posts.filter(p => p.cat === currentCat);
 
       if (filtered.length === 0) {
         list.innerHTML = `
@@ -532,43 +698,48 @@
         return;
       }
 
-      let me = getCurrentUser();
+      const myUid = live.user ? live.user.uid : "";
 
-      filtered.forEach(function (post) {
+      list.innerHTML = filtered.map(post => {
+        const pid = safeText(post.id);
         let badgeText = "💡 Campus Buzz";
         if (post.cat === "Doubt") badgeText = "❓ Doubt";
         else if (post.cat === "LostFound") badgeText = "🔍 Lost & Found";
         else if (post.cat === "StudyGroup") badgeText = "🤝 Study Group";
 
-        let initial = post.author.charAt(0).toUpperCase();
-        let canDelete = isAdmin || (post.author === me);
-        let delHtml = canDelete
-          ? `<button class="del-btn" onclick="deletePost(${post.id})">Delete</button>`
+        const authorName = post.author || "KMCLU Student";
+        const initial = safeText(authorName.charAt(0).toUpperCase() || "S");
+        const likedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+        const likedByMe = Boolean(myUid && likedBy.includes(myUid));
+        const replies = Array.isArray(post.replies) ? post.replies : [];
+        const isRepOpen = openReplyIds.has(post.id);
+
+        const delHtml = canDeletePost(post)
+          ? `<button type="button" class="del-btn" onclick="deletePost('${pid}', this)">Delete</button>`
           : "";
 
-        let photoHtml = post.photo
-          ? `<img src="${post.photo}" class="post-img" alt="Post Photo">`
+        const validPhoto = post.photo && SAFE_IMG_REGEX.test(String(post.photo));
+        const photoHtml = validPhoto
+          ? `<img src="${safeText(post.photo)}" class="post-img" alt="Post Photo">`
           : "";
 
-        let repliesHtml = post.replies.length === 0
+        const repliesHtml = replies.length === 0
           ? `<p style="font-size:11px; color:#9fb3d4; margin-bottom:6px;">Abhi koi reply nahi hai. Pehla jawab aap dein!</p>`
-          : post.replies.map(function (r) {
-              return `
-                <div class="reply-item">
-                  <b>${safeText(r.author)}</b>
-                  <p>${safeText(r.text)}</p>
-                </div>
-              `;
-            }).join("");
+          : replies.map(r => `
+              <div class="reply-item">
+                <b>${safeText(r.author || "Student")}</b>${r.time ? ` <span class="rep-time">• ${safeText(r.time)}</span>` : ""}
+                <p>${safeText(r.text)}</p>
+              </div>
+            `).join("");
 
-        list.innerHTML += `
+        return `
           <div class="post-card">
             <div class="post-head">
               <div class="author-info">
                 <div class="avatar-dot">${initial}</div>
                 <div>
-                  <div class="author-name">${safeText(post.author)}</div>
-                  <div class="post-time">${post.time}</div>
+                  <div class="author-name">${safeText(authorName)}</div>
+                  <div class="post-time">${safeText(post.time || "")}</div>
                 </div>
               </div>
               <span class="badge">${badgeText}</span>
@@ -579,35 +750,63 @@
             ${photoHtml}
 
             <div class="post-actions">
-              <button class="act-btn ${post.likedByMe ? 'liked' : ''}" onclick="toggleLike(${post.id})">
-                👍 ${post.likes}
+              <button type="button" class="act-btn ${likedByMe ? 'liked' : ''}" onclick="toggleLike('${pid}')">
+                👍 ${likedBy.length}
               </button>
-              <button class="act-btn" onclick="toggleReplies(${post.id})">
-                💬 Replies (${post.replies.length})
+              <button type="button" class="act-btn" onclick="toggleReplies('${pid}')">
+                💬 Replies (${replies.length})
               </button>
               ${delHtml}
             </div>
 
-            <div id="repBox-${post.id}" class="replies-box">
+            <div id="repBox-${pid}" class="replies-box" style="display:${isRepOpen ? 'block' : 'none'};">
               ${repliesHtml}
               <div class="reply-input-row">
-                <input type="text" id="repInput-${post.id}" placeholder="Apna reply likhein...">
-                <button class="reply-send-btn" onclick="addReply(${post.id})">Send</button>
+                <input type="text" id="repInput-${pid}" maxlength="500" placeholder="Apna reply likhein..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addReply('${pid}'); }">
+                <button type="button" id="repBtn-${pid}" class="reply-send-btn" onclick="addReply('${pid}')">Send</button>
               </div>
             </div>
           </div>
         `;
+      }).join("");
+
+      Object.keys(drafts).forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.value = drafts[elId];
       });
     }
 
-    showPosts();
+    // HTML onclick buttons ke liye global export
+    window.togglePostForm = togglePostForm;
+    window.addPost = addPost;
+    window.toggleLike = toggleLike;
+    window.toggleReplies = toggleReplies;
+    window.addReply = addReply;
+    window.deletePost = deletePost;
+    window.filterPosts = filterPosts;
+
+    // Real-time Firestore listener
+    const qPosts = query(collection(db, "communityPosts"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qPosts,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        posts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        showPosts();
+      },
+      (err) => {
+        console.error("Community live error:", err);
+        loadError = "Live feed load nahi ho paya. Firebase Firestore Rules mein <b>communityPosts</b> allow karein.";
+        showPosts();
+      }
+    );
+
+    window.addEventListener("kmclu:live-update", () => {
+      updateLoginHint();
+      showPosts();
+    });
+    updateLoginHint();
   </script>
-<script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
