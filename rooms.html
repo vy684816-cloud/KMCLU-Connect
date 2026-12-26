@@ -1,10 +1,32 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMCLU Find Room / PG</title>
   <link rel="stylesheet" href="kmclu-hub.css">
+  <style>
+    .login-hint {
+      display: none;
+      background: rgba(255, 202, 40, 0.14);
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      color: #fde68a;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .login-hint a {
+      color: #ffca28;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .gold-btn:disabled, .red-btn:disabled, .admin-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
   <div class="page-top">
@@ -19,8 +41,11 @@
     <!-- Room Listings View -->
     <div id="roomsMainView">
       <div id="roomForm" class="form-box">
-        <h4>🏠 Room / PG / Hostel Post Karein (Max 5 Photos)</h4>
-        <input type="text" id="rmTitle" class="inp" placeholder="Title (e.g. Single Room Near KMCLU Gate 2)">
+        <h4>🏠 Room / PG / Hostel Post Karein (Max 5 Photos • Live)</h4>
+        <div id="roomLoginHint" class="login-hint">
+          ⚠️ Room / PG post karne ke liye pehle <a href="login.html">Login karein</a>.
+        </div>
+        <input type="text" id="rmTitle" class="inp" maxlength="95" placeholder="Title (e.g. Single Room Near KMCLU Gate 2)">
         <div class="acad-grid" style="margin-bottom:9px;">
           <select id="rmType" class="inp">
             <option value="Single Room">Single Room</option>
@@ -29,31 +54,33 @@
             <option value="Girls PG">Girls PG</option>
             <option value="Hostel">Hostel</option>
           </select>
-          <input type="number" id="rmRent" class="inp" placeholder="Rent ₹ / Month" min="0">
+          <input type="number" id="rmRent" class="inp" placeholder="Rent ₹ / Month" min="0" max="200000">
         </div>
-        <input type="text" id="rmLoc" class="inp" placeholder="Location / Distance (e.g. IIM Road • 400m from KMCLU)">
-        <textarea id="rmDesc" class="inp" placeholder="Facilities likhein (WiFi, Bed, Cooler, Water, Food, Electricity)..."></textarea>
+        <input type="text" id="rmLoc" class="inp" maxlength="110" placeholder="Location / Distance (e.g. IIM Road • 400m from KMCLU)">
+        <textarea id="rmDesc" class="inp" maxlength="500" placeholder="Facilities likhein (WiFi, Bed, Cooler, Water, Food, Electricity)..."></textarea>
 
         <p id="rmPhotoCount" style="font-size:11.5px; color:#7dd3fc; margin-bottom:6px;"></p>
         <div id="rmPhotoSlots" class="photo-slots"></div>
 
-        <button type="button" class="gold-btn" onclick="publishRoom()">Post Room / PG</button>
+        <button type="button" id="rmPublishBtn" class="gold-btn" onclick="publishRoom()">Post Room / PG Live</button>
       </div>
 
       <input type="text" id="roomSearch" class="inp" placeholder="🔍 Area, PG, Hostel ya rent search karein..." oninput="renderRooms()">
       <div class="tab-row">
-        <button class="f-tab active" onclick="filterRoomType('All', this)">All</button>
-        <button class="f-tab" onclick="filterRoomType('Single Room', this)">Single</button>
-        <button class="f-tab" onclick="filterRoomType('Shared Room', this)">Shared</button>
-        <button class="f-tab" onclick="filterRoomType('Boys PG', this)">Boys PG</button>
-        <button class="f-tab" onclick="filterRoomType('Girls PG', this)">Girls PG</button>
-        <button class="f-tab" onclick="filterRoomType('Hostel', this)">Hostel</button>
+        <button type="button" class="f-tab active" data-type="All" onclick="filterRoomType('All', this)">All</button>
+        <button type="button" class="f-tab" data-type="Single Room" onclick="filterRoomType('Single Room', this)">Single</button>
+        <button type="button" class="f-tab" data-type="Shared Room" onclick="filterRoomType('Shared Room', this)">Shared</button>
+        <button type="button" class="f-tab" data-type="Boys PG" onclick="filterRoomType('Boys PG', this)">Boys PG</button>
+        <button type="button" class="f-tab" data-type="Girls PG" onclick="filterRoomType('Girls PG', this)">Girls PG</button>
+        <button type="button" class="f-tab" data-type="Hostel" onclick="filterRoomType('Hostel', this)">Hostel</button>
       </div>
 
-      <div id="roomsList"></div>
+      <div id="roomsList">
+        <div class="empty-msg">⏳ Live Rooms &amp; PG listings load ho rahi hain...</div>
+      </div>
     </div>
 
-    <!-- In-App Room Inquiry Text Chat -->
+    <!-- In-App Live Room Inquiry Text Chat -->
     <div id="roomChatView" style="display:none;">
       <button type="button" class="back-pill" style="margin-bottom:10px;" onclick="closeRoomChat()">← Back to Rooms</button>
       <div class="item-card" style="margin-bottom:10px;">
@@ -70,156 +97,321 @@
       <div id="rmChatLog" class="chat-log"></div>
 
       <div class="chat-input-row">
-        <input type="text" id="rmChatInput" class="inp" placeholder="Room ke baare me poochein..." onkeydown="if(event.key==='Enter') sendRoomChatMsg()">
-        <button type="button" class="gold-btn" style="width:auto; padding:10px 15px;" onclick="sendRoomChatMsg()">Send</button>
+        <input type="text" id="rmChatInput" class="inp" maxlength="400" placeholder="Room ke baare me poochein..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendRoomChatMsg(); }">
+        <button type="button" id="rmChatSendBtn" class="gold-btn" style="width:auto; padding:10px 15px;" onclick="sendRoomChatMsg()">Send</button>
       </div>
     </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      arrayUnion,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+
     let allRooms = [];
     let draftRoomPhotos = [];
     let currentType = "All";
     let activeRoomChatId = null;
+    let isLoaded = false;
+    let loadError = "";
+    let sendingChat = false;
 
+    const SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
     const roomUploader = initFivePhotoUploader("rooms", "rmPhotoSlots", "rmPhotoCount", draftRoomPhotos, "Room / PG Photos");
+
+    function getActiveUser() {
+      const uid = live.user ? live.user.uid : "";
+      const name =
+        (live.profile && live.profile.name) ||
+        (live.user && live.user.displayName) ||
+        student.name ||
+        "KMCLU Student";
+      return { uid, name };
+    }
+
+    function requireLogin(actionText) {
+      if (live.user) return true;
+      if (confirm(actionText + " ke liye pehle Login karein. Login page kholein?")) {
+        window.location.href = "login.html";
+      }
+      return false;
+    }
+
+    function updateLoginHint() {
+      const hint = document.getElementById("roomLoginHint");
+      if (!hint) return;
+      hint.style.display = (live.ready && !live.user) ? "block" : "none";
+    }
+
+    function canManageRoom(rm) {
+      if (!live.user || !rm) return false;
+      const isProf = live.isProfessor && (!live.settings || live.settings.professorPostingEnabled !== false);
+      return Boolean(
+        live.isSuperAdmin ||
+        isProf ||
+        (rm.ownerUid && rm.ownerUid === live.user.uid)
+      );
+    }
+
+    function formatErrMsg(err) {
+      if (err && err.code === "permission-denied") {
+        return "Permission denied — Login / Account status ya Firebase Rules (rooms) check karein.";
+      }
+      return (err && err.message) || "Permission error";
+    }
+
+    function recompressDataUrl(dataUrl, maxSide = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Photo compress nahi ho payi."));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function prepareRoomPhotos(rawList) {
+      const list = rawList.slice(0, 5);
+      const firstSide = list.length <= 2 ? 720 : 560;
+      const firstQ = list.length <= 2 ? 0.70 : 0.62;
+
+      let out = await Promise.all(list.map(p => recompressDataUrl(p, firstSide, firstQ)));
+      let totalLen = out.reduce((s, p) => s + p.length, 0);
+
+      if (totalLen > 600000) {
+        out = await Promise.all(list.map(p => recompressDataUrl(p, 420, 0.50)));
+        totalLen = out.reduce((s, p) => s + p.length, 0);
+      }
+
+      if (totalLen > 750000) {
+        throw new Error("Photos ka total size zyada hai. 1-2 photos kam karke try karein.");
+      }
+      return out;
+    }
 
     function toggleRoomForm() {
       const f = document.getElementById("roomForm");
-      f.style.display = (f.style.display === "block") ? "none" : "block";
+      if (activeRoomChatId) {
+        closeRoomChat();
+        f.style.display = "block";
+      } else {
+        f.style.display = (f.style.display === "block") ? "none" : "block";
+      }
+      if (f.style.display === "block") window.scrollTo(0, 0);
+      updateLoginHint();
     }
 
     function filterRoomType(type, btn) {
       currentType = type;
-      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".f-tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.type === type);
+      });
       renderRooms();
     }
 
-    function publishRoom() {
+    async function publishRoom() {
+      if (!requireLogin("Room / PG post karne")) return;
+
       const title = document.getElementById("rmTitle").value.trim();
       const type = document.getElementById("rmType").value;
-      const rent = document.getElementById("rmRent").value.trim();
+      const rentStr = document.getElementById("rmRent").value.trim();
+      const rentNum = Number(rentStr);
       const loc = document.getElementById("rmLoc").value.trim();
       const desc = document.getElementById("rmDesc").value.trim();
 
       if (!title) return alert("Room / PG ka title likhein!");
-      if (!rent || Number(rent) < 0) return alert("Monthly rent (₹) dalein!");
-      if (draftRoomPhotos.length === 0) return alert("Room ki kam se kam 1 photo (max 5) upload karein!");
+      if (rentStr === "" || !Number.isFinite(rentNum) || rentNum < 0 || rentNum > 200000) {
+        return alert("Sahi monthly rent (₹0 se ₹2,00,000 ke beech) dalein!");
+      }
+      if (draftRoomPhotos.length === 0) {
+        return alert("Room ki kam se kam 1 photo (max 5) upload karein!");
+      }
 
-      const rec = {
-        id: Date.now(),
-        title, type, rent: Number(rent),
-        loc: loc || "Near KMCLU Campus, Lucknow",
-        desc: desc || "Student friendly room near campus.",
-        photos: draftRoomPhotos.slice(0, 5),
-        ownerId: student.id,
-        ownerName: student.name,
-        booked: false,
-        createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-        messages: []
-      };
+      const btn = document.getElementById("rmPublishBtn");
+      btn.disabled = true;
+      btn.textContent = "Posting Live...";
 
-      openCampusDB(db => {
-        const tx = db.transaction("rooms", "readwrite");
-        tx.objectStore("rooms").add(rec);
-        tx.oncomplete = () => {
-          document.getElementById("rmTitle").value = "";
-          document.getElementById("rmRent").value = "";
-          document.getElementById("rmLoc").value = "";
-          document.getElementById("rmDesc").value = "";
-          draftRoomPhotos.length = 0;
-          roomUploader.render();
-          toggleRoomForm();
-          loadRooms();
+      try {
+        const optimizedPhotos = await prepareRoomPhotos(draftRoomPhotos);
+        const me = getActiveUser();
+
+        const rec = {
+          title,
+          type,
+          rent: Math.round(rentNum),
+          loc: loc || "Near KMCLU Campus, Lucknow",
+          desc: desc || "Student friendly room near campus.",
+          photos: optimizedPhotos,
+          ownerUid: me.uid,
+          ownerName: me.name,
+          booked: false,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp(),
+          messages: []
         };
-      });
-    }
 
-    function loadRooms() {
-      openCampusDB(db => {
-        const req = db.transaction("rooms", "readonly").objectStore("rooms").getAll();
-        req.onsuccess = () => {
-          allRooms = req.result.reverse();
-          renderRooms();
-          if (activeRoomChatId) renderRoomChatLog();
-        };
-      });
+        await addDoc(collection(db, "rooms"), rec);
+
+        document.getElementById("rmTitle").value = "";
+        document.getElementById("rmRent").value = "";
+        document.getElementById("rmLoc").value = "";
+        document.getElementById("rmDesc").value = "";
+        draftRoomPhotos.length = 0;
+        roomUploader.render();
+        document.getElementById("roomForm").style.display = "none";
+
+        document.getElementById("roomSearch").value = "";
+        if (currentType !== "All" && currentType !== type) {
+          filterRoomType("All", null);
+        }
+      } catch (err) {
+        console.error("Room publish error:", err);
+        alert("Post fail ho gaya: " + formatErrMsg(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Post Room / PG Live";
+      }
     }
 
     function openRoomGallery(id, idx) {
       const rm = allRooms.find(x => x.id === id);
-      if (rm && rm.photos && rm.photos.length) {
-        openPhotoViewer(rm.photos, idx || 0, rm.title + " — ₹" + rm.rent + "/mo");
+      if (!rm || typeof openPhotoViewer !== "function") return;
+      const safePhotos = (Array.isArray(rm.photos) ? rm.photos : []).filter(p => SAFE_IMG_REGEX.test(String(p)));
+      if (safePhotos.length) {
+        openPhotoViewer(safePhotos, idx || 0, (rm.title || "Room") + " — ₹" + (rm.rent ?? 0) + "/mo");
       }
     }
 
-    function toggleBooked(id) {
+    async function toggleBooked(id, btnEl) {
       const rm = allRooms.find(x => x.id === id);
       if (!rm) return;
-      rm.booked = !rm.booked;
-      openCampusDB(db => {
-        const tx = db.transaction("rooms", "readwrite");
-        tx.objectStore("rooms").put(rm);
-        tx.oncomplete = () => loadRooms();
-      });
+      if (!canManageRoom(rm)) {
+        return alert("🚫 Sirf Poster, Professor ya Super Admin hi Booked status badal sakte hain.");
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+      try {
+        await updateDoc(doc(db, "rooms", id), { booked: !rm.booked });
+      } catch (err) {
+        console.error("Toggle booked error:", err);
+        alert("Update fail ho gaya: " + formatErrMsg(err));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = rm.booked ? "Available" : "✅ Booked";
+        }
+      }
     }
 
-    function deleteRoom(id) {
+    async function deleteRoom(id, btnEl) {
       const rm = allRooms.find(x => x.id === id);
       if (!rm) return;
-      if (rm.ownerId !== student.id) {
-        if (prompt("Sirf Poster ya Admin delete kar sakta hai. Admin PIN dalein:") !== ADMIN_PIN) return;
+      if (!canManageRoom(rm)) {
+        return alert("🚫 Sirf Poster, Professor ya Super Admin hi is room ko delete kar sakte hain.");
       }
-      openCampusDB(db => {
-        const tx = db.transaction("rooms", "readwrite");
-        tx.objectStore("rooms").delete(id);
-        tx.oncomplete = () => loadRooms();
-      });
+      if (!confirm("Kya aap is Room / PG listing ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+      try {
+        if (activeRoomChatId === id) closeRoomChat();
+        await deleteDoc(doc(db, "rooms", id));
+      } catch (err) {
+        console.error("Delete room error:", err);
+        alert("Delete fail ho gaya: " + formatErrMsg(err));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
 
     function renderRooms() {
       const list = document.getElementById("roomsList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
       const q = (document.getElementById("roomSearch").value || "").trim().toLowerCase();
-      const items = allRooms.filter(rm =>
-        (currentType === "All" || rm.type === currentType) &&
-        (!q || (rm.title + " " + rm.loc + " " + rm.desc + " " + rm.type).toLowerCase().includes(q))
-      );
+      const items = allRooms.filter(rm => {
+        if (currentType !== "All" && rm.type !== currentType) return false;
+        if (!q) return true;
+        const hay = `${rm.title || ""} ${rm.loc || ""} ${rm.desc || ""} ${rm.type || ""} ${rm.ownerName || ""} ${rm.rent ?? ""}`.toLowerCase();
+        return hay.includes(q);
+      });
 
       if (!items.length) {
-        list.innerHTML = '<div class="empty-msg">Abhi koi Room ya PG post nahi hua hai.<br>Upar <b>+ Post Room</b> tap karke 5 photos tak ke saath post karein.</div>';
+        list.innerHTML = '<div class="empty-msg">Abhi koi Room ya PG post nahi hua hai.<br>Upar <b>+ Post Room</b> tap karke 5 photos tak ke saath live post karein.</div>';
         return;
       }
 
       list.innerHTML = items.map(rm => {
-        const photos = Array.isArray(rm.photos) ? rm.photos : [];
+        const rid = esc(rm.id);
+        const rentVal = rm.rent ?? 0;
+        const photos = (Array.isArray(rm.photos) ? rm.photos : []).filter(p => SAFE_IMG_REGEX.test(String(p)));
         const msgCount = Array.isArray(rm.messages) ? rm.messages.length : 0;
-        const isOwner = rm.ownerId === student.id;
+        const canManage = canManageRoom(rm);
+
         return `
           <div class="item-card">
             <div class="item-top">
-              <span class="tag-blue">🏠 ${esc(rm.type)}</span>
-              ${rm.booked ? '<span class="tag-sold">BOOKED</span>' : `<span class="price-pill">₹${esc(rm.rent)}/mo</span>`}
+              <span class="tag-blue">🏠 ${esc(rm.type || "Room")}</span>
+              ${rm.booked ? '<span class="tag-sold">BOOKED</span>' : `<span class="price-pill">₹${esc(rentVal)}/mo</span>`}
             </div>
             ${photos.length ? `
-              <div class="prod-hero-wrap" onclick="openRoomGallery(${rm.id}, 0)">
-                <img src="${photos[0]}" alt="${esc(rm.title)}">
+              <div class="prod-hero-wrap" onclick="openRoomGallery('${rid}', 0)">
+                <img src="${esc(photos[0])}" alt="${esc(rm.title || "Room")}">
                 <span class="prod-photo-badge">📷 ${photos.length} Photo${photos.length > 1 ? 's' : ''} • Tap to Zoom</span>
               </div>` : ""}
             ${photos.length > 1 ? `
               <div class="prod-thumb-strip">
-                ${photos.map((p, idx) => `<img src="${p}" class="prod-mini-img" onclick="openRoomGallery(${rm.id}, ${idx})" alt="Room ${idx + 1}">`).join("")}
+                ${photos.map((p, idx) => `<img src="${esc(p)}" class="prod-mini-img" onclick="openRoomGallery('${rid}', ${idx})" alt="Room ${idx + 1}">`).join("")}
               </div>` : ""}
-            <h4 style="font-size:15px; margin-bottom:3px;">${esc(rm.title)}</h4>
-            <p style="font-size:11.5px; color:#7dd3fc; margin-bottom:5px;">📍 ${esc(rm.loc)}</p>
-            <p style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">${esc(rm.desc)}</p>
-            <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">👤 Posted by: <b>${esc(rm.ownerName)}</b> • ${esc(rm.createdAt)}</p>
+            <h4 style="font-size:15px; margin-bottom:3px;">${esc(rm.title || "Room / PG")}</h4>
+            <p style="font-size:11.5px; color:#7dd3fc; margin-bottom:5px;">📍 ${esc(rm.loc || "Near KMCLU Campus")}</p>
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">${esc(rm.desc || "")}</p>
+            <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">👤 Posted by: <b>${esc(rm.ownerName || "KMCLU Student")}</b> • ${esc(rm.createdAt || "")}</p>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <button class="green-btn" onclick="openRoomChat(${rm.id})">💬 App me Chat (${msgCount})</button>
-              ${isOwner ? `<button class="admin-pill" onclick="toggleBooked(${rm.id})">${rm.booked ? 'Available' : '✅ Booked'}</button>` : ""}
-              <button class="red-btn" onclick="deleteRoom(${rm.id})">Delete</button>
+              <button type="button" class="green-btn" onclick="openRoomChat('${rid}')">💬 App me Chat (${msgCount})</button>
+              ${canManage ? `<button type="button" class="admin-pill" onclick="toggleBooked('${rid}', this)">${rm.booked ? 'Available' : '✅ Booked'}</button>` : ""}
+              ${canManage ? `<button type="button" class="red-btn" onclick="deleteRoom('${rid}', this)">Delete</button>` : ""}
             </div>
           </div>`;
       }).join("");
@@ -231,9 +423,10 @@
       activeRoomChatId = id;
       document.getElementById("roomsMainView").style.display = "none";
       document.getElementById("roomChatView").style.display = "block";
-      document.getElementById("rmChatTitle").innerText = rm.title + " — ₹" + rm.rent + "/mo";
-      document.getElementById("rmChatMeta").innerText = `📍 ${rm.loc} • Posted by ${rm.ownerName}`;
+      document.getElementById("rmChatTitle").innerText = (rm.title || "Room") + " — ₹" + (rm.rent ?? 0) + "/mo" + (rm.booked ? " (BOOKED)" : "");
+      document.getElementById("rmChatMeta").innerText = `📍 ${rm.loc || "Near KMCLU Campus"} • Posted by ${rm.ownerName || "KMCLU Student"}`;
       renderRoomChatLog();
+      window.scrollTo(0, 0);
       document.getElementById("rmChatInput").focus();
     }
 
@@ -246,49 +439,125 @@
     function renderRoomChatLog() {
       const log = document.getElementById("rmChatLog");
       const rm = allRooms.find(x => x.id === activeRoomChatId);
-      if (!rm) return;
-      const msgs = Array.isArray(rm.messages) ? rm.messages : [];
-      if (!msgs.length) {
-        log.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:12px; padding:18px;">Room ke baare me directly yahan message bhejein.</p>';
+      if (!rm) {
+        if (activeRoomChatId) {
+          closeRoomChat();
+          alert("Ye Room / PG listing delete kar di gayi hai.");
+        }
         return;
       }
-      log.innerHTML = msgs.map(m => `
-        <div class="chat-bubble ${m.senderId === student.id ? 'me' : 'other'}">
-          <span class="chat-meta">${esc(m.senderName)} • ${esc(m.time)}</span>
-          ${esc(m.text)}
-        </div>`).join("");
+
+      document.getElementById("rmChatTitle").innerText = (rm.title || "Room") + " — ₹" + (rm.rent ?? 0) + "/mo" + (rm.booked ? " (BOOKED)" : "");
+      const msgs = Array.isArray(rm.messages) ? rm.messages : [];
+      if (!msgs.length) {
+        log.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:12px; padding:18px;">Room ke baare me directly yahan live message bhejein.</p>';
+        return;
+      }
+
+      const myUid = live.user ? live.user.uid : "";
+      log.innerHTML = msgs.map(m => {
+        const isMe = Boolean(myUid && m.senderUid === myUid);
+        return `
+          <div class="chat-bubble ${isMe ? 'me' : 'other'}">
+            <span class="chat-meta">${esc(m.senderName || "Student")} • ${esc(m.time || "")}</span>
+            ${esc(m.text)}
+          </div>`;
+      }).join("");
       log.scrollTop = log.scrollHeight;
     }
 
-    function sendQuickRoom(t) { document.getElementById("rmChatInput").value = t; sendRoomChatMsg(); }
-
-    function sendRoomChatMsg() {
-      const inp = document.getElementById("rmChatInput");
-      const text = inp.value.trim();
-      if (!text || !activeRoomChatId) return;
-      const rm = allRooms.find(x => x.id === activeRoomChatId);
-      if (!rm) return;
-      if (!Array.isArray(rm.messages)) rm.messages = [];
-      rm.messages.push({
-        id: Date.now(), senderId: student.id, senderName: student.name,
-        text, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      inp.value = "";
-      openCampusDB(db => {
-        const tx = db.transaction("rooms", "readwrite");
-        tx.objectStore("rooms").put(rm);
-        tx.oncomplete = () => loadRooms();
-      });
+    function sendQuickRoom(t) {
+      if (!requireLogin("Chat message bhejne")) return;
+      document.getElementById("rmChatInput").value = t;
+      sendRoomChatMsg();
     }
 
-    loadRooms();
+    async function sendRoomChatMsg() {
+      if (sendingChat || !activeRoomChatId) return;
+      if (!requireLogin("Chat message bhejne")) return;
+
+      const inp = document.getElementById("rmChatInput");
+      const btn = document.getElementById("rmChatSendBtn");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const rm = allRooms.find(x => x.id === activeRoomChatId);
+      if (!rm) return;
+
+      sendingChat = true;
+      inp.value = "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "...";
+      }
+
+      try {
+        const me = getActiveUser();
+        const msgObj = {
+          id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          senderUid: me.uid,
+          senderName: me.name,
+          text,
+          time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+        };
+
+        await updateDoc(doc(db, "rooms", activeRoomChatId), {
+          messages: arrayUnion(msgObj)
+        });
+      } catch (err) {
+        console.error("Room chat error:", err);
+        if (!inp.value) inp.value = text;
+        if (String(err.message || "").toLowerCase().includes("maximum allowed size")) {
+          alert("Is room ki chat limit full ho gayi hai.");
+        } else {
+          alert("Message send nahi ho paya: " + formatErrMsg(err));
+        }
+      } finally {
+        sendingChat = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Send";
+        }
+      }
+    }
+
+    // HTML onclick/oninput handlers ke liye global export
+    window.toggleRoomForm = toggleRoomForm;
+    window.filterRoomType = filterRoomType;
+    window.publishRoom = publishRoom;
+    window.renderRooms = renderRooms;
+    window.openRoomGallery = openRoomGallery;
+    window.toggleBooked = toggleBooked;
+    window.deleteRoom = deleteRoom;
+    window.openRoomChat = openRoomChat;
+    window.closeRoomChat = closeRoomChat;
+    window.sendQuickRoom = sendQuickRoom;
+    window.sendRoomChatMsg = sendRoomChatMsg;
+
+    // Real-time Firestore listener
+    const qRooms = query(collection(db, "rooms"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qRooms,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allRooms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderRooms();
+        if (activeRoomChatId) renderRoomChatLog();
+      },
+      (err) => {
+        console.error("Rooms live error:", err);
+        loadError = "Live Rooms load nahi ho paye. Firebase Firestore Rules mein <b>rooms</b> allow karein.";
+        renderRooms();
+      }
+    );
+
+    window.addEventListener("kmclu:live-update", () => {
+      updateLoginHint();
+      renderRooms();
+      if (activeRoomChatId) renderRoomChatLog();
+    });
+    updateLoginHint();
   </script>
- 
-</body><script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
+</body>
 </html>
