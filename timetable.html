@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KMCLU Connect — Timetable & Exams</title>
+  <title>KMCLU Connect — Timetable &amp; Exams</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -43,11 +43,10 @@
       width: 100%;
       max-width: 460px;
       min-height: 100vh;
-      padding: 16px 15px 120px;
+      padding: 16px 15px 32px;
       position: relative;
     }
 
-    /* Header & Back Arrow Button */
     .header {
       display: flex;
       align-items: center;
@@ -90,7 +89,7 @@
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
       display: flex; align-items: center; gap: 5px;
     }
-    /* Segmented Tabs */
+
     .tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       padding: 5px; border-radius: 16px;
@@ -111,31 +110,21 @@
       box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
     }
 
-    /* Admin / CR Lock Strip */
     .admin-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 13px; border-radius: 14px; margin-bottom: 13px;
-      background: rgba(251, 191, 36, 0.10);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      backdrop-filter: blur(12px);
-      font-size: 11.5px; color: var(--gold-soft); font-weight: 600;
-    }
-    .admin-strip.unlocked {
       background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      backdrop-filter: blur(12px);
+      font-size: 11.5px; color: #a7f3d0; font-weight: 600;
     }
     .lock-pill {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(251, 191, 36, 0.55);
-      background: rgba(251, 191, 36, 0.18); color: var(--gold-soft);
-      font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
-    .lock-pill.unlocked {
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      border-color: transparent; color: #fff;
+      padding: 6px 12px; border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
     }
 
-    /* Class Selector Glass Panel */
     .class-panel {
       padding: 13px; border-radius: 18px; margin-bottom: 13px;
       background: linear-gradient(145deg, rgba(99, 102, 241, 0.14), rgba(6, 182, 212, 0.08));
@@ -177,7 +166,6 @@
     }
     .saved-badge.show { display: flex; }
 
-    /* Search Bar */
     .search-box { position: relative; margin-bottom: 12px; }
     .search-box input {
       width: 100%; padding: 11px 14px 11px 38px; border-radius: 14px;
@@ -191,7 +179,6 @@
       font-size: 14px; opacity: 0.8;
     }
 
-    /* Filter Chips */
     .filters {
       display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
       margin-bottom: 14px; scrollbar-width: none;
@@ -208,7 +195,6 @@
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
     }
 
-    /* Quick Upload Glass Bar */
     .upload-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       padding: 13px 14px; border-radius: 19px; margin-bottom: 16px;
@@ -235,7 +221,6 @@
     .btn-photo { background: linear-gradient(135deg, #9333ea, #ec4899); box-shadow: 0 4px 14px rgba(147,51,234,0.35); }
     .btn-pdf { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
 
-    /* Cards List */
     .result-meta {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 11.5px; color: var(--muted); margin: 0 2px 10px;
@@ -311,7 +296,7 @@
       color: #fff; font-size: 15px; cursor: pointer; display: grid; place-items: center;
     }
     .act-icon.del { border-color: rgba(239,68,68,0.45); color: #fca5a5; background: rgba(239,68,68,0.12); }
-    /* Full-Screen Viewer Modal */
+
     .modal {
       position: fixed; inset: 0; background: rgba(4, 9, 24, 0.94);
       backdrop-filter: blur(12px); z-index: 990;
@@ -328,12 +313,12 @@
       flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
       border-radius: 15px; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.03); padding: 10px;
+      display: flex; align-items: center; justify-content: center;
     }
     .modal-stage img { display: block; margin: 0 auto; width: 100%; max-width: none; height: auto; border-radius: 10px; }
     .modal-stage iframe { width: 100%; height: 100%; border: none; border-radius: 11px; background: #fff; min-height: 60vh; }
     .zoom-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 11px; }
 
-    /* Class Upload Bottom Sheet Modal */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
       backdrop-filter: blur(8px); z-index: 995;
@@ -367,48 +352,6 @@
     }
     .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Admin / CR PIN Lock Modal */
-    .pin-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
-      backdrop-filter: blur(10px); z-index: 1050;
-      display: none; align-items: center; justify-content: center; padding: 18px;
-    }
-    .pin-backdrop.open { display: flex; }
-    .pin-card {
-      width: 100%; max-width: 340px; border-radius: 22px; padding: 20px 18px;
-      background: linear-gradient(180deg, #16244c 0%, #0b132b 100%);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
-      text-align: center;
-    }
-    .pin-card h2 { font-size: 17px; color: var(--gold-soft); font-weight: 800; margin-top: 6px; }
-    .pin-card p { font-size: 12px; color: #cbd5e1; margin: 5px 0 14px; }
-    .pin-input-wrap { position: relative; margin-bottom: 8px; }
-    .pin-input {
-      width: 100%; padding: 12px 42px 12px 14px; border-radius: 13px;
-      background: rgba(7, 13, 31, 0.9); border: 1px solid rgba(255,255,255,0.22);
-      color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 6px;
-      text-align: center; outline: none;
-    }
-    .pin-input:focus { border-color: var(--gold); }
-    .pin-eye {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; font-size: 17px; cursor: pointer; color: #cbd5e1;
-    }
-    .pin-error { font-size: 11.5px; color: #fca5a5; min-height: 16px; margin-bottom: 10px; font-weight: 600; }
-    .pin-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .pin-cancel {
-      padding: 11px; border-radius: 12px; border: 1px solid var(--glass-border);
-      background: rgba(255,255,255,0.07); color: #e2e8f0; font-weight: 700; cursor: pointer;
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-7px); }
-      40%, 80% { transform: translateX(7px); }
-    }
-    .pin-card.shake { animation: shake 0.32s ease; }
-
-    /* Empty State */
     .empty-card {
       text-align: center; padding: 30px 18px; border-radius: 20px;
       background: var(--glass); border: 1px dashed var(--glass-border);
@@ -416,40 +359,6 @@
     .empty-card p { font-size: 14px; font-weight: 700; margin-top: 8px; }
     .empty-card small { font-size: 12px; color: var(--muted); display: block; margin: 6px 0 15px; line-height: 1.45; }
 
-    /* Floating Ask AI + Bottom Nav */
-    .ask-ai-fab {
-      position: fixed; right: max(16px, calc(50% - 214px)); bottom: 84px;
-      width: 56px; height: 56px; border-radius: 50%;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border: 2px solid var(--gold);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.55);
-      color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      z-index: 40;
-    }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 460px; height: 68px;
-      background: rgba(8, 15, 36, 0.94); backdrop-filter: blur(18px);
-      border-top: 1px solid var(--glass-border);
-      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      z-index: 50; padding: 0 6px;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--muted); font-size: 10.5px; font-weight: 600;
-      background: none; border: none; cursor: pointer;
-    }
-    .nav-item.active { color: var(--gold); }
-    .nav-plus-wrap { display: flex; flex-direction: column; align-items: center; }
-    .nav-plus {
-      width: 50px; height: 50px; border-radius: 50%; margin-top: -26px;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 2px solid var(--gold); color: var(--gold);
-      font-size: 25px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.45);
-      display: grid; place-items: center;
-    }
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: rgba(16, 185, 129, 0.96); color: #fff; padding: 9px 18px;
@@ -460,11 +369,11 @@
     .toast.error { background: rgba(220, 38, 38, 0.96); }
   </style>
 </head>
+ 
 <body>
   <div class="app-shell">
     <div id="toast" class="toast"></div>
 
-    <!-- Top Header with Crisp SVG Back Arrow -->
     <header class="header">
       <div class="header-left">
         <button class="back-btn" type="button" onclick="goBack()" aria-label="Go Back" title="Back to Dashboard">
@@ -474,26 +383,23 @@
           </svg>
         </button>
         <div class="title-wrap">
-          <h1>Timetable & Exams</h1>
-          <p>Class-wise Routine & Datesheet (PDF / Photo)</p>
+          <h1>Timetable &amp; Exams</h1>
+          <p>Class-wise Routine &amp; Datesheet (PDF / Photo)</p>
         </div>
       </div>
       <button class="upload-top-btn" type="button" onclick="openUploadModal('any')">＋ Upload</button>
     </header>
 
-    <!-- Segmented Tabs -->
     <div class="tabs">
       <button class="tab-btn active" type="button" data-tab="official" onclick="switchTab('official')">✓ Official Datesheet</button>
       <button class="tab-btn" type="button" data-tab="my" onclick="switchTab('my')">My Timetable</button>
     </div>
 
-    <!-- Admin / CR Lock Status Strip -->
     <div id="adminStrip" class="admin-strip">
-      <span id="adminStripText">🔒 Official upload sirf Admin / CR ke liye unlocked hai</span>
-      <button id="adminToggleBtn" class="lock-pill" type="button" onclick="toggleAdminLock()">Unlock</button>
+      <span id="adminStripText">✅ Admin / Professor Live Mode Active</span>
+      <button id="adminToggleBtn" class="lock-pill" type="button" onclick="toggleAdminLock()">📤 Upload Official</button>
     </div>
 
-    <!-- Class-Wise Selector Panel -->
     <section class="class-panel">
       <div class="class-panel-head">
         <span class="class-panel-title">🎓 Select Your Class</span>
@@ -523,26 +429,23 @@
       <div id="savedClassBadge" class="saved-badge"></div>
     </section>
 
-    <!-- Search Bar -->
     <div class="search-box">
       <span>🔍</span>
       <input type="text" id="searchInput" placeholder="Search class, subject, routine, datesheet..." />
     </div>
 
-    <!-- Category Filter Chips -->
     <div class="filters">
       <button class="chip active" type="button" data-cat="all" onclick="setCategory('all', this)">All Types</button>
       <button class="chip" type="button" data-cat="routine" onclick="setCategory('routine', this)">Class Routine</button>
       <button class="chip" type="button" data-cat="exam" onclick="setCategory('exam', this)">Exam Datesheet</button>
     </div>
 
-    <!-- Quick Upload Bar -->
     <section class="upload-bar">
       <div class="upload-info">
         <div class="upload-icon">📤</div>
         <div>
           <h3>Add Class Timetable</h3>
-          <p>Choose class & upload Photo / PDF</p>
+          <p>Choose class &amp; upload Photo / PDF</p>
         </div>
       </div>
       <div class="upload-actions">
@@ -550,14 +453,13 @@
         <button class="mini-btn btn-pdf" type="button" onclick="openUploadModal('pdf')">📄 PDF</button>
       </div>
     </section>
-    <!-- Count & Cards Container -->
+
     <div class="result-meta">
-      <span id="resultCount">0 Schedules Found</span>
+      <span id="resultCount">Syncing Live...</span>
       <span id="activeClassLabel">All Classes</span>
     </div>
     <main id="cardsList" class="cards-list"></main>
 
-    <!-- Full-Screen Viewer & Zoom Modal -->
     <div id="viewerModal" class="modal">
       <div class="modal-head">
         <h3 id="modalTitle">Timetable Preview</h3>
@@ -575,7 +477,6 @@
       </div>
     </div>
 
-    <!-- Class-Wise Upload Bottom Sheet -->
     <div id="uploadModal" class="sheet-backdrop" onclick="handleBackdropClose(event)">
       <div class="sheet">
         <div class="sheet-head">
@@ -585,7 +486,7 @@
         <form id="uploadForm">
           <div class="form-row">
             <label for="upTitle">Title (Naam)</label>
-            <input id="upTitle" class="glass-input" type="text" placeholder="e.g. BCA Sem 1 Sec A Weekly Routine" required maxlength="80" />
+            <input id="upTitle" class="glass-input" type="text" placeholder="e.g. B.Tech Sem 1 Sec A Weekly Routine" required maxlength="80" />
           </div>
           <div class="form-grid">
             <div class="form-row">
@@ -615,7 +516,7 @@
               <label for="upTab">Save In</label>
               <select id="upTab" class="glass-select">
                 <option value="my">My Timetable</option>
-                <option value="official">Official (Admin / CR)</option>
+                <option value="official">Official (Admin / Prof)</option>
               </select>
               <small id="upTabHint" style="font-size:10px;color:#fcd34d;margin-top:2px;"></small>
             </div>
@@ -626,62 +527,20 @@
           </div>
           <div class="file-drop" onclick="document.getElementById('upFileInput').click()">
             <p id="fileDropLabel">📁 Tap to select Photo or PDF</p>
-            <small id="fileDropSub">JPG, PNG, WEBP ya PDF (Max 15 MB)</small>
+            <small id="fileDropSub">JPG, PNG, WEBP ya PDF</small>
           </div>
           <input id="upFileInput" type="file" accept="image/*,application/pdf" hidden />
+          <div class="form-row" id="pdfLinkRow" style="display:none;">
+            <label for="upPdfLink">Ya Badi Official PDF ka Link (Optional — Google Drive Link)</label>
+            <input id="upPdfLink" class="glass-input" type="url" placeholder="https://drive.google.com/file/d/.../view" />
+            <small style="font-size:10px;color:#94a3b8;margin-top:2px;">Official direct PDF max 550 KB tak; badi PDF ke liye Drive link (Anyone with link) paste karein.</small>
+          </div>
           <button id="uploadSubmitBtn" class="submit-btn" type="submit">Save Timetable</button>
         </form>
       </div>
     </div>
-
-    <!-- Admin / CR PIN Lock Modal -->
-    <div id="pinModal" class="pin-backdrop" onclick="handlePinBackdropClose(event)">
-      <div id="pinCard" class="pin-card">
-        <div style="font-size:30px;">🔐</div>
-        <h2>Admin / CR Lock</h2>
-        <p>Official timetable upload, pin ya delete karne ke liye PIN daalein.</p>
-        <form id="pinForm">
-          <div class="pin-input-wrap">
-            <input id="adminPinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
-            <button id="pinEyeBtn" class="pin-eye" type="button" onclick="togglePinVisibility()" aria-label="Show PIN">👁</button>
-          </div>
-          <div id="pinError" class="pin-error"></div>
-          <div class="pin-btns">
-            <button type="button" class="pin-cancel" onclick="closePinModal()">Cancel</button>
-            <button type="submit" class="submit-btn">Unlock</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Floating Ask AI Button -->
-    <button class="ask-ai-fab" type="button" onclick="showToast('KMCLU AI Assistant jald khul raha hai...')">
-      <span style="font-size:17px;">🤖</span>
-      <span>Ask AI</span>
-    </button>
-
-    <!-- Bottom Navigation Bar -->
-    <nav class="bottom-nav">
-      <button class="nav-item active" type="button" onclick="goBack()">
-        <span style="font-size:18px;">🏠</span><span>Home</span>
-      </button>
-      <button class="nav-item" type="button" onclick="setNavActive(this, 'Buy & Sell Market')">
-        <span style="font-size:18px;">🛒</span><span>Buy & Sell</span>
-      </button>
-      <div class="nav-plus-wrap">
-        <button class="nav-plus" type="button" onclick="openUploadModal('any')" aria-label="Upload">+</button>
-        <span style="font-size:10px;color:var(--muted);margin-top:2px;">Post</span>
-      </div>
-      <button class="nav-item" type="button" onclick="setNavActive(this, 'Group Study Hub')">
-        <span style="font-size:18px;">👥</span><span>Group Study</span>
-      </button>
-      <button class="nav-item" type="button" onclick="setNavActive(this, 'Student Profile')">
-        <span style="font-size:18px;">👤</span><span>Profile</span>
-      </button>
-    </nav>
   </div>
   <script>
-    // Editable Class Map (apni university ke courses/branches yahan edit karein)
     const CLASS_MAP = {
       'B.Tech': ['CSE', 'AI & ML', 'Data Science', 'IT', 'ECE', 'ME', 'CE'],
       'BCA': ['General', 'AI & Data Science', 'Cyber Security'],
@@ -700,12 +559,18 @@
 
     const META_KEY = 'kmclu_timetables_v3';
     const MY_CLASS_KEY = 'kmclu_my_class_v3';
-  
-    const ADMIN_SESSION_KEY = 'kmclu_admin_unlocked_v3';
 
     let isAdminUnlocked = false;
-    try { isAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) {}
-    let pendingAdminAction = null;
+    let localItems = [];
+    let officialItems = [];
+    let officialLoaded = false;
+    let officialError = '';
+
+    let currentTab = 'official';
+    let currentCategory = 'all';
+    let filterState = { course: 'All', branch: 'All', sem: 'All', sec: 'All', q: '' };
+    let activeViewerItem = null;
+    let selectedUploadFile = null;
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -730,7 +595,58 @@
       return '✓ Completed';
     }
 
-    // IndexedDB Storage for Photos & PDFs (refresh ke baad bhi safe rahega)
+    function toPreviewUrl(url) {
+      const m = String(url || '').match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+      if (m && m[1]) return `https://drive.google.com/file/d/${m[1]}/preview`;
+      return url;
+    }
+
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('File read nahi ho payi.'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = String(dataUrl).split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function compressTimetableImage(file, maxDim = 1200, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Photo read error.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const memoryFiles = new Map();
     const urlCache = new Map();
 
@@ -791,49 +707,62 @@
     }
 
     async function resolveItemUrl(it) {
-      if (urlCache.has(it.fileKey)) return urlCache.get(it.fileKey);
-      const blob = await getFileBlob(it.fileKey);
-      if (!blob) return '';
-      const url = URL.createObjectURL(blob);
-      urlCache.set(it.fileKey, url);
-      return url;
+      if (it.pdfUrl) return it.pdfUrl;
+      if (it.fileData) {
+        if (it.type === 'photo') return it.fileData;
+        const cacheKey = 'cloud_' + it.id;
+        if (urlCache.has(cacheKey)) return urlCache.get(cacheKey);
+        const blob = dataURLtoBlob(it.fileData);
+        const url = URL.createObjectURL(blob);
+        urlCache.set(cacheKey, url);
+        return url;
+      }
+      if (it.fileKey) {
+        if (urlCache.has(it.fileKey)) return urlCache.get(it.fileKey);
+        const blob = await getFileBlob(it.fileKey);
+        if (!blob) return '';
+        const url = URL.createObjectURL(blob);
+        urlCache.set(it.fileKey, url);
+        return url;
+      }
+      return '';
     }
 
-    // Clean State (No Example / Dummy Data)
-    let items = [];
-    let currentTab = 'official';
-    let currentCategory = 'all';
-    let filterState = { course: 'All', branch: 'All', sem: 'All', sec: 'All', q: '' };
-    let activeViewerItem = null;
-    let zoomLevel = 1;
-    let selectedUploadFile = null;
-
-    function loadItems() {
+    function loadLocalItems() {
       try {
         const raw = localStorage.getItem(META_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            items = parsed;
+            localItems = parsed
+              .filter(x => x && x.tab === 'my')
+              .map(x => ({ ...x, id: String(x.id) }));
             return;
           }
         }
       } catch (e) {}
-      items = [];
+      localItems = [];
     }
 
-    function saveItems() {
+    function saveLocalItems() {
       try {
-        localStorage.setItem(META_KEY, JSON.stringify(items));
+        localStorage.setItem(META_KEY, JSON.stringify(localItems));
       } catch (e) {
-        showToast('Storage full! Purane items delete karein.', true);
+        showToast('Phone storage full! Purane My Timetable items delete karein.', true);
       }
+    }
+
+    function findItemById(id) {
+      const target = String(id);
+      return officialItems.find(x => String(x.id) === target)
+        || localItems.find(x => String(x.id) === target)
+        || null;
     }
 
     function getFilteredItems() {
       const q = filterState.q.trim().toLowerCase();
-      return items
-        .filter(it => it.tab === currentTab)
+      const source = currentTab === 'official' ? officialItems : localItems;
+      return source
         .filter(it => currentCategory === 'all' || it.category === currentCategory)
         .filter(it => filterState.course === 'All' || it.course === filterState.course)
         .filter(it => filterState.branch === 'All' || it.branch === filterState.branch)
@@ -844,7 +773,7 @@
           const hay = `${it.title} ${it.subtitle} ${it.course} ${it.branch} ${it.sem} ${it.sec}`.toLowerCase();
           return hay.includes(q);
         })
-        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.id - a.id);
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (Number(b.createdAtMs || b.id) || 0) - (Number(a.createdAtMs || a.id) || 0));
     }
 
     function describeActiveClass() {
@@ -858,26 +787,40 @@
 
     async function renderCards() {
       const list = document.getElementById('cardsList');
-      const filtered = getFilteredItems();
       const classLabel = describeActiveClass();
-
-      document.getElementById('resultCount').textContent = `${filtered.length} Schedule${filtered.length === 1 ? '' : 's'} Found`;
       document.getElementById('activeClassLabel').textContent = classLabel;
+
+      if (currentTab === 'official' && !officialLoaded) {
+        document.getElementById('resultCount').textContent = 'Syncing Live...';
+        list.innerHTML = `<div class="empty-card"><div style="font-size:30px;">⏳</div><p>Live Official Timetables load ho rahe hain...</p></div>`;
+        return;
+      }
+
+      if (currentTab === 'official' && officialError) {
+        document.getElementById('resultCount').textContent = 'Sync Error';
+        list.innerHTML = `<div class="empty-card"><div style="font-size:30px;">⚠️</div><p>Live Timetable load nahi ho paya</p><small>${escapeHtml(officialError)}</small></div>`;
+        return;
+      }
+
+      const filtered = getFilteredItems();
+      document.getElementById('resultCount').textContent = `${filtered.length} Schedule${filtered.length === 1 ? '' : 's'} Found`;
 
       if (!filtered.length) {
         const emptyHint = currentTab === 'official'
-          ? 'Admin / CR "Unlock" (PIN) se official timetable upload kar sakte hain, ya student "My Timetable" mein apna routine add karein.'
-          : 'Apni class ka timetable Photo ya PDF format mein neeche button se upload karein.';
+          ? 'Super Admin ya Professor Official timetable upload karenge toh sabhi students ko live dikhega. Personal routine ke liye "My Timetable" tab use karein.'
+          : 'Apni class ka personal timetable Photo ya PDF format mein neeche button se upload karein.';
+        const showBtn = currentTab === 'my' || canManageOfficialTimetable();
         list.innerHTML = `<div class="empty-card">
           <div style="font-size:34px;">📅</div>
           <p>${escapeHtml(classLabel)} mein abhi koi timetable nahi hai</p>
           <small>${emptyHint}</small>
-          <button class="mini-btn btn-pdf" type="button" onclick="openUploadModal('any')">＋ Upload Timetable</button>
+          ${showBtn ? `<button class="mini-btn btn-pdf" type="button" onclick="openUploadModal('any')">＋ Upload Timetable</button>` : ''}
         </div>`;
         return;
       }
 
       list.innerHTML = filtered.map(it => {
+        const sid = escapeHtml(String(it.id));
         const canManage = it.tab === 'my' || isAdminUnlocked;
         const countdown = getCountdownLabel(it.examDate);
         const badgeText = it.type === 'pdf'
@@ -888,7 +831,7 @@
           : 'linear-gradient(180deg,#8b5cf6,#06b6d4)';
         const thumbHtml = it.type === 'pdf'
           ? `<div class="thumb-pdf"><span style="font-size:22px;">📄</span><span>PDF</span></div>`
-          : `<img data-thumb-id="${it.id}" alt="${escapeHtml(it.title)}" src="" />`;
+          : `<img data-thumb-id="${sid}" alt="${escapeHtml(it.title)}"${it.fileData ? ` src="${escapeHtml(it.fileData)}"` : ''} />`;
 
         return `<article class="tt-card" style="--accent:${accent}">
           <div class="card-top">
@@ -899,8 +842,8 @@
             <div class="top-right-tools">
               ${countdown ? `<span class="countdown-pill">${escapeHtml(countdown)}</span>` : ''}
               ${canManage
-                ? `<button class="pin-icon-btn ${it.pinned ? 'pinned' : ''}" type="button" onclick="togglePin(${Number(it.id)})" title="${it.pinned ? 'Unpin' : 'Pin to Top'}">📌</button>`
-                : (it.pinned ? `<span class="pin-icon-btn pinned" title="Pinned by Admin/CR">📌</span>` : '')}
+                ? `<button class="pin-icon-btn ${it.pinned ? 'pinned' : ''}" type="button" onclick="togglePin('${sid}')" title="${it.pinned ? 'Unpin' : 'Pin to Top'}">📌</button>`
+                : (it.pinned ? `<span class="pin-icon-btn pinned" title="Pinned Official">📌</span>` : '')}
             </div>
           </div>
           <div class="card-body">
@@ -908,33 +851,32 @@
               <h2>${escapeHtml(it.title)}</h2>
               <p>${escapeHtml(it.subtitle)}</p>
             </div>
-            <div class="thumb" onclick="openViewer(${Number(it.id)})">
+            <div class="thumb" onclick="openViewer('${sid}')">
               ${thumbHtml}
               <div class="thumb-zoom">🔍</div>
             </div>
           </div>
           <div class="card-actions">
-            <button class="act-btn ${it.type === 'pdf' ? 'act-blue' : 'act-purple'}" type="button" onclick="openViewer(${Number(it.id)})">
+            <button class="act-btn ${it.type === 'pdf' ? 'act-blue' : 'act-purple'}" type="button" onclick="openViewer('${sid}')">
               🔍 ${it.type === 'pdf' ? 'View PDF' : 'Full Zoom'}
             </button>
-            <button class="act-btn act-green" type="button" onclick="downloadItem(${Number(it.id)})">⬇ Download</button>
-            <button class="act-icon" type="button" onclick="shareItem(${Number(it.id)})" title="Share">⤴</button>
-            ${canManage ? `<button class="act-icon del" type="button" onclick="deleteItem(${Number(it.id)})" title="Delete">🗑</button>` : ''}
+            <button class="act-btn act-green" type="button" onclick="downloadItem('${sid}')">⬇ Download</button>
+            <button class="act-icon" type="button" onclick="shareItem('${sid}')" title="Share">⤴</button>
+            ${canManage ? `<button class="act-icon del" type="button" onclick="deleteItem('${sid}')" title="Delete">🗑</button>` : ''}
           </div>
         </article>`;
       }).join('');
 
-      for (const it of filtered) {
-        if (it.type === 'photo') {
-          const img = list.querySelector(`img[data-thumb-id="${it.id}"]`);
-          if (img) {
-            const url = await resolveItemUrl(it);
-            if (url) img.src = url;
-          }
+      const thumbImgs = list.querySelectorAll('img[data-thumb-id]');
+      for (const img of thumbImgs) {
+        if (img.getAttribute('src')) continue;
+        const it = findItemById(img.getAttribute('data-thumb-id'));
+        if (it && it.type === 'photo') {
+          const url = await resolveItemUrl(it);
+          if (url) img.src = url;
         }
       }
     }
-    // Dropdown Helpers
     function fillSelect(el, options, includeAllLabel) {
       el.innerHTML = '';
       if (includeAllLabel) {
@@ -1025,25 +967,90 @@
       renderCards();
     }
 
-    // Upload Bottom Sheet Logic
+    function canManageOfficialTimetable() {
+      const live = window.KMCLU_LIVE;
+      return Boolean(
+        live && (
+          live.isSuperAdmin ||
+          (live.isProfessor && (!live.settings || live.settings.professorPostingEnabled !== false))
+        )
+      );
+    }
+
+    function syncTimetableAdminRole() {
+      isAdminUnlocked = canManageOfficialTimetable();
+      updateAdminUI();
+      updateUpTabHint();
+      renderCards();
+    }
+
+    function updateAdminUI() {
+      const strip = document.getElementById('adminStrip');
+      const allowed = canManageOfficialTimetable();
+      isAdminUnlocked = allowed;
+      if (!strip) return;
+      strip.style.display = (allowed && currentTab === 'official') ? 'flex' : 'none';
+    }
+
+    function updateUpTabHint() {
+      const hint = document.getElementById('upTabHint');
+      const linkRow = document.getElementById('pdfLinkRow');
+      const val = document.getElementById('upTab')?.value;
+      const isOff = val === 'official';
+
+      if (linkRow) linkRow.style.display = isOff ? 'flex' : 'none';
+      if (!isOff) {
+        const linkInp = document.getElementById('upPdfLink');
+        if (linkInp) linkInp.value = '';
+      }
+
+      if (!selectedUploadFile) {
+        const sub = document.getElementById('fileDropSub');
+        if (sub) {
+          sub.textContent = isOff
+            ? 'Live Official: Photo (auto-compress) ya PDF (max 550 KB)'
+            : 'Personal Phone Save: JPG, PNG, WEBP ya PDF (Max 15 MB)';
+        }
+      }
+
+      if (!hint) return;
+      if (canManageOfficialTimetable()) {
+        hint.textContent = isOff ? '✓ Sabhi students ko live dikhega' : '✓ Sirf aapke phone mein save hoga';
+        hint.style.color = '#6ee7b7';
+      } else {
+        hint.textContent = 'Official upload sirf Super Admin / Professor ke liye hai';
+        hint.style.color = '#fcd34d';
+      }
+    }
+
+    function toggleAdminLock() {
+      if (!canManageOfficialTimetable()) {
+        showToast('🚫 Sirf Super Admin ya Professor hi official timetable upload kar sakte hain.', true);
+        return;
+      }
+      openUploadModal('any');
+      const upTab = document.getElementById('upTab');
+      if (upTab) upTab.value = 'official';
+      updateUpTabHint();
+    }
+
     function openUploadModal(preferredType) {
       selectedUploadFile = null;
       document.getElementById('uploadForm').reset();
       const fileInput = document.getElementById('upFileInput');
       fileInput.value = '';
       document.getElementById('fileDropLabel').textContent = '📁 Tap to select Photo or PDF';
-      document.getElementById('fileDropSub').textContent = 'JPG, PNG, WEBP ya PDF (Max 15 MB)';
 
       if (preferredType === 'photo') fileInput.accept = 'image/*';
       else if (preferredType === 'pdf') fileInput.accept = 'application/pdf';
       else fileInput.accept = 'image/*,application/pdf';
 
-      const defaultCourse = filterState.course !== 'All' ? filterState.course : 'BCA';
+      const defaultCourse = filterState.course !== 'All' ? filterState.course : 'B.Tech';
       document.getElementById('upCourse').value = defaultCourse;
       syncUploadBranchOptions(filterState.branch !== 'All' ? filterState.branch : null);
       document.getElementById('upSem').value = filterState.sem !== 'All' ? filterState.sem : 'Sem 1';
       document.getElementById('upSec').value = filterState.sec !== 'All' ? filterState.sec : 'Sec A';
-      document.getElementById('upTab').value = (currentTab === 'official' && isAdminUnlocked) ? 'official' : 'my';
+      document.getElementById('upTab').value = (currentTab === 'official' && canManageOfficialTimetable()) ? 'official' : 'my';
       document.getElementById('upCategory').value = currentCategory === 'exam' ? 'exam' : 'routine';
       updateUpTabHint();
       toggleExamDateRow();
@@ -1098,73 +1105,135 @@
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const chosenTab = document.getElementById('upTab').value;
-      if (chosenTab === 'official' && !isAdminUnlocked) {
-        requestAdminUnlock(() => {
-          document.getElementById('upTab').value = 'official';
-          updateUpTabHint();
-          showToast('Unlock ho gaya! Ab Save Timetable dabayein.');
-        });
+      const pdfLinkEl = document.getElementById('upPdfLink');
+      const pdfUrl = pdfLinkEl ? pdfLinkEl.value.trim() : '';
+
+      if (chosenTab === 'official' && !canManageOfficialTimetable()) {
+        showToast('🚫 Sirf Super Admin ya Professor hi Official timetable upload kar sakte hain.', true);
         return;
       }
-      if (!selectedUploadFile) {
-        showToast('Pehle Photo ya PDF file select karein!', true);
+      if (!selectedUploadFile && !(chosenTab === 'official' && pdfUrl)) {
+        showToast('Pehle Photo / PDF file select karein ya PDF link dalein!', true);
+        return;
+      }
+      if (chosenTab === 'official' && pdfUrl && !/^https?:\/\//i.test(pdfUrl)) {
+        showToast('PDF link https:// se shuru hona chahiye.', true);
         return;
       }
 
       const btn = document.getElementById('uploadSubmitBtn');
       btn.disabled = true;
-      btn.textContent = 'Saving...';
+      btn.textContent = chosenTab === 'official' ? 'Publishing Live...' : 'Saving...';
 
       try {
-        const id = Date.now();
-        const fileKey = `file_${id}`;
-        await saveFileBlob(fileKey, selectedUploadFile.file);
-
         const course = document.getElementById('upCourse').value;
         const branch = document.getElementById('upBranch').value;
         const sem = document.getElementById('upSem').value;
         const sec = document.getElementById('upSec').value;
-        const tab = chosenTab;
         const category = document.getElementById('upCategory').value;
         const title = document.getElementById('upTitle').value.trim();
         const examDate = category === 'exam' ? document.getElementById('upExamDate').value : '';
-        const kb = Math.max(1, Math.round(selectedUploadFile.file.size / 1024));
 
-        items.unshift({
-          id, tab, category, type: selectedUploadFile.type, pinned: true,
-          course, branch, sem, sec, title,
-          subtitle: `${tab === 'official' ? 'Admin / CR Upload' : 'Saved from Phone'} • ${kb} KB`,
-          examDate, fileKey,
-          fileExt: selectedUploadFile.type === 'pdf' ? 'pdf' : (selectedUploadFile.file.name.split('.').pop() || 'png')
-        });
-        saveItems();
+        if (chosenTab === 'official') {
+          if (!window.KMCLU_TT_CLOUD) {
+            throw new Error('Firebase connect ho raha hai, 2 second baad try karein.');
+          }
 
-        currentTab = tab;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+          let fileData = '';
+          let finalType = 'pdf';
+          let fileExt = 'pdf';
+          let sizeLabel = 'Cloud Link';
+
+          if (selectedUploadFile) {
+            finalType = selectedUploadFile.type;
+            if (finalType === 'photo') {
+              fileData = await compressTimetableImage(selectedUploadFile.file, 1200, 0.72);
+              if (fileData.length > 780000) {
+                fileData = await compressTimetableImage(selectedUploadFile.file, 950, 0.60);
+              }
+              if (fileData.length > 880000) {
+                throw new Error('Photo bohot badi hai, thodi chhoti photo select karein.');
+              }
+              fileExt = 'jpg';
+              sizeLabel = `${Math.max(1, Math.round((fileData.length * 0.75) / 1024))} KB`;
+            } else {
+              if (selectedUploadFile.file.size > 550 * 1024) {
+                throw new Error('Official PDF 550 KB se badi hai. Chhoti PDF upload karein ya neeche Google Drive link paste karein.');
+              }
+              fileData = await fileToDataURL(selectedUploadFile.file);
+              fileExt = 'pdf';
+              sizeLabel = `${Math.max(1, Math.round(selectedUploadFile.file.size / 1024))} KB`;
+            }
+          }
+
+          const live = window.KMCLU_LIVE || {};
+          const uploader = (live.profile && live.profile.name) || (live.isSuperAdmin ? 'Super Admin' : 'Professor');
+
+          await window.KMCLU_TT_CLOUD.addOfficial({
+            tab: 'official',
+            category,
+            type: finalType,
+            pinned: true,
+            course,
+            branch,
+            sem,
+            sec,
+            title,
+            subtitle: `Official Live (${uploader}) • ${sizeLabel}`,
+            examDate,
+            fileData,
+            pdfUrl: selectedUploadFile ? '' : pdfUrl,
+            fileExt,
+            uploadedByUid: live.user ? live.user.uid : '',
+            uploadedByName: uploader,
+            createdAtMs: Date.now()
+          });
+        } else {
+          const id = String(Date.now());
+          const fileKey = `file_${id}`;
+          await saveFileBlob(fileKey, selectedUploadFile.file);
+          const kb = Math.max(1, Math.round(selectedUploadFile.file.size / 1024));
+
+          localItems.unshift({
+            id, tab: 'my', category, type: selectedUploadFile.type, pinned: true,
+            course, branch, sem, sec, title,
+            subtitle: `Saved on Phone • ${kb} KB`,
+            examDate, fileKey, createdAtMs: Date.now(),
+            fileExt: selectedUploadFile.type === 'pdf' ? 'pdf' : (selectedUploadFile.file.name.split('.').pop() || 'png')
+          });
+          saveLocalItems();
+        }
+
+        currentTab = chosenTab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === chosenTab));
         currentCategory = 'all';
         document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === 'all'));
-        filterState = { course, branch, sem, sec, q: '' };
+
+        const filterSec = sec === 'All Sec' ? 'All' : sec;
+        filterState = { course, branch, sem, sec: filterSec, q: '' };
         document.getElementById('fCourse').value = course;
         syncFilterBranchOptions(branch);
         document.getElementById('fSem').value = sem;
-        document.getElementById('fSec').value = sec;
+        document.getElementById('fSec').value = filterSec;
         document.getElementById('searchInput').value = '';
 
         closeUploadModal();
         updateAdminUI();
         renderCards();
-        showToast(`${course} ${sem} timetable save ho gaya!`);
+        showToast(chosenTab === 'official'
+          ? `✅ ${course} ${sem} Official Timetable LIVE ho gaya!`
+          : `${course} ${sem} timetable phone mein save ho gaya!`);
       } catch (err) {
-        showToast('Upload save karne mein error aaya.', true);
+        console.error('Upload error:', err);
+        showToast(err.message || 'Upload fail ho gaya.', true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Save Timetable';
       }
     });
 
-    // Full-Screen Viewer & Safe Scroll Zoom
     async function openViewer(id) {
-      const it = items.find(x => x.id === id);
+      const it = findItemById(id);
       if (!it) return;
       const url = await resolveItemUrl(it);
       if (!url) {
@@ -1172,18 +1241,18 @@
         return;
       }
       activeViewerItem = { ...it, url };
-      zoomLevel = 1;
       document.getElementById('modalTitle').textContent = it.title;
       const stage = document.getElementById('modalStage');
       const zoomCtrl = document.getElementById('zoomControls');
       const pdfCtrl = document.getElementById('pdfControls');
 
       if (it.type === 'pdf') {
-        stage.innerHTML = `<iframe src="${url}" title="${escapeHtml(it.title)}"></iframe>`;
+        const frameUrl = it.pdfUrl ? toPreviewUrl(it.pdfUrl) : url;
+        stage.innerHTML = `<iframe src="${escapeHtml(frameUrl)}" title="${escapeHtml(it.title)}"></iframe>`;
         zoomCtrl.style.display = 'none';
         pdfCtrl.style.display = 'flex';
       } else {
-        stage.innerHTML = `<img id="zoomTarget" src="${url}" alt="${escapeHtml(it.title)}" style="width:100%;" />`;
+        stage.innerHTML = `<img id="zoomTarget" src="${escapeHtml(url)}" alt="${escapeHtml(it.title)}" style="width:100%;" />`;
         zoomCtrl.style.display = 'flex';
         pdfCtrl.style.display = 'none';
       }
@@ -1196,54 +1265,75 @@
       activeViewerItem = null;
     }
 
-    function zoomImage(delta) {
-      const img = document.getElementById('zoomTarget');
-      if (!img) return;
-      zoomLevel = Math.min(3, Math.max(0.6, +(zoomLevel + delta).toFixed(2)));
-      img.style.width = `${Math.round(zoomLevel * 100)}%`;
-    }
-    function resetZoom() { zoomLevel = 1; zoomImage(0); }
     function openActivePdf() { if (activeViewerItem && activeViewerItem.url) window.open(activeViewerItem.url, '_blank'); }
     function downloadActiveItem() { if (activeViewerItem) downloadItem(activeViewerItem.id); }
 
-    // Pin, Delete, Download, Share
-    function togglePin(id) {
-      const it = items.find(x => x.id === id);
+    async function togglePin(id) {
+      const it = findItemById(id);
       if (!it) return;
-      if (it.tab === 'official' && !isAdminUnlocked) {
-        requestAdminUnlock(() => togglePin(id));
+      if (it.tab === 'official') {
+        if (!canManageOfficialTimetable()) {
+          showToast('🚫 Sirf Super Admin ya Professor hi pin change kar sakte hain.', true);
+          return;
+        }
+        try {
+          await window.KMCLU_TT_CLOUD.updatePin(it.id, !it.pinned);
+          showToast(!it.pinned ? 'Top par pin ho gaya!' : 'Unpin kar diya');
+        } catch (err) {
+          showToast('Pin update fail ho gaya.', true);
+        }
         return;
       }
       it.pinned = !it.pinned;
-      saveItems();
+      saveLocalItems();
       renderCards();
       showToast(it.pinned ? 'Top par pin ho gaya!' : 'Unpin kar diya');
     }
 
     async function deleteItem(id) {
-      const it = items.find(x => x.id === id);
+      const it = findItemById(id);
       if (!it) return;
-      if (it.tab === 'official' && !isAdminUnlocked) {
-        requestAdminUnlock(() => deleteItem(id));
+      if (it.tab === 'official') {
+        if (!canManageOfficialTimetable()) {
+          showToast('🚫 Sirf Super Admin ya Professor hi Official timetable delete kar sakte hain.', true);
+          return;
+        }
+        if (!confirm('Kya aap is Official timetable ko sabhi students ke liye delete karna chahte hain?')) return;
+        try {
+          await window.KMCLU_TT_CLOUD.deleteOfficial(it.id);
+          showToast('Official timetable delete ho gaya.');
+        } catch (err) {
+          showToast('Delete fail: ' + (err.message || 'Permission error'), true);
+        }
         return;
       }
       if (!confirm('Kya aap is timetable ko delete karna chahte hain?')) return;
-      items = items.filter(x => x.id !== id);
-      await deleteFileBlob(it.fileKey);
-      saveItems();
+      localItems = localItems.filter(x => String(x.id) !== String(id));
+      if (it.fileKey) await deleteFileBlob(it.fileKey);
+      saveLocalItems();
       renderCards();
       showToast('Timetable delete ho gaya.');
     }
 
     async function downloadItem(id) {
-      const it = items.find(x => x.id === id);
+      const it = findItemById(id);
       if (!it) return;
-      const url = await resolveItemUrl(it);
+      if (it.pdfUrl) {
+        window.open(it.pdfUrl, '_blank');
+        showToast('PDF link open ho raha hai!');
+        return;
+      }
+      let url = await resolveItemUrl(it);
       if (!url) {
         showToast('File available nahi hai.', true);
         return;
       }
-      const ext = it.type === 'pdf' ? 'pdf' : (it.fileExt || 'png');
+      let tempBlobUrl = '';
+      if (url.startsWith('data:')) {
+        tempBlobUrl = URL.createObjectURL(dataURLtoBlob(url));
+        url = tempBlobUrl;
+      }
+      const ext = it.type === 'pdf' ? 'pdf' : (it.fileExt || 'jpg');
       const cleanName = it.title.replace(/[^\w\- ]+/g, '').trim() || 'timetable';
       const a = document.createElement('a');
       a.href = url;
@@ -1251,13 +1341,14 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
+      if (tempBlobUrl) setTimeout(() => URL.revokeObjectURL(tempBlobUrl), 3000);
       showToast('Download shuru ho gaya!');
     }
 
     async function shareItem(id) {
-      const it = items.find(x => x.id === id);
+      const it = findItemById(id);
       if (!it) return;
-      const text = `KMCLU Connect Timetable — ${it.title} (${it.course} ${it.branch}, ${it.sem}, ${it.sec})`;
+      const text = `KMCLU Connect Timetable — ${it.title} (${it.course} ${it.branch}, ${it.sem}, ${it.sec})${it.pdfUrl ? '\n' + it.pdfUrl : ''}`;
       if (navigator.share) {
         try { await navigator.share({ title: it.title, text }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1270,216 +1361,22 @@
       }
     }
 
-    // Admin / CR Lock (PIN: 2026)
-    function updateAdminUI() {
-      const strip = document.getElementById('adminStrip');
-      const text = document.getElementById('adminStripText');
-      const btn = document.getElementById('adminToggleBtn');
-      const showStrip = currentTab === 'official' || isAdminUnlocked;
-      strip.style.display = showStrip ? 'flex' : 'none';
-      if (isAdminUnlocked) {
-        strip.classList.add('unlocked');
-        text.textContent = '🔓 Admin / CR Mode Active — Official upload on';
-        btn.textContent = 'Lock Now';
-        btn.classList.add('unlocked');
-      } else {
-        strip.classList.remove('unlocked');
-        text.textContent = '🔒 Official upload sirf Admin / CR ke liye unlocked hai';
-        btn.textContent = 'Unlock';
-        btn.classList.remove('unlocked');
-      }
-    }
-
-    function updateUpTabHint() {
-      const hint = document.getElementById('upTabHint');
-      const val = document.getElementById('upTab').value;
-      if (isAdminUnlocked) {
-        hint.textContent = '✓ Admin / CR unlocked hai';
-        hint.style.color = '#6ee7b7';
-      } else if (val === 'my') {
-        hint.textContent = 'Official select karne par PIN maanga jayega';
-        hint.style.color = '#fcd34d';
-      } else {
-        hint.textContent = '';
-      }
-    }
-
-    function toggleAdminLock() {
-      if (isAdminUnlocked) {
-        isAdminUnlocked = false;
-        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
-        document.getElementById('upTab').value = 'my';
-        updateAdminUI();
-        updateUpTabHint();
-        renderCards();
-        showToast('Admin / CR Mode lock ho gaya.');
-      } else {
-        requestAdminUnlock(null);
-      }
-    }
-
-    function requestAdminUnlock(afterUnlockFn) {
-      pendingAdminAction = afterUnlockFn || null;
-      const inp = document.getElementById('adminPinInput');
-      inp.value = '';
-      inp.type = 'password';
-      document.getElementById('pinEyeBtn').textContent = '👁';
-      document.getElementById('pinError').textContent = '';
-      document.getElementById('pinModal').classList.add('open');
-      setTimeout(() => inp.focus(), 80);
-    }
-
-    function closePinModal() {
-      pendingAdminAction = null;
-      document.getElementById('pinModal').classList.remove('open');
-    }
-
-    function handlePinBackdropClose(e) {
-      if (e.target.id === 'pinModal') closePinModal();
-    }
-
-    function togglePinVisibility() {
-      const inp = document.getElementById('adminPinInput');
-      const eye = document.getElementById('pinEyeBtn');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      eye.textContent = show ? '🙈' : '👁';
-    }
-
-    document.getElementById('adminPinInput').addEventListener('input', () => {
-      document.getElementById('pinError').textContent = '';
-    });
-// Admin / Professor Role Check (No PIN)
-function canManageOfficialTimetable() {
-  const live = window.KMCLU_LIVE;
-  return Boolean(
-    live && (
-      live.isSuperAdmin ||
-      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
-    )
-  );
-}
-
-function syncTimetableAdminRole() {
-  isAdminUnlocked = canManageOfficialTimetable();
-  updateAdminUI();
-  updateUpTabHint();
-  renderCards();
-}
-
-function updateAdminUI() {
-  const strip = document.getElementById('adminStrip');
-  const text = document.getElementById('adminStripText');
-  const btn = document.getElementById('adminToggleBtn');
-  const allowed = canManageOfficialTimetable();
-  isAdminUnlocked = allowed;
-
-  if (!strip) return;
-  if (!allowed || currentTab !== 'official') {
-    strip.style.display = 'none';
-    return;
-  }
-
-  strip.style.display = 'flex';
-  strip.classList.add('unlocked');
-  if (text) text.textContent = '✅ Admin / Professor Mode Active';
-  if (btn) {
-    btn.textContent = '📤 Upload Official';
-    btn.classList.add('unlocked');
-    btn.style.background = 'linear-gradient(135deg, #06b6d4, #10b981)';
-    btn.style.color = '#ffffff';
-    btn.style.border = 'none';
-    btn.style.boxShadow = '0 0 12px rgba(16,185,129,0.45)';
-  }
-}
-
-function updateUpTabHint() {
-  const hint = document.getElementById('upTabHint');
-  const val = document.getElementById('upTab')?.value;
-  if (!hint) return;
-  if (canManageOfficialTimetable()) {
-    hint.textContent = '✓ Admin / Professor Official upload active hai';
-    hint.style.color = '#6ee7b7';
-  } else if (val === 'my') {
-    hint.textContent = 'Sirf Super Admin ya Professor official upload kar sakte hain';
-    hint.style.color = '#fcd34d';
-  } else {
-    hint.textContent = '';
-  }
-}
-
-function toggleAdminLock() {
-  if (!canManageOfficialTimetable()) {
-    showToast('🚫 Sirf Super Admin ya Professor hi official timetable upload kar sakte hain.', true);
-    return;
-  }
-  isAdminUnlocked = true;
-  if (typeof openUploadModal === 'function') {
-    openUploadModal('any');
-    const upTab = document.getElementById('upTab');
-    if (upTab) upTab.value = 'official';
-    updateUpTabHint();
-  }
-}
-
-function requestAdminUnlock(afterUnlockFn) {
-  if (!canManageOfficialTimetable()) {
-    showToast('🚫 Sirf Super Admin ya Professor hi official timetable edit/upload kar sakte hain.', true);
-    return;
-  }
-  isAdminUnlocked = true;
-  updateAdminUI();
-  updateUpTabHint();
-  renderCards();
-  if (typeof afterUnlockFn === 'function') afterUnlockFn();
-}
-
-function closePinModal() {
-  const modal = document.getElementById('pinModal');
-  if (modal) modal.classList.remove('open');
-}
-
-function handlePinBackdropClose(e) {
-  if (e.target.id === 'pinModal') closePinModal();
-}
-
-function togglePinVisibility() {}
-
-window.addEventListener('load', syncTimetableAdminRole);
-setTimeout(syncTimetableAdminRole, 1000);
-setTimeout(syncTimetableAdminRole, 2500);
-
-
-
     document.getElementById('upTab').addEventListener('change', (e) => {
-      if (e.target.value === 'official' && !isAdminUnlocked) {
+      if (e.target.value === 'official' && !canManageOfficialTimetable()) {
         e.target.value = 'my';
-        requestAdminUnlock(() => {
-          document.getElementById('upTab').value = 'official';
-          updateUpTabHint();
-        });
-      } else {
-        updateUpTabHint();
+        showToast('🚫 Sirf Super Admin ya Professor hi Official timetable upload kar sakte hain.', true);
       }
+      updateUpTabHint();
     });
 
-    function setNavActive(el, label) {
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      el.classList.add('active');
-      showToast(label);
-    }
-
-    // Fixed Back Button Handler (Modals close + Safe Dashboard Redirect)
     function goBack() {
-      if (document.getElementById('pinModal').classList.contains('open')) { closePinModal(); return; }
       if (document.getElementById('uploadModal').classList.contains('open')) { closeUploadModal(); return; }
       if (document.getElementById('viewerModal').classList.contains('open')) { closeViewer(); return; }
-
       const sameOrigin = document.referrer && document.referrer.startsWith(window.location.origin);
       if (sameOrigin && window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.href = './index.html';
+        window.location.href = './dashboard.html';
       }
     }
 
@@ -1489,12 +1386,24 @@ setTimeout(syncTimetableAdminRole, 2500);
       t.className = isError ? 'toast error' : 'toast';
       t.style.display = 'block';
       clearTimeout(window._ttToast);
-      window._ttToast = setTimeout(() => { t.style.display = 'none'; }, 2400);
+      window._ttToast = setTimeout(() => { t.style.display = 'none'; }, 2600);
     }
 
-    // Initialize App
+    window.__onOfficialTimetablesUpdate = function (list) {
+      officialLoaded = true;
+      officialError = '';
+      officialItems = list;
+      renderCards();
+    };
+    window.__onOfficialTimetablesError = function (msg) {
+      officialLoaded = true;
+      officialError = msg;
+      renderCards();
+    };
+    window.syncTimetableAdminRole = syncTimetableAdminRole;
+
     function init() {
-      loadItems();
+      loadLocalItems();
       const courses = Object.keys(CLASS_MAP);
       fillSelect(document.getElementById('fCourse'), courses, 'All Courses');
       fillSelect(document.getElementById('fSem'), SEMESTERS, 'All Sems');
@@ -1552,224 +1461,181 @@ setTimeout(syncTimetableAdminRole, 2500);
 
     init();
   </script>
-  <style>
-  .ask-ai-fab,
-  [class*="ask-ai"],
-  [id*="ask-ai"],
-  button[aria-label*="Ask AI" i],
-  button[title*="Ask AI" i] {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-</style>
-  <script>
+   <script>
     (function () {
-      const labels = ["home", "buy & sell", "buy and sell", "post", "group study", "profile", "ask ai"];
-      const hideBars = () => {
-        document.querySelectorAll(".bottom-nav, .nav-plus-wrap, .ask-ai-fab, nav, footer").forEach((bar) => {
-          const txt = (bar.textContent || "").toLowerCase().replace(/\s+/g, " ").trim();
-          if (
-            bar.classList.contains("bottom-nav") ||
-            bar.classList.contains("nav-plus-wrap") ||
-            bar.classList.contains("ask-ai-fab") ||
-            txt === "ask ai" ||
-            (labels.some((k) => txt.includes(k)) && bar.querySelectorAll("button, a").length >= 3)
-          ) {
-            bar.style.setProperty("display", "none", "important");
-            bar.style.setProperty("visibility", "hidden", "important");
-            bar.style.setProperty("pointer-events", "none", "important");
+      const modal = document.getElementById("viewerModal");
+      const stage = document.getElementById("modalStage");
+      if (!modal || !stage) return;
+
+      let scale = 1, tx = 0, ty = 0;
+      let pinchStartDist = 0, pinchStartScale = 1;
+      let isDragging = false, dragStartX = 0, dragStartY = 0, baseX = 0, baseY = 0;
+      let moved = false, wasPinching = false, lastTap = 0;
+
+      function getImg() { return stage.querySelector("img"); }
+
+      function clampPan() {
+        const img = getImg();
+        if (!img || scale <= 1) { tx = 0; ty = 0; return; }
+        const rect = stage.getBoundingClientRect();
+        const maxX = Math.max(0, (img.clientWidth * scale - rect.width) / 2 + 24);
+        const maxY = Math.max(0, (img.clientHeight * scale - rect.height) / 2 + 24);
+        tx = Math.max(-maxX, Math.min(maxX, tx));
+        ty = Math.max(-maxY, Math.min(maxY, ty));
+      }
+
+      function renderTransform(animate) {
+        const img = getImg();
+        if (!img) return;
+        clampPan();
+        img.style.transition = animate ? "transform 0.16s ease-out" : "none";
+        img.style.transformOrigin = "center center";
+        img.style.willChange = "transform";
+        img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      }
+
+      function setScale(nextScale, animate = false) {
+        scale = Math.min(4, Math.max(1, +nextScale.toFixed(2)));
+        if (scale <= 1.02) { scale = 1; tx = 0; ty = 0; }
+        renderTransform(animate);
+      }
+
+      function setupImageMode() {
+        const img = getImg();
+        scale = 1; tx = 0; ty = 0;
+        if (img) {
+          stage.style.touchAction = "none";
+          stage.style.overflow = "hidden";
+          img.style.maxWidth = "100%";
+          img.style.maxHeight = "100%";
+          img.style.width = "auto";
+          img.style.height = "auto";
+          img.style.userSelect = "none";
+          img.draggable = false;
+          renderTransform(false);
+        } else {
+          stage.style.touchAction = "auto";
+          stage.style.overflow = "auto";
+        }
+      }
+
+      window.zoomImage = function (delta) { if (getImg()) setScale(scale + delta, true); };
+      window.resetZoom = function () { if (getImg()) setScale(1, true); };
+
+      function dist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+
+      stage.addEventListener("touchstart", (e) => {
+        if (!getImg()) return;
+        if (e.touches.length === 2) {
+          wasPinching = true; isDragging = false;
+          pinchStartDist = dist(e.touches[0], e.touches[1]);
+          pinchStartScale = scale;
+        } else if (e.touches.length === 1) {
+          moved = false; isDragging = scale > 1;
+          dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+          baseX = tx; baseY = ty;
+        }
+      }, { passive: true });
+
+      stage.addEventListener("touchmove", (e) => {
+        if (!getImg()) return;
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          e.preventDefault();
+          setScale(pinchStartScale * (dist(e.touches[0], e.touches[1]) / pinchStartDist), false);
+        } else if (e.touches.length === 1 && isDragging && scale > 1) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - dragStartX;
+          const dy = e.touches[0].clientY - dragStartY;
+          if (Math.hypot(dx, dy) > 6) moved = true;
+          tx = baseX + dx; ty = baseY + dy;
+          renderTransform(false);
+        }
+      }, { passive: false });
+
+      stage.addEventListener("touchend", (e) => {
+        if (!getImg()) return;
+        if (e.touches.length < 2) pinchStartDist = 0;
+        if (e.touches.length === 0) {
+          if (wasPinching) { wasPinching = false; lastTap = 0; return; }
+          if (!moved) {
+            const now = Date.now();
+            if (now - lastTap < 280) { setScale(scale > 1.2 ? 1 : 2.2, true); lastTap = 0; }
+            else { lastTap = now; }
           }
-        });
-        const shell = document.querySelector(".app-shell");
-        if (shell) shell.style.setProperty("padding-bottom", "24px", "important");
-      };
-      hideBars();
-      new MutationObserver(hideBars).observe(document.body, { childList: true, subtree: true });
+          isDragging = false;
+        }
+      }, { passive: true });
+
+      stage.addEventListener("wheel", (e) => {
+        if (!getImg()) return;
+        e.preventDefault();
+        setScale(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
+      }, { passive: false });
+
+      new MutationObserver(() => {
+        if (modal.classList.contains("open")) setupImageMode();
+      }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+
+      new MutationObserver(() => setupImageMode()).observe(stage, { childList: true });
     })();
   </script>
-   <script>
-  (function () {
-    const modal = document.getElementById("viewerModal");
-    const stage = document.getElementById("modalStage");
-    if (!modal || !stage) return;
 
-    let scale = 1;
-    let tx = 0;
-    let ty = 0;
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    let pinchStartDist = 0;
-    let pinchStartScale = 1;
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let baseX = 0;
-    let baseY = 0;
-    let moved = false;
-    let wasPinching = false;
-    let lastTap = 0;
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
 
-    function getImg() {
-      return stage.querySelector("img");
-    }
-
-    function clampPan() {
-      const img = getImg();
-      if (!img || scale <= 1) {
-        tx = 0;
-        ty = 0;
-        return;
+    window.KMCLU_TT_CLOUD = {
+      async addOfficial(data) {
+        await addDoc(collection(db, "timetables"), {
+          ...data,
+          serverTime: serverTimestamp()
+        });
+      },
+      async updatePin(id, pinned) {
+        await updateDoc(doc(db, "timetables", String(id)), { pinned: Boolean(pinned) });
+      },
+      async deleteOfficial(id) {
+        await deleteDoc(doc(db, "timetables", String(id)));
       }
-      const rect = stage.getBoundingClientRect();
-      const maxX = Math.max(0, (img.clientWidth * scale - rect.width) / 2 + 24);
-      const maxY = Math.max(0, (img.clientHeight * scale - rect.height) / 2 + 24);
-      tx = Math.max(-maxX, Math.min(maxX, tx));
-      ty = Math.max(-maxY, Math.min(maxY, ty));
-    }
-
-    function renderTransform(animate) {
-      const img = getImg();
-      if (!img) return;
-      clampPan();
-      img.style.transition = animate ? "transform 0.16s ease-out" : "none";
-      img.style.transformOrigin = "center center";
-      img.style.willChange = "transform";
-      img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-    }
-
-    function setScale(nextScale, animate = false) {
-      scale = Math.min(4, Math.max(1, +nextScale.toFixed(2)));
-      if (scale <= 1.02) {
-        scale = 1;
-        tx = 0;
-        ty = 0;
-      }
-      renderTransform(animate);
-    }
-
-    function setupImageMode() {
-      const img = getImg();
-      scale = 1;
-      tx = 0;
-      ty = 0;
-      if (img) {
-        stage.style.touchAction = "none";
-        stage.style.overflow = "hidden";
-        img.style.maxWidth = "100%";
-        img.style.maxHeight = "100%";
-        img.style.width = "auto";
-        img.style.height = "auto";
-        img.style.userSelect = "none";
-        img.draggable = false;
-        renderTransform(false);
-      } else {
-        // Agar modal mein PDF/iframe ho to normal scroll chalta rahe
-        stage.style.touchAction = "auto";
-        stage.style.overflow = "auto";
-      }
-    }
-
-    // Buttons ke liye (+ / - / Reset)
-    window.zoomImage = function (delta) {
-      if (!getImg()) return;
-      setScale(scale + delta, true);
     };
 
-    window.resetZoom = function () {
-      if (!getImg()) return;
-      setScale(1, true);
-    };
-
-    function dist(t1, t2) {
-      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-    }
-
-    stage.addEventListener("touchstart", (e) => {
-      if (!getImg()) return;
-
-      if (e.touches.length === 2) {
-        wasPinching = true;
-        isDragging = false;
-        pinchStartDist = dist(e.touches[0], e.touches[1]);
-        pinchStartScale = scale;
-      } else if (e.touches.length === 1) {
-        moved = false;
-        isDragging = scale > 1;
-        dragStartX = e.touches[0].clientX;
-        dragStartY = e.touches[0].clientY;
-        baseX = tx;
-        baseY = ty;
-      }
-    }, { passive: true });
-
-    stage.addEventListener("touchmove", (e) => {
-      if (!getImg()) return;
-
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        e.preventDefault(); // Browser zoom ko rokne ke liye zaroori
-        const ratio = dist(e.touches[0], e.touches[1]) / pinchStartDist;
-        setScale(pinchStartScale * ratio, false);
-      } else if (e.touches.length === 1 && isDragging && scale > 1) {
-        e.preventDefault();
-        const dx = e.touches[0].clientX - dragStartX;
-        const dy = e.touches[0].clientY - dragStartY;
-        if (Math.hypot(dx, dy) > 6) moved = true;
-        tx = baseX + dx;
-        ty = baseY + dy;
-        renderTransform(false);
-      }
-    }, { passive: false });
-
-    stage.addEventListener("touchend", (e) => {
-      if (!getImg()) return;
-
-      if (e.touches.length < 2) {
-        pinchStartDist = 0;
-      }
-
-      if (e.touches.length === 0) {
-        if (wasPinching) {
-          wasPinching = false;
-          lastTap = 0;
-          return;
+    const qTimetables = query(collection(db, "timetables"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qTimetables,
+      (snap) => {
+        const list = snap.docs.map((d) => ({
+          id: d.id,
+          tab: "official",
+          ...d.data()
+        }));
+        if (window.__onOfficialTimetablesUpdate) window.__onOfficialTimetablesUpdate(list);
+      },
+      (err) => {
+        console.error("Timetable live error:", err);
+        if (window.__onOfficialTimetablesError) {
+          window.__onOfficialTimetablesError("Firebase Firestore Rules mein 'timetables' collection allow karein.");
         }
-        if (!moved) {
-          const now = Date.now();
-          if (now - lastTap < 280) {
-            setScale(scale > 1.2 ? 1 : 2.2, true);
-            lastTap = 0;
-          } else {
-            lastTap = now;
-          }
-        }
-        isDragging = false;
       }
-    }, { passive: true });
+    );
 
-    // Laptop/Desktop mouse wheel zoom
-    stage.addEventListener("wheel", (e) => {
-      if (!getImg()) return;
-      e.preventDefault();
-      setScale(scale + (e.deltaY < 0 ? 0.25 : -0.25), false);
-    }, { passive: false });
-
-    // Modal khulne ya nayi photo load hone par auto-reset
-    new MutationObserver(() => {
-      if (modal.classList.contains("open")) setupImageMode();
-    }).observe(modal, { attributes: true, attributeFilter: ["class"] });
-
-    new MutationObserver(() => {
-      setupImageMode();
-    }).observe(stage, { childList: true });
-  })();
-</script>
-<script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-
-<script type="module" src="./kmclu-live.js"></script>
-
+    window.addEventListener("kmclu:live-update", () => {
+      if (window.syncTimetableAdminRole) window.syncTimetableAdminRole();
+    });
+    if (window.syncTimetableAdminRole) window.syncTimetableAdminRole();
+  </script>
 </body>
 </html>
+
