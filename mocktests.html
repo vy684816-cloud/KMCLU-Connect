@@ -5,6 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMCLU Mock Tests</title>
   <link rel="stylesheet" href="kmclu-hub.css">
+  <style>
+    .gold-btn:disabled, .red-btn:disabled, .blue-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .draft-q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .draft-q-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+    .draft-q-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .draft-q-del {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
 </head>
 <body>
   <div class="page-top">
@@ -12,7 +53,6 @@
     <div class="page-title">📝 KMCLU Mock Tests</div>
     <div class="top-actions">
       <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Add Test</button>
-      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
     </div>
   </div>
 
@@ -34,24 +74,24 @@
     </div>
 
     <div id="mockForm" class="form-box">
-      <h4>Admin Panel: Naya Course / Branch Mock Test</h4>
-      <input type="text" id="mtTitle" class="inp" placeholder="Test Title (e.g. C Programming Unit-1 Mock)">
+      <h4>Admin / Professor Panel: Live Mock Test</h4>
+      <input type="text" id="mtTitle" class="inp" maxlength="100" placeholder="Test Title (e.g. C Programming Unit-1 Mock)">
       <div class="acad-grid" style="margin-bottom:9px;">
         <select id="mtDept" class="inp"></select>
         <select id="mtCourse" class="inp"></select>
         <select id="mtBranch" class="inp"></select>
         <select id="mtSem" class="inp"></select>
       </div>
-      <input type="text" id="mtSub" class="inp" placeholder="Subject / Info (e.g. Programming in C • 10 Mins)">
+      <input type="text" id="mtSub" class="inp" maxlength="120" placeholder="Subject / Info (e.g. Programming in C • 10 Mins)">
       <input type="url" id="mtLink" class="inp" placeholder="Google Form / Quiz Link (Optional)">
 
       <div style="border-top:1px dashed #475569; padding-top:9px; margin-top:4px;">
-        <p style="font-size:11.5px; color:#7dd3fc; margin-bottom:7px; font-weight:700;">Ya App ke Andar MCQ Questions Jodein:</p>
-        <input type="text" id="mqText" class="inp" placeholder="Question likhein...">
-        <input type="text" id="mqA" class="inp" placeholder="Option A">
-        <input type="text" id="mqB" class="inp" placeholder="Option B">
-        <input type="text" id="mqC" class="inp" placeholder="Option C">
-        <input type="text" id="mqD" class="inp" placeholder="Option D">
+        <p style="font-size:11.5px; color:#7dd3fc; margin-bottom:7px; font-weight:700;">Ya App ke Andar MCQ Questions Jodein (Max 100):</p>
+        <input type="text" id="mqText" class="inp" maxlength="400" placeholder="Question likhein...">
+        <input type="text" id="mqA" class="inp" maxlength="200" placeholder="Option A">
+        <input type="text" id="mqB" class="inp" maxlength="200" placeholder="Option B">
+        <input type="text" id="mqC" class="inp" maxlength="200" placeholder="Option C">
+        <input type="text" id="mqD" class="inp" maxlength="200" placeholder="Option D">
         <select id="mqAns" class="inp">
           <option value="0">Correct Answer: Option A</option>
           <option value="1">Correct Answer: Option B</option>
@@ -59,13 +99,16 @@
           <option value="3">Correct Answer: Option D</option>
         </select>
         <button type="button" class="blue-btn" style="width:100%; margin-bottom:8px;" onclick="addDraftQ()">+ Add Question</button>
-        <p id="mqDraftInfo" style="font-size:11.5px; color:#4ade80; margin-bottom:9px;">Added Questions: 0</p>
+        <p id="mqDraftInfo" style="font-size:11.5px; color:#4ade80; margin-bottom:7px;">Added Questions: 0</p>
+        <div id="mqDraftList" class="draft-q-list"></div>
       </div>
 
-      <button type="button" class="gold-btn" onclick="publishTest()">Publish Mock Test</button>
+      <button type="button" id="publishTestBtn" class="gold-btn" onclick="publishTest()">Publish Mock Test Live</button>
     </div>
 
-    <div id="mockList"></div>
+    <div id="mockList">
+      <div class="empty-msg">⏳ Live Mock Tests load ho rahe hain...</div>
+    </div>
 
     <div id="quizPlayBox" style="display:none;">
       <button type="button" class="back-pill" style="margin-bottom:10px;" onclick="backToList()">← All Mock Tests</button>
@@ -73,89 +116,142 @@
       <div id="quizPlayBody"></div>
       <div id="quizScoreBox" style="display:none; padding:13px; border-radius:12px; background:rgba(34,197,94,0.18); border:1px solid #4ade80; text-align:center; margin-bottom:10px;"></div>
       <button type="button" id="quizSubmitBtn" class="gold-btn" onclick="submitQuiz()">Submit &amp; Check Score</button>
+      <button type="button" id="quizRetakeBtn" class="blue-btn" style="display:none; width:100%;" onclick="retakeQuiz()">🔄 Retake Test</button>
     </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+
     let isAdmin = false;
     let draftQs = [];
+    let allTests = [];
     let activeQuiz = null;
+    let isLoaded = false;
+    let loadError = "";
 
     initAcademicCascade("mfDept", "mfCourse", "mfBranch", "mfSem", renderTests);
     initAcademicCascade("mtDept", "mtCourse", "mtBranch", "mtSem", null);
 
     function applyMine() {
-      setCascadeValues("mfDept", "mfCourse", "mfBranch", "mfSem", student.dept, student.course, student.branch, student.sem);
+      const p = (live && live.profile) || {};
+      setCascadeValues(
+        "mfDept", "mfCourse", "mfBranch", "mfSem",
+        p.dept || student.dept || "All",
+        p.course || student.course || "All",
+        p.branch || student.branch || "All",
+        p.sem || student.sem || "All"
+      );
       renderTests();
     }
+
     function resetFilter() {
       setCascadeValues("mfDept", "mfCourse", "mfBranch", "mfSem", "All", "All", "All", "All");
       renderTests();
     }
-    function syncDirectUploadAccess(live) {
-  const btn = document.getElementById("lockBtn");
-  const addBtn = document.getElementById("addBtn");
-  const form = document.getElementById("mockForm");
 
-  if (btn) btn.style.display = "none";
+    function syncDirectUploadAccess(liveState) {
+      const state = liveState || window.KMCLU_LIVE;
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("mockForm");
 
-  const canUpload = Boolean(
-    live && (
-      live.isSuperAdmin ||
-      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
-    )
-  );
+      const canUpload = Boolean(
+        state && (
+          state.isSuperAdmin ||
+          (state.isProfessor && (!state.settings || state.settings.professorPostingEnabled !== false))
+        )
+      );
 
-  if (canUpload) {
-    isAdmin = true;
-    if (addBtn) addBtn.style.display = "inline-block";
-  } else {
-    isAdmin = false;
-    if (addBtn) addBtn.style.display = "none";
-    if (form) form.style.display = "none";
-  }
-  if (typeof renderTests === "function") renderTests();
-}
+      isAdmin = canUpload;
+      if (addBtn) addBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && form) form.style.display = "none";
 
-function toggleAdmin() {
-  syncDirectUploadAccess(window.KMCLU_LIVE);
-}
+      renderTests();
+    }
 
-function toggleForm() {
-  if (!isAdmin) return;
-  const f = document.getElementById("mockForm");
-  const isOpening = f.style.display !== "block";
-  f.style.display = isOpening ? "block" : "none";
-  if (isOpening) {
-    setCascadeValues(
-      "mtDept", "mtCourse", "mtBranch", "mtSem",
-      document.getElementById("mfDept")?.value || "All",
-      document.getElementById("mfCourse")?.value || "All",
-      document.getElementById("mfBranch")?.value || "All",
-      document.getElementById("mfSem")?.value || "All"
-    );
-  }
-}
+    function toggleForm() {
+      if (!isAdmin) return;
+      if (activeQuiz) backToList();
 
-setTimeout(() => syncDirectUploadAccess(window.KMCLU_LIVE), 0);
-window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
+      const f = document.getElementById("mockForm");
+      const isOpening = f.style.display !== "block";
+      f.style.display = isOpening ? "block" : "none";
+      if (isOpening) {
+        setCascadeValues(
+          "mtDept", "mtCourse", "mtBranch", "mtSem",
+          document.getElementById("mfDept")?.value || "All",
+          document.getElementById("mfCourse")?.value || "All",
+          document.getElementById("mfBranch")?.value || "All",
+          document.getElementById("mfSem")?.value || "All"
+        );
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function renderDraftQs() {
+      document.getElementById("mqDraftInfo").innerText = "Added Questions: " + draftQs.length;
+      const box = document.getElementById("mqDraftList");
+      if (!draftQs.length) {
+        box.innerHTML = "";
+        return;
+      }
+      const letters = ["A", "B", "C", "D"];
+      box.innerHTML = draftQs.map((item, idx) => `
+        <div class="draft-q-item">
+          <span><b>Q${idx + 1}.</b> ${esc(item.q)} <i>(Ans: ${letters[item.ans] || "A"})</i></span>
+          <button type="button" class="draft-q-del" onclick="removeDraftQ(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
 
     function addDraftQ() {
+      if (draftQs.length >= 100) {
+        return alert("Ek test mein maximum 100 MCQ questions jod sakte hain.");
+      }
       const q = document.getElementById("mqText").value.trim();
       const a = document.getElementById("mqA").value.trim();
       const b = document.getElementById("mqB").value.trim();
       const c = document.getElementById("mqC").value.trim();
       const d = document.getElementById("mqD").value.trim();
       const ans = parseInt(document.getElementById("mqAns").value, 10);
+
       if (!q || !a || !b || !c || !d) return alert("Question aur charon options bharein!");
-      draftQs.push({ q, opts: [a, b, c, d], ans });
+      draftQs.push({ q, opts: [a, b, c, d], ans: isNaN(ans) ? 0 : ans });
       ["mqText", "mqA", "mqB", "mqC", "mqD"].forEach(id => { document.getElementById(id).value = ""; });
-      document.getElementById("mqDraftInfo").innerText = "Added Questions: " + draftQs.length;
+      document.getElementById("mqAns").value = "0";
+      renderDraftQs();
     }
-    function publishTest() {
-      if (!isAdmin) return;
+
+    function removeDraftQ(idx) {
+      if (idx < 0 || idx >= draftQs.length) return;
+      draftQs.splice(idx, 1);
+      renderDraftQs();
+    }
+
+    async function publishTest() {
+      if (!isAdmin || !live.user) {
+        return alert("🚫 Sirf Super Admin ya Professor hi Mock Test publish kar sakte hain.");
+      }
+
+      if (document.getElementById("mqText").value.trim()) {
+        return alert("Aapne Question box mein sawal likha hai par '+ Add Question' nahi dabaya! Pehle '+ Add Question' dabayein ya box khali karein.");
+      }
+
       const title = document.getElementById("mtTitle").value.trim();
       const dept = document.getElementById("mtDept").value;
       const course = document.getElementById("mtCourse").value;
@@ -163,99 +259,229 @@ window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.det
       const sem = document.getElementById("mtSem").value;
       const sub = document.getElementById("mtSub").value.trim();
       const link = document.getElementById("mtLink").value.trim();
+
       if (!title) return alert("Mock Test ka Title likhein!");
       if (!draftQs.length && !link) return alert("Kam se kam 1 MCQ jodein ya Quiz Link dalein!");
-      if (link && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
+      if (!draftQs.length && !/^https?:\/\//i.test(link)) {
+        return alert("Link https:// se shuru hona chahiye!");
+      }
 
-      const tests = safeJSON("kmcluMockTests", []);
-      tests.unshift({
-        id: Date.now(), title, dept, course, branch, sem,
-        sub: sub || "KMCLU Practice Test",
-        link: draftQs.length ? "" : link,
-        questions: draftQs.slice()
-      });
-      localStorage.setItem("kmcluMockTests", JSON.stringify(tests));
-      draftQs = [];
-      ["mtTitle", "mtSub", "mtLink"].forEach(id => { document.getElementById(id).value = ""; });
-      document.getElementById("mqDraftInfo").innerText = "Added Questions: 0";
-      toggleForm();
-      renderTests();
+      const btn = document.getElementById("publishTestBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Live...";
+
+      try {
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
+        await addDoc(collection(db, "mockTests"), {
+          title,
+          dept,
+          course,
+          branch,
+          sem,
+          sub: sub || "KMCLU Practice Test",
+          link: draftQs.length ? "" : link,
+          questions: draftQs.slice(),
+          uploadedByUid: live.user.uid,
+          uploadedByName: uploader,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
+        });
+
+        draftQs = [];
+        ["mtTitle", "mtSub", "mtLink", "mqText", "mqA", "mqB", "mqC", "mqD"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("mqAns").value = "0";
+        renderDraftQs();
+        document.getElementById("mockForm").style.display = "none";
+
+        setCascadeValues("mfDept", "mfCourse", "mfBranch", "mfSem", dept, course, branch, sem);
+        renderTests();
+        alert("✅ Mock Test LIVE publish ho gaya! Ab sabhi students isse de sakte hain.");
+      } catch (err) {
+        console.error("Mock test publish error:", err);
+        alert("Publish fail ho gaya: " + (err.message || "Permission error"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Mock Test Live";
+      }
     }
-    function deleteTest(id) {
+
+    async function deleteTest(id, btnEl) {
       if (!isAdmin) return;
-      const tests = safeJSON("kmcluMockTests", []).filter(t => t.id !== id);
-      localStorage.setItem("kmcluMockTests", JSON.stringify(tests));
-      renderTests();
+      if (!confirm("Kya aap is Mock Test ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "mockTests", String(id)));
+        if (activeQuiz && String(activeQuiz.id) === String(id)) backToList();
+      } catch (err) {
+        console.error("Delete mock test error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
+
     function renderTests() {
       const list = document.getElementById("mockList");
-      const tests = safeJSON("kmcluMockTests", []).filter(t =>
-        matchesAcademicFilter(t, document.getElementById("mfDept").value, document.getElementById("mfCourse").value,
-          document.getElementById("mfBranch").value, document.getElementById("mfSem").value)
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
+      const tests = allTests.filter(t =>
+        matchesAcademicFilter(
+          t,
+          document.getElementById("mfDept").value,
+          document.getElementById("mfCourse").value,
+          document.getElementById("mfBranch").value,
+          document.getElementById("mfSem").value
+        )
       );
+
       if (!tests.length) {
         list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Mock Test publish nahi hua hai.</div>';
         return;
       }
+
       list.innerHTML = tests.map(t => {
-        const badge = (t.questions && t.questions.length) ? (t.questions.length + " MCQs") : "Online Test";
+        const tid = esc(String(t.id));
+        const qs = Array.isArray(t.questions) ? t.questions : [];
+        const badge = qs.length ? (qs.length + " MCQs") : "Online Test";
         return `
           <div class="item-card">
-            <div class="item-top"><span class="tag-blue">${badge}</span><span style="color:#c084fc; font-weight:700;">${esc(t.sem !== "All" ? t.sem : "All Sem")}</span></div>
+            <div class="item-top">
+              <span class="tag-blue">${esc(badge)}</span>
+              <span style="color:#c084fc; font-weight:700;">${esc(t.sem && t.sem !== "All" ? t.sem : "All Sem")}</span>
+            </div>
             <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(t.title)}</h4>
-            <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(t.sub)}</p>
+            <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(t.sub || "KMCLU Practice Test")}${t.createdAt ? ` • ${esc(t.createdAt)}` : ""}</p>
             ${renderMetaBadges(t)}
             <div style="display:flex; gap:8px;">
-              <button class="blue-btn" onclick="startTest(${t.id})">▶ Start Test</button>
-              ${isAdmin ? `<button class="red-btn" onclick="deleteTest(${t.id})">Delete</button>` : ""}
+              <button type="button" class="blue-btn" onclick="startTest('${tid}')">▶ Start Test</button>
+              ${isAdmin ? `<button type="button" class="red-btn" onclick="deleteTest('${tid}', this)">Delete</button>` : ""}
             </div>
           </div>`;
       }).join("");
     }
-    function startTest(id) {
-      const test = safeJSON("kmcluMockTests", []).find(t => t.id === id);
-      if (!test) return;
-      if (test.link && (!test.questions || !test.questions.length)) {
-        window.open(test.link, "_blank", "noopener,noreferrer");
-        return;
-      }
-      activeQuiz = test;
+
+    function renderQuizScreen(test) {
+      const qs = Array.isArray(test.questions) ? test.questions : [];
+      activeQuiz = { ...test, questions: qs };
       document.getElementById("mockFilterBar").style.display = "none";
       document.getElementById("mockList").style.display = "none";
       document.getElementById("mockForm").style.display = "none";
       document.getElementById("quizPlayBox").style.display = "block";
       document.getElementById("quizScoreBox").style.display = "none";
       document.getElementById("quizSubmitBtn").style.display = "block";
+      document.getElementById("quizRetakeBtn").style.display = "none";
       document.getElementById("quizPlayTitle").innerText = test.title;
-      document.getElementById("quizPlayBody").innerHTML = test.questions.map((item, idx) => `
-        <div class="q-block">
-          <p style="font-size:13px; font-weight:700;">Q${idx + 1}. ${esc(item.q)}</p>
-          ${item.opts.map((op, oi) => `<label class="opt-lbl" id="q_${idx}_o_${oi}"><input type="radio" name="q_${idx}" value="${oi}" style="margin-right:7px;"> ${esc(op)}</label>`).join("")}
-        </div>`).join("");
+
+      document.getElementById("quizPlayBody").innerHTML = qs.map((item, idx) => {
+        const opts = Array.isArray(item.opts) ? item.opts : [];
+        return `
+          <div class="q-block">
+            <p style="font-size:13px; font-weight:700;">Q${idx + 1}. ${esc(item.q)}</p>
+            ${opts.map((op, oi) => `
+              <label class="opt-lbl" id="q_${idx}_o_${oi}">
+                <input type="radio" name="q_${idx}" value="${oi}" style="margin-right:7px;"> ${esc(op)}
+              </label>
+            `).join("")}
+          </div>`;
+      }).join("");
+
+      window.scrollTo(0, 0);
     }
+
+    function startTest(id) {
+      const test = allTests.find(t => String(t.id) === String(id));
+      if (!test) return;
+
+      const qs = Array.isArray(test.questions) ? test.questions : [];
+      if (!qs.length) {
+        if (test.link && /^https?:\/\//i.test(test.link)) {
+          window.open(test.link, "_blank", "noopener,noreferrer");
+        } else {
+          alert("Is test mein koi MCQ ya valid link nahi mila.");
+        }
+        return;
+      }
+
+      renderQuizScreen(test);
+    }
+
     function submitQuiz() {
       if (!activeQuiz) return;
-      let score = 0;
       const total = activeQuiz.questions.length;
+      let unanswered = 0;
+
       activeQuiz.questions.forEach((item, idx) => {
+        if (!document.querySelector('input[name="q_' + idx + '"]:checked')) {
+          unanswered++;
+        }
+      });
+
+      if (unanswered > 0 && !confirm(`Abhi ${unanswered} sawal ka jawab nahi diya hai. Phir bhi submit karein?`)) {
+        return;
+      }
+
+      let score = 0;
+      activeQuiz.questions.forEach((item, idx) => {
+        const ansIdx = Number(item.ans);
         const sel = document.querySelector('input[name="q_' + idx + '"]:checked');
-        const cLbl = document.getElementById("q_" + idx + "_o_" + item.ans);
-        if (cLbl) cLbl.style.borderColor = "#4ade80";
+        const cLbl = document.getElementById("q_" + idx + "_o_" + ansIdx);
+        if (cLbl) {
+          cLbl.style.borderColor = "#4ade80";
+          cLbl.style.background = "rgba(74, 222, 128, 0.16)";
+        }
+
         if (sel) {
           const chosen = parseInt(sel.value, 10);
-          if (chosen === item.ans) score++;
-          else {
+          if (chosen === ansIdx) {
+            score++;
+          } else {
             const wLbl = document.getElementById("q_" + idx + "_o_" + chosen);
-            if (wLbl) wLbl.style.borderColor = "#f87171";
+            if (wLbl) {
+              wLbl.style.borderColor = "#f87171";
+              wLbl.style.background = "rgba(248, 113, 113, 0.16)";
+            }
           }
         }
       });
+
+      document.querySelectorAll('#quizPlayBody input[type="radio"]').forEach(r => {
+        r.disabled = true;
+      });
+
       const pct = total > 0 ? Math.round((score / total) * 100) : 0;
       const box = document.getElementById("quizScoreBox");
-      box.innerHTML = `<b style="color:#ffd54f; font-size:18px;">Score: ${score} / ${total} (${pct}%)</b><br><small style="color:#bbf7d0;">Green border = Sahi jawab</small>`;
+      box.innerHTML = `<b style="color:#ffd54f; font-size:18px;">Score: ${score} / ${total} (${pct}%)</b><br><small style="color:#bbf7d0;">Green = Sahi jawab • Red = Galat jawab</small>`;
       box.style.display = "block";
       document.getElementById("quizSubmitBtn").style.display = "none";
+      document.getElementById("quizRetakeBtn").style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+
+    function retakeQuiz() {
+      if (!activeQuiz) return;
+      const fresh = allTests.find(t => String(t.id) === String(activeQuiz.id));
+      renderQuizScreen(fresh || activeQuiz);
+    }
+
     function backToList() {
       activeQuiz = null;
       document.getElementById("mockFilterBar").style.display = "block";
@@ -264,15 +490,39 @@ window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.det
       renderTests();
     }
 
+    // HTML onclick handlers ke liye global export
+    window.applyMine = applyMine;
+    window.resetFilter = resetFilter;
+    window.toggleForm = toggleForm;
+    window.addDraftQ = addDraftQ;
+    window.removeDraftQ = removeDraftQ;
+    window.publishTest = publishTest;
+    window.deleteTest = deleteTest;
+    window.startTest = startTest;
+    window.submitQuiz = submitQuiz;
+    window.retakeQuiz = retakeQuiz;
+    window.backToList = backToList;
+
     applyMine();
+    syncDirectUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess((e && e.detail) || window.KMCLU_LIVE));
+
+    // Real-time Firestore listener
+    const qTests = query(collection(db, "mockTests"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qTests,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allTests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTests();
+      },
+      (err) => {
+        console.error("Mock tests live error:", err);
+        loadError = "Live Mock Tests load nahi ho paye. Firebase Firestore Rules mein <b>mockTests</b> allow karein.";
+        renderTests();
+      }
+    );
   </script>
-  <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
