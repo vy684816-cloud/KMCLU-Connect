@@ -12,7 +12,6 @@
     <div class="page-title">📂 Assign. &amp; Practical</div>
     <div class="top-actions">
       <button type="button" id="addBtn" class="admin-pill unlocked" style="display:none;" onclick="toggleForm()">+ Upload</button>
-      <button type="button" id="lockBtn" class="admin-pill" onclick="toggleAdmin()">🔒</button>
     </div>
   </div>
 
@@ -34,15 +33,15 @@
     </div>
 
     <div class="tab-row">
-      <button class="f-tab active" onclick="filterCat('All', this)">All</button>
-      <button class="f-tab" onclick="filterCat('Assignment', this)">📝 Assignment</button>
-      <button class="f-tab" onclick="filterCat('Practical', this)">🧪 Practical</button>
-      <button class="f-tab" onclick="filterCat('PDF', this)">📄 PDF</button>
-      <button class="f-tab" onclick="filterCat('Other', this)">📦 Other</button>
+      <button type="button" class="f-tab active" data-cat="All" onclick="filterCat('All', this)">All</button>
+      <button type="button" class="f-tab" data-cat="Assignment" onclick="filterCat('Assignment', this)">📝 Assignment</button>
+      <button type="button" class="f-tab" data-cat="Practical" onclick="filterCat('Practical', this)">🧪 Practical</button>
+      <button type="button" class="f-tab" data-cat="PDF" onclick="filterCat('PDF', this)">📄 PDF</button>
+      <button type="button" class="f-tab" data-cat="Other" onclick="filterCat('Other', this)">📦 Other</button>
     </div>
 
     <div id="uploadForm" class="form-box">
-      <h4>Admin Upload: Assignment / Practical / PDF</h4>
+      <h4>Admin / Professor Upload (Live)</h4>
       <input type="text" id="docTitle" class="inp" placeholder="Title (e.g. C Programming Lab Practical-1)">
       <div class="acad-grid" style="margin-bottom:9px;">
         <select id="docDept" class="inp"></select>
@@ -56,92 +55,137 @@
         <option value="PDF">📄 PDF</option>
         <option value="Other">📦 Other</option>
       </select>
-      <input type="text" id="docDesc" class="inp" placeholder="Short Info (e.g. Submission Date: 25 Dec)">
+      <input type="text" id="docDesc" class="inp" placeholder="Short Info (e.g. Submission Date: 30 Dec)">
       <label class="file-pick-lbl">
-        <span id="dFileName">📄 Phone se PDF ya Photo chunein</span>
-        <input type="file" id="docFile" accept="application/pdf,.pdf,image/*" onchange="document.getElementById('dFileName').innerText = this.files[0] ? ('✓ ' + this.files[0].name) : '📄 Phone se PDF ya Photo chunein'">
+        <span id="dFileName">📄 Phone se PDF (max 550 KB) ya Photo chunein</span>
+        <input type="file" id="docFile" accept="application/pdf,.pdf,image/*" onchange="document.getElementById('dFileName').innerText = this.files[0] ? ('✓ ' + this.files[0].name) : '📄 Phone se PDF (max 550 KB) ya Photo chunein'">
       </label>
-      <input type="url" id="docLink" class="inp" placeholder="Ya Google Drive / Online Link (Optional)">
-      <button type="button" class="gold-btn" onclick="saveItem()">Upload File</button>
+      <input type="url" id="docLink" class="inp" placeholder="Ya Badi PDF ka Google Drive / Online Link (Optional)">
+      <button type="button" id="docSaveBtn" class="gold-btn" onclick="saveItem()">Upload Live</button>
     </div>
 
-    <div id="docList"></div>
+    <div id="docList">
+      <div class="empty-msg">⏳ Live Assignments &amp; Practicals load ho rahe hain...</div>
+    </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+
     let isAdmin = false;
     let currentCat = "All";
     let allDocs = [];
+    let isLoaded = false;
+    let loadError = "";
 
     initAcademicCascade("dfDept", "dfCourse", "dfBranch", "dfSem", renderDocs);
     initAcademicCascade("docDept", "docCourse", "docBranch", "docSem", null);
 
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("File read nahi ho payi."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) throw new Error("Invalid file data.");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "application/pdf";
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function detectFileKind(file) {
+      if (!file) return "";
+      const name = (file.name || "").toLowerCase();
+      if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+      if (file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(name)) return "photo";
+      return "";
+    }
+
     function applyMine() {
-      setCascadeValues("dfDept", "dfCourse", "dfBranch", "dfSem", student.dept, student.course, student.branch, student.sem);
+      setCascadeValues(
+        "dfDept", "dfCourse", "dfBranch", "dfSem",
+        student.dept || "All",
+        student.course || "All",
+        student.branch || "All",
+        student.sem || "All"
+      );
       renderDocs();
     }
+
     function resetFilter() {
       setCascadeValues("dfDept", "dfCourse", "dfBranch", "dfSem", "All", "All", "All", "All");
       renderDocs();
     }
-    function syncDirectUploadAccess(live) {
-  const btn = document.getElementById("lockBtn");
-  const addBtn = document.getElementById("addBtn");
-  const form = document.getElementById("uploadForm");
 
-  if (btn) btn.style.display = "none";
+    function syncDirectUploadAccess(liveState) {
+      const addBtn = document.getElementById("addBtn");
+      const form = document.getElementById("uploadForm");
 
-  const canUpload = Boolean(
-    live && (
-      live.isSuperAdmin ||
-      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
-    )
-  );
+      const canUpload = Boolean(
+        liveState && (
+          liveState.isSuperAdmin ||
+          (liveState.isProfessor && (!liveState.settings || liveState.settings.professorPostingEnabled !== false))
+        )
+      );
 
-  if (canUpload) {
-    isAdmin = true;
-    if (addBtn) addBtn.style.display = "inline-block";
-  } else {
-    isAdmin = false;
-    if (addBtn) addBtn.style.display = "none";
-    if (form) form.style.display = "none";
-  }
-  if (typeof renderDocs === "function") renderDocs();
-}
+      isAdmin = canUpload;
+      if (addBtn) addBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && form) form.style.display = "none";
 
-function toggleAdmin() {
-  syncDirectUploadAccess(window.KMCLU_LIVE);
-}
+      renderDocs();
+    }
 
-function toggleForm() {
-  if (!isAdmin) return;
-  const f = document.getElementById("uploadForm");
-  const isOpening = f.style.display !== "block";
-  f.style.display = isOpening ? "block" : "none";
-  if (isOpening) {
-    setCascadeValues(
-      "docDept", "docCourse", "docBranch", "docSem",
-      document.getElementById("dfDept")?.value || "All",
-      document.getElementById("dfCourse")?.value || "All",
-      document.getElementById("dfBranch")?.value || "All",
-      document.getElementById("dfSem")?.value || "All"
-    );
-  }
-}
-
-setTimeout(() => syncDirectUploadAccess(window.KMCLU_LIVE), 0);
-window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
+    function toggleForm() {
+      if (!isAdmin) return;
+      const f = document.getElementById("uploadForm");
+      const isOpening = f.style.display !== "block";
+      f.style.display = isOpening ? "block" : "none";
+      if (isOpening) {
+        setCascadeValues(
+          "docDept", "docCourse", "docBranch", "docSem",
+          document.getElementById("dfDept")?.value || "All",
+          document.getElementById("dfCourse")?.value || "All",
+          document.getElementById("dfBranch")?.value || "All",
+          document.getElementById("dfSem")?.value || "All"
+        );
+      }
+    }
 
     function filterCat(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".f-tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.cat === cat);
+      });
       renderDocs();
     }
-    function saveItem() {
-      if (!isAdmin) return;
+
+    async function saveItem() {
+      if (!isAdmin || !live.user) {
+        return alert("🚫 Sirf Super Admin ya Professor hi upload kar sakte hain.");
+      }
+
       const title = document.getElementById("docTitle").value.trim();
       const dept = document.getElementById("docDept").value;
       const course = document.getElementById("docCourse").value;
@@ -153,80 +197,209 @@ window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.det
       const link = document.getElementById("docLink").value.trim();
 
       if (!title) return alert("Title likhein!");
-      if (!file && !link) return alert("PDF/Photo chunein ya Link dalein!");
+      if (!file && !link) return alert("PDF/Photo chunein ya Google Drive / Online Link dalein!");
       if (!file && !/^https?:\/\//i.test(link)) return alert("Link https:// se shuru hona chahiye!");
 
-      const rec = {
-        id: Date.now(), title, dept, course, branch, sem, cat,
-        desc: desc || "KMCLU Academic Resource",
-        fileBlob: file || null, fileName: file ? file.name : "",
-        link: file ? "" : link
-      };
-      openCampusDB(db => {
-        const tx = db.transaction("docs", "readwrite");
-        tx.objectStore("docs").add(rec);
-        tx.oncomplete = () => {
-          document.getElementById("docTitle").value = "";
-          document.getElementById("docDesc").value = "";
-          document.getElementById("docFile").value = "";
-          document.getElementById("dFileName").innerText = "📄 Phone se PDF ya Photo chunein";
-          document.getElementById("docLink").value = "";
-          toggleForm();
-          loadDocs();
+      const saveBtn = document.getElementById("docSaveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Uploading Live...";
+
+      try {
+        let fileData = "";
+        let fileType = "link";
+        let fileName = "";
+
+        if (file) {
+          const kind = detectFileKind(file);
+          if (!kind) {
+            throw new Error("Sirf PDF ya Photo (JPG/PNG) file select karein.");
+          }
+          fileType = kind;
+          fileName = file.name;
+
+          if (kind === "photo") {
+            fileData = await compressImageToDataURL(file, 1050, 0.72);
+            if (fileData.length > 780000) {
+              fileData = await compressImageToDataURL(file, 820, 0.58);
+            }
+          } else {
+            if (file.size > 550 * 1024) {
+              throw new Error("PDF 550 KB se badi hai. Chhoti PDF upload karein ya neeche Google Drive link paste karein.");
+            }
+            fileData = await fileToDataURL(file);
+          }
+
+          if (fileData.length > 900000) {
+            throw new Error("File size cloud limit se zyada hai. Chhoti file chunein ya Google Drive link dalein.");
+          }
+        }
+
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
+        const rec = {
+          title,
+          dept,
+          course,
+          branch,
+          sem,
+          cat,
+          desc: desc || "KMCLU Academic Resource",
+          fileType,
+          fileData,
+          fileName,
+          link: file ? "" : link,
+          uploadedByUid: live.user.uid,
+          uploadedByName: uploader,
+          createdAt: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
         };
-      });
+
+        await addDoc(collection(db, "assignments"), rec);
+
+        document.getElementById("docTitle").value = "";
+        document.getElementById("docDesc").value = "";
+        document.getElementById("docFile").value = "";
+        document.getElementById("dFileName").innerText = "📄 Phone se PDF (max 550 KB) ya Photo chunein";
+        document.getElementById("docLink").value = "";
+        document.getElementById("uploadForm").style.display = "none";
+
+        // Uploaded item turant dikhane ke liye filter sync karein
+        setCascadeValues("dfDept", "dfCourse", "dfBranch", "dfSem", dept, course, branch, sem);
+        filterCat("All", null);
+        alert("✅ Live upload ho gaya! Ab sabhi students isse dekh sakte hain.");
+      } catch (err) {
+        console.error("Assignment upload error:", err);
+        alert("Upload fail ho gaya: " + (err.message || "Permission error"));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Upload Live";
+      }
     }
+
     function openItem(id) {
       const it = allDocs.find(x => x.id === id);
-      if (it) openBlobOrLink(it.fileBlob, it.link, it.fileName);
+      if (!it) return;
+
+      if (it.fileData) {
+        const isImg = it.fileType === "photo" || String(it.fileData).startsWith("data:image/");
+        if (isImg && typeof openPhotoViewer === "function") {
+          openPhotoViewer([it.fileData], 0, it.title);
+          return;
+        }
+        try {
+          const blob = dataURLtoBlob(it.fileData);
+          openBlobOrLink(blob, "", it.fileName || (isImg ? "assignment.jpg" : "assignment.pdf"));
+        } catch (err) {
+          alert("File open nahi ho payi.");
+        }
+        return;
+      }
+
+      if (it.link) {
+        openBlobOrLink(null, it.link, it.fileName || it.title);
+      } else {
+        alert("Is item mein koi file ya link nahi mila.");
+      }
     }
-    function deleteItem(id) {
+
+    async function deleteItem(id, btnEl) {
       if (!isAdmin) return;
-      openCampusDB(db => {
-        const tx = db.transaction("docs", "readwrite");
-        tx.objectStore("docs").delete(id);
-        tx.oncomplete = () => loadDocs();
-      });
+      if (!confirm("Kya aap is Assignment / Practical ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "assignments", String(id)));
+      } catch (err) {
+        console.error("Delete error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
-    function loadDocs() {
-      openCampusDB(db => {
-        const req = db.transaction("docs", "readonly").objectStore("docs").getAll();
-        req.onsuccess = () => { allDocs = req.result.reverse(); renderDocs(); };
-      });
-    }
+
     function renderDocs() {
       const list = document.getElementById("docList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
       const items = allDocs.filter(d =>
         (currentCat === "All" || d.cat === currentCat) &&
-        matchesAcademicFilter(d, document.getElementById("dfDept").value, document.getElementById("dfCourse").value,
-          document.getElementById("dfBranch").value, document.getElementById("dfSem").value)
+        matchesAcademicFilter(
+          d,
+          document.getElementById("dfDept").value,
+          document.getElementById("dfCourse").value,
+          document.getElementById("dfBranch").value,
+          document.getElementById("dfSem").value
+        )
       );
+
       if (!items.length) {
         list.innerHTML = '<div class="empty-msg">Is Department / Course / Branch ke liye abhi koi Assignment ya Practical nahi mila.</div>';
         return;
       }
-      list.innerHTML = items.map(d => `
-        <div class="item-card">
-          <div class="item-top"><span class="tag-blue">${esc(d.cat)}</span><span style="color:#ffd54f; font-weight:700;">${esc(d.sem !== "All" ? d.sem : "All Sem")}</span></div>
-          <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(d.title)}</h4>
-          <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(d.desc)}</p>
-          ${renderMetaBadges(d)}
-          <div style="display:flex; gap:8px;">
-            <button class="blue-btn" onclick="openItem(${d.id})">📂 Open / View</button>
-            ${isAdmin ? `<button class="red-btn" onclick="deleteItem(${d.id})">Delete</button>` : ""}
-          </div>
-        </div>`).join("");
+
+      list.innerHTML = items.map(d => {
+        const did = esc(d.id);
+        return `
+          <div class="item-card">
+            <div class="item-top">
+              <span class="tag-blue">${esc(d.cat)}</span>
+              <span style="color:#ffd54f; font-weight:700;">${esc(d.sem !== "All" ? d.sem : "All Sem")}</span>
+            </div>
+            <h4 style="font-size:14.5px; margin-bottom:4px;">${esc(d.title)}</h4>
+            <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:7px;">${esc(d.desc)}${d.createdAt ? ` • ${esc(d.createdAt)}` : ""}</p>
+            ${renderMetaBadges(d)}
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="blue-btn" onclick="openItem('${did}')">📂 Open / View</button>
+              ${isAdmin ? `<button type="button" class="red-btn" onclick="deleteItem('${did}', this)">Delete</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
     }
 
+    // HTML onclick handlers ke liye global export
+    window.applyMine = applyMine;
+    window.resetFilter = resetFilter;
+    window.toggleForm = toggleForm;
+    window.filterCat = filterCat;
+    window.saveItem = saveItem;
+    window.openItem = openItem;
+    window.deleteItem = deleteItem;
+
     applyMine();
-    loadDocs();
-  </script>
-  <script type="module">
-  import { auth, db } from "./firebase-init.js";
+    syncDirectUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncDirectUploadAccess(e.detail));
 
-  console.log("Firebase connected:", auth.app.options.projectId);
+    // Real-time Firestore listener
+    const qDocs = query(collection(db, "assignments"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qDocs,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderDocs();
+      },
+      (err) => {
+        console.error("Assignments live error:", err);
+        loadError = "Live data load nahi ho paya. Firebase Firestore Rules mein <b>assignments</b> allow karein.";
+        renderDocs();
+      }
+    );
   </script>
-  <script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
