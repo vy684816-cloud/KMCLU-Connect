@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>KMCLU HD PDF Books, Skills & Stories</title>
+  <title>KMCLU HD PDF Books, Skills &amp; Stories</title>
   <link rel="stylesheet" href="kmclu-hub.css">
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
@@ -74,30 +74,17 @@
 
     .top-right-btns { display: flex; align-items: center; gap: 6px; }
     .upload-toggle-btn {
+      display: none;
       border: none;
       padding: 8px 12px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      background: linear-gradient(135deg, #10b981, #06b6d4);
       color: #fff;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 5px 16px rgba(236, 72, 153, 0.38);
-      white-space: nowrap;
-    }
-    .upload-toggle-btn.unlocked {
-      background: linear-gradient(135deg, #10b981, #06b6d4);
       box-shadow: 0 5px 16px rgba(16, 185, 129, 0.38);
-    }
-    .lock-mini-btn {
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      background: rgba(239, 68, 68, 0.18);
-      color: #fecaca;
-      padding: 7px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
+      white-space: nowrap;
     }
 
     .wrap { max-width: 780px; margin: 0 auto; padding: 14px; }
@@ -231,6 +218,8 @@
       box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
     }
     .primary-btn:active { transform: scale(0.98); }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .dept-chips {
       display: flex;
       gap: 7px;
@@ -327,9 +316,9 @@
     .t-spec { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; }
     .t-sem { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22); }
 
-    .book-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 3px; line-height: 1.3; }
+    .book-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 3px; line-height: 1.3; word-break: break-word; }
     .book-meta { font-size: 11.5px; color: #93c5fd; margin-bottom: 4px; }
-    .book-desc { font-size: 11.5px; color: #cbd5e1; margin-bottom: 9px; line-height: 1.4; }
+    .book-desc { font-size: 11.5px; color: #cbd5e1; margin-bottom: 9px; line-height: 1.4; word-break: break-word; }
 
     .act-row { display: flex; flex-wrap: wrap; gap: 7px; }
     .btn-read {
@@ -364,6 +353,7 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .btn-del:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .empty-box {
       text-align: center;
@@ -374,53 +364,6 @@
       color: #cbd5e1;
       font-size: 13px;
       line-height: 1.6;
-    }
-
-    .pin-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 99998;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(3, 7, 18, 0.86);
-      backdrop-filter: blur(10px);
-    }
-    .pin-modal.open { display: flex; }
-    .pin-card {
-      width: 100%;
-      max-width: 340px;
-      padding: 20px;
-      border-radius: 20px;
-      background: linear-gradient(155deg, #0f172a, #1e1b4b);
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
-      text-align: center;
-    }
-    .pin-card h3 { font-size: 16px; color: #fde68a; margin-bottom: 6px; }
-    .pin-card p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
-    .pin-err { font-size: 12px; color: #fca5a5; min-height: 18px; margin-bottom: 8px; font-weight: 700; }
-    .pin-btn-row { display: flex; gap: 8px; }
-    .pin-cancel {
-      flex: 1;
-      padding: 10px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .pin-ok {
-      flex: 1;
-      padding: 10px;
-      border-radius: 11px;
-      border: none;
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      color: #fff;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .pdf-modal {
@@ -534,8 +477,7 @@
     </button>
     <div class="page-title">📚 KMCLU Books Hub</div>
     <div class="top-right-btns">
-      <button type="button" id="adminUploadBtn" class="upload-toggle-btn" onclick="onUploadBtnClick()">🔒 Admin Upload</button>
-      <button type="button" id="adminLockBtn" class="lock-mini-btn" style="display:none;" onclick="lockAdminMode()" title="Lock Admin">🔒</button>
+      <button type="button" id="adminUploadBtn" class="upload-toggle-btn" onclick="onUploadBtnClick()">+ Upload Book</button>
     </div>
   </div>
 
@@ -552,8 +494,8 @@
 
     <div id="uploadFormBox" class="glass-panel upload-form">
       <div class="sec-head">
-        <span>🔓 Admin Full HD PDF Upload</span>
-        <span style="font-size:11px; color:#34d399;">Admin Unlocked</span>
+        <span>📤 Admin / Professor Live Book Upload</span>
+        <span style="font-size:11px; color:#34d399;">Live Sync</span>
       </div>
 
       <div class="grid-2">
@@ -592,33 +534,34 @@
       </div>
 
       <div id="customAcademicRow" class="grid-2" style="display:none;">
-        <input type="text" id="upCustomBranch" class="inp" placeholder="Custom Branch / Category likhein">
-        <input type="text" id="upCustomSpec" class="inp" placeholder="Custom Specialization / Genre">
+        <input type="text" id="upCustomBranch" class="inp" maxlength="50" placeholder="Custom Branch / Category likhein">
+        <input type="text" id="upCustomSpec" class="inp" maxlength="50" placeholder="Custom Specialization / Genre">
       </div>
 
-      <input type="text" id="upTitle" class="inp" placeholder="Book Title (e.g. Atomic Habits / Premchand Kahaniyan / DSA)">
+      <input type="text" id="upTitle" class="inp" maxlength="110" placeholder="Book Title (e.g. Atomic Habits / Premchand Kahaniyan / DSA)">
       <div class="grid-2">
-        <input type="text" id="upAuthor" class="inp" placeholder="Author / Publisher (Optional)">
-        <input type="text" id="upCode" class="inp" placeholder="Code / Tag (e.g. AS-101 / STORY / SKILL)">
+        <input type="text" id="upAuthor" class="inp" maxlength="60" placeholder="Author / Publisher (Optional)">
+        <input type="text" id="upCode" class="inp" maxlength="20" placeholder="Code / Tag (e.g. AS-101 / STORY / SKILL)">
       </div>
-      <input type="text" id="upDesc" class="inp" placeholder="Short Note (e.g. Full HD Edition • Hindi/English)">
+      <input type="text" id="upDesc" class="inp" maxlength="220" placeholder="Short Note (e.g. Full HD Edition • Hindi/English)">
 
       <div class="mode-switch">
-        <button type="button" id="modeFileBtn" class="mode-btn active" onclick="setUploadMode('file')">📄 Phone se PDF Upload</button>
-        <button type="button" id="modeLinkBtn" class="mode-btn" onclick="setUploadMode('link')">🔗 Drive / Cloud PDF Link</button>
+        <button type="button" id="modeLinkBtn" class="mode-btn active" onclick="setUploadMode('link')">🔗 Drive / Cloud PDF Link</button>
+        <button type="button" id="modeFileBtn" class="mode-btn" onclick="setUploadMode('file')">📄 Chhoti PDF (Max 450 KB)</button>
       </div>
 
-      <div id="pdfFileSection">
+      <div id="pdfLinkSection">
+        <input type="url" id="upPdfUrl" class="inp" placeholder="Google Drive / Direct HD PDF Link paste karein (Recommended)">
+        <div style="font-size:10.5px; color:#93c5fd; margin:-3px 0 10px 2px;">Tip: Badi HD Books (1 MB – 500 MB) ke liye Google Drive link ("Anyone with the link") best hai.</div>
+      </div>
+
+      <div id="pdfFileSection" style="display:none;">
         <div class="file-drop-box">
           <span class="big-ico">📑</span>
-          <div class="title" id="pdfPickTitle">Full HD PDF File Chunein (Tap Here)</div>
-          <div class="sub" id="pdfPickSub">Original PDF bina quality loss ke save hogi</div>
+          <div class="title" id="pdfPickTitle">Chhoti PDF Chunein (Max 450 KB)</div>
+          <div class="sub" id="pdfPickSub">Notes, formula sheets ya chhoti PDFs direct live upload hongi</div>
           <input type="file" id="upPdfInput" class="file-overlay" accept=".pdf,application/pdf" onchange="onPdfSelected(this)">
         </div>
-      </div>
-
-      <div id="pdfLinkSection" style="display:none;">
-        <input type="url" id="upPdfUrl" class="inp" placeholder="Google Drive / Firebase / Direct PDF Link paste karein">
       </div>
 
       <div class="cover-pick-row">
@@ -630,7 +573,7 @@
         </div>
       </div>
 
-      <button type="button" id="saveBookBtn" class="primary-btn" onclick="saveBook()">✅ Upload Full HD Book</button>
+      <button type="button" id="saveBookBtn" class="primary-btn" onclick="saveBook()">✅ Publish Book Live</button>
     </div>
 
     <div class="glass-panel">
@@ -652,7 +595,7 @@
         </select>
       </div>
       <select id="fltSem" class="inp" style="margin-bottom:0;" onchange="renderBooks();">
-        <option value="All">All Semesters & Categories</option>
+        <option value="All">All Semesters &amp; Categories</option>
         <option value="Sem 1">Semester 1</option>
         <option value="Sem 2">Semester 2</option>
         <option value="Sem 3">Semester 3</option>
@@ -668,19 +611,8 @@
       </select>
     </div>
 
-    <div id="booksGrid" class="books-grid"></div>
-  </div>
-
-  <div id="adminPinModal" class="pin-modal" role="dialog" aria-modal="true" aria-label="Admin PIN Verification">
-    <div class="pin-card">
-      <h3>🔒 Admin Only Access</h3>
-      <p>Sirf Admin hi HD Books upload ya delete kar sakta hai. Kripya Admin PIN dalein:</p>
-      <input type="password" id="adminPinInput" class="inp" inputmode="numeric" maxlength="10" placeholder="Enter Admin PIN..." onkeydown="if(event.key==='Enter') verifyAdminPin()">
-      <div id="adminPinErr" class="pin-err"></div>
-      <div class="pin-btn-row">
-        <button type="button" class="pin-cancel" onclick="closePinModal()">Cancel</button>
-        <button type="button" class="pin-ok" onclick="verifyAdminPin()">Unlock</button>
-      </div>
+    <div id="booksGrid" class="books-grid">
+      <div class="empty-box">⏳ Live Books Library load ho rahi hai...</div>
     </div>
   </div>
 
@@ -688,6 +620,7 @@
     <div class="pdf-top">
       <div id="pdfViewerTitle" class="pdf-top-title">Book PDF</div>
       <div class="pdf-actions">
+        <button type="button" id="pdfModalOpenBtn" class="pdf-ext-btn" style="display:none;" onclick="openActiveExternal()">↗ Open Full</button>
         <button type="button" id="pdfModalDlBtn" class="pdf-ext-btn" onclick="downloadActivePdf()">⬇️ Save PDF</button>
         <button type="button" class="pdf-close" onclick="closePdfViewer()" aria-label="Close">×</button>
       </div>
@@ -712,9 +645,21 @@
     </div>
   </div>
   <script src="kmclu-hub.js"></script>
-  <script>
-    const ADMIN_BOOK_PIN = "2026";
-    let isAdminUnlocked = sessionStorage.getItem("kmclu_books_admin_unlocked") === "1";
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -780,7 +725,6 @@
     };
 
     const SPECIAL_CATS = ["🚀 Skills Books", "📖 Story Books", "📗 Reading Books", "✨ Extra Books"];
-
     const COVER_GRADIENTS = [
       "linear-gradient(145deg, #0ea5e9, #6366f1)",
       "linear-gradient(145deg, #10b981, #0284c7)",
@@ -789,16 +733,20 @@
       "linear-gradient(145deg, #14b8a6, #0f766e)",
       "linear-gradient(145deg, #f97316, #dc2626)"
     ];
+    const SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
 
     const safeEsc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
 
+    let isAdminUnlocked = false;
     let allBooks = [];
+    let isLoaded = false;
+    let loadError = "";
     let selectedDeptFilter = "All";
-    let uploadMode = "file";
+    let uploadMode = "link";
     let pickedPdfFile = null;
-    let pickedPdfBuffer = null;
+    let pickedPdfDataUrl = "";
     let pickedCoverDataUrl = "";
 
     let activeBookRecord = null;
@@ -807,36 +755,24 @@
     let pdfScale = 1.0;
     let pdfRendering = false;
     let pdfPendingPage = null;
+    let viewerSessionId = 0;
 
-    function openBooksDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("KMCLU_BOOKS_HD_DB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("pdf_books")) {
-            db.createObjectStore("pdf_books", { keyPath: "id" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    function fileToArrayBuffer(file) {
-      if (file.arrayBuffer) return file.arrayBuffer();
+    function fileToDataURL(file) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onload = () => resolve(r.result);
-        r.onerror = () => reject(r.error);
-        r.readAsArrayBuffer(file);
+        r.onerror = () => reject(new Error("File read nahi ho payi."));
+        r.readAsDataURL(file);
       });
     }
 
-    async function getBufferFromBook(book) {
-      if (book.pdfBuffer instanceof ArrayBuffer) return book.pdfBuffer;
-      if (book.pdfBuffer && book.pdfBuffer.buffer instanceof ArrayBuffer) return book.pdfBuffer.buffer;
-      if (book.pdfBlob) return await fileToArrayBuffer(book.pdfBlob);
-      return null;
+    function dataURLtoUint8Array(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) throw new Error("Invalid PDF data.");
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
     }
 
     function loadScriptUrl(src) {
@@ -877,72 +813,32 @@
       return false;
     }
 
-    function updateAdminUI() {
+    function syncBooksUploadAccess(liveState) {
+      const canUpload = Boolean(
+        liveState && (
+          liveState.isSuperAdmin ||
+          (liveState.isProfessor && (!liveState.settings || liveState.settings.professorPostingEnabled !== false))
+        )
+      );
+      isAdminUnlocked = canUpload;
       const upBtn = document.getElementById("adminUploadBtn");
-      const lockBtn = document.getElementById("adminLockBtn");
-        if (lockBtn) lockBtn.style.display = "none";
-  if (isAdminUnlocked) {
-    if (upBtn) {
-      upBtn.style.display = "inline-block";
-      upBtn.textContent = "+ Upload Book";
-      upBtn.classList.add("unlocked");
-    }
-  } else {
-    if (upBtn) {
-      upBtn.style.display = "none";
-      upBtn.classList.remove("unlocked");
-    }
-
-        document.getElementById("uploadFormBox").classList.remove("open");
-      }
+      const formBox = document.getElementById("uploadFormBox");
+      if (upBtn) upBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && formBox) formBox.classList.remove("open");
       renderBooks();
     }
 
     function onUploadBtnClick() {
-      if (isAdminUnlocked) {
-        document.getElementById("uploadFormBox").classList.toggle("open");
-        } else {
-    alert("🚫 Sirf Super Admin ya Professor hi book upload kar sakte hain.");
-  }
-
+      if (!isAdminUnlocked) {
+        alert("🚫 Sirf Super Admin ya Professor hi book upload kar sakte hain.");
+        return;
+      }
+      document.getElementById("uploadFormBox").classList.toggle("open");
     }
-
-    function closePinModal() {
-      document.getElementById("adminPinModal").classList.remove("open");
-    }
-
-    function syncBooksUploadAccess(live) {
-  const canUpload = Boolean(
-    live && (
-      live.isSuperAdmin ||
-      (live.isProfessor && live.settings?.professorPostingEnabled !== false)
-    )
-  );
-  isAdminUnlocked = canUpload;
-  if (typeof closePinModal === "function") closePinModal();
-  if (typeof updateAdminUI === "function") updateAdminUI();
-}
-
-function verifyAdminPin() {
-  if (typeof closePinModal === "function") closePinModal();
-  syncBooksUploadAccess(window.KMCLU_LIVE);
-}
-
-function lockAdminMode() {
-  syncBooksUploadAccess(window.KMCLU_LIVE);
-}
-
-setTimeout(() => syncBooksUploadAccess(window.KMCLU_LIVE), 0);
-window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.detail));
-
 
     function goBackBooks() {
       if (document.getElementById("pdfViewerModal").classList.contains("open")) {
         closePdfViewer();
-        return;
-      }
-      if (document.getElementById("adminPinModal").classList.contains("open")) {
-        closePinModal();
         return;
       }
       const sameOrigin = document.referrer && document.referrer.startsWith(window.location.origin);
@@ -1000,6 +896,13 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       return (bytes / (1024 * 1024)).toFixed(2) + " MB";
     }
 
+    function resetPickedPdfUI() {
+      pickedPdfFile = null;
+      pickedPdfDataUrl = "";
+      document.getElementById("pdfPickTitle").textContent = "Chhoti PDF Chunein (Max 450 KB)";
+      document.getElementById("pdfPickSub").textContent = "Notes, formula sheets ya chhoti PDFs direct live upload hongi";
+    }
+
     async function onPdfSelected(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -1007,20 +910,27 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       if (!isPdf) {
         alert("Kripya sirf .PDF file chunein!");
         input.value = "";
+        resetPickedPdfUI();
+        return;
+      }
+      if (file.size > 450 * 1024) {
+        alert("Direct cloud upload ke liye PDF 450 KB se chhoti honi chahiye.\nBadi HD Book PDF ke liye '🔗 Drive / Cloud PDF Link' option use karein!");
+        input.value = "";
+        resetPickedPdfUI();
         return;
       }
       document.getElementById("pdfPickTitle").textContent = "⏳ PDF read ho rahi hai...";
       try {
-        pickedPdfBuffer = await fileToArrayBuffer(file);
+        pickedPdfDataUrl = await fileToDataURL(file);
         pickedPdfFile = file;
         document.getElementById("pdfPickTitle").textContent = "✅ " + file.name;
-        document.getElementById("pdfPickSub").textContent = `Full HD PDF Ready • Size: ${formatSize(file.size)}`;
+        document.getElementById("pdfPickSub").textContent = `Ready to publish live • Size: ${formatSize(file.size)}`;
         if (!document.getElementById("upTitle").value.trim()) {
-          document.getElementById("upTitle").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ");
+          document.getElementById("upTitle").value = file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").slice(0, 100);
         }
       } catch (err) {
-        pickedPdfFile = null;
-        pickedPdfBuffer = null;
+        input.value = "";
+        resetPickedPdfUI();
         document.getElementById("pdfPickTitle").textContent = "⚠️ PDF read fail ho gayi, dubara chunein";
       }
     }
@@ -1028,11 +938,30 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
     function onCoverSelected(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      const isImg = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name || "");
+      if (!isImg) {
+        alert("Sirf JPG, PNG ya WEBP cover image chunein!");
+        input.value = "";
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        alert("Cover photo 15 MB se badi hai. Chhoti photo chunein.");
+        input.value = "";
+        return;
+      }
       const reader = new FileReader();
+      reader.onerror = () => {
+        input.value = "";
+        alert("Cover image read nahi ho payi.");
+      };
       reader.onload = (ev) => {
         const img = new Image();
+        img.onerror = () => {
+          input.value = "";
+          alert("Valid cover image select karein.");
+        };
         img.onload = () => {
-          const maxSide = 720;
+          const maxSide = 420;
           let w = img.width, h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
@@ -1041,12 +970,14 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
           const c = document.createElement("canvas");
           c.width = w; c.height = h;
           const ctx = c.getContext("2d");
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(0, 0, w, h);
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
-          pickedCoverDataUrl = c.toDataURL("image/jpeg", 0.88);
+          pickedCoverDataUrl = c.toDataURL("image/jpeg", 0.72);
           document.getElementById("coverPreviewThumb").innerHTML = `<img src="${pickedCoverDataUrl}" alt="Cover">`;
-          document.getElementById("coverPickSub").textContent = "✅ HD Cover ready";
+          document.getElementById("coverPickSub").textContent = "✅ Cover ready";
         };
         img.src = ev.target.result;
       };
@@ -1054,23 +985,29 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
     }
 
     function normalizePdfLink(url) {
-      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
-      if (m && m[1]) {
+      const clean = String(url || "").trim();
+      let driveId = "";
+      const m1 = clean.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+      const m2 = clean.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([^&#]+)/i);
+      if (m1 && m1[1]) driveId = m1[1];
+      else if (m2 && m2[1]) driveId = m2[1];
+
+      if (driveId) {
         return {
-          viewUrl: `https://drive.google.com/file/d/${m[1]}/preview`,
-          directUrl: `https://drive.google.com/uc?export=download&id=${m[1]}`
+          viewUrl: `https://drive.google.com/file/d/${driveId}/preview`,
+          directUrl: `https://drive.google.com/uc?export=download&id=${driveId}`,
+          openUrl: `https://drive.google.com/file/d/${driveId}/view`
         };
       }
-      return { viewUrl: url, directUrl: url };
+      return { viewUrl: clean, directUrl: clean, openUrl: clean };
     }
-
     async function saveBook() {
-      if (!isAdminUnlocked) {
-        onUploadBtnClick();
+      if (!isAdminUnlocked || !live.user) {
+        alert("🚫 Sirf Super Admin ya Professor hi book upload kar sakte hain.");
         return;
       }
 
-      let dept = document.getElementById("upDept").value;
+      const dept = document.getElementById("upDept").value;
       let branch = document.getElementById("upBranch").value;
       let spec = document.getElementById("upSpec").value;
       const sem = document.getElementById("upSem").value;
@@ -1087,73 +1024,97 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       if (!title) return alert("Book ka Title zaroor likhein!");
 
       let pdfUrl = "";
+      let pdfData = "";
       let fileName = title.replace(/[^a-z0-9]+/gi, "_") + ".pdf";
       let fileSize = 0;
 
       if (uploadMode === "file") {
-        if (!pickedPdfBuffer || pickedPdfBuffer.byteLength === 0) {
-          return alert("Kripya Full HD PDF file chunein!");
+        if (!pickedPdfDataUrl || !pickedPdfFile) {
+          return alert("Kripya PDF file (max 450 KB) chunein ya Drive Link tab use karein!");
         }
-        fileName = (pickedPdfFile && pickedPdfFile.name) ? pickedPdfFile.name : fileName;
-        fileSize = pickedPdfBuffer.byteLength;
+        pdfData = pickedPdfDataUrl;
+        fileName = pickedPdfFile.name || fileName;
+        fileSize = pickedPdfFile.size || 0;
       } else {
         pdfUrl = document.getElementById("upPdfUrl").value.trim();
-        if (!/^https?:\/\//i.test(pdfUrl)) return alert("Valid https:// PDF ya Google Drive link dalein!");
+        if (!/^https?:\/\//i.test(pdfUrl)) {
+          return alert("Valid https:// PDF ya Google Drive link dalein!");
+        }
+      }
+
+      if (pdfData.length + pickedCoverDataUrl.length > 880000) {
+        return alert("PDF aur Cover milakar size zyada ho raha hai. Cover hata dein ya Google Drive Link mode use karein.");
       }
 
       const btn = document.getElementById("saveBookBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ Full HD Book Save Ho Rahi Hai...";
+      btn.textContent = "⏳ Book Live Publish Ho Rahi Hai...";
 
       try {
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
         const record = {
-          id: Date.now(),
-          dept, branch, spec, sem,
-          title, author, code,
+          dept,
+          branch,
+          spec,
+          sem,
+          title,
+          author,
+          code,
           desc: desc || `${branch} (${spec}) — Full HD PDF`,
           mode: uploadMode,
-          pdfBuffer: uploadMode === "file" ? pickedPdfBuffer : null,
+          pdfData: uploadMode === "file" ? pdfData : "",
           pdfUrl: uploadMode === "link" ? pdfUrl : "",
           fileName,
           fileSize,
           cover: pickedCoverDataUrl,
           gradIdx: Math.floor(Math.random() * COVER_GRADIENTS.length),
-          uploadedBy: "KMCLU Admin",
-          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+          uploadedByUid: live.user.uid,
+          uploadedBy: uploader,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
         };
 
-        const db = await openBooksDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction("pdf_books", "readwrite");
-          tx.objectStore("pdf_books").add(record);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
+        await addDoc(collection(db, "books"), record);
 
         document.getElementById("upTitle").value = "";
         document.getElementById("upAuthor").value = "";
         document.getElementById("upCode").value = "";
         document.getElementById("upDesc").value = "";
+        document.getElementById("upCustomBranch").value = "";
+        document.getElementById("upCustomSpec").value = "";
         document.getElementById("upPdfUrl").value = "";
         document.getElementById("upPdfInput").value = "";
         document.getElementById("upCoverInput").value = "";
-        document.getElementById("pdfPickTitle").textContent = "Full HD PDF File Chunein (Tap Here)";
-        document.getElementById("pdfPickSub").textContent = "Original PDF bina quality loss ke save hogi";
+        resetPickedPdfUI();
         document.getElementById("coverPreviewThumb").innerHTML = "📘";
         document.getElementById("coverPickSub").textContent = "Na chunein to colorful auto-cover banega";
-        pickedPdfFile = null;
-        pickedPdfBuffer = null;
         pickedCoverDataUrl = "";
 
         document.getElementById("uploadFormBox").classList.remove("open");
-        await loadBooks();
+
+        // Nayi uploaded book turant dikhane ke liye filters sync karein
+        selectedDeptFilter = dept;
+        document.getElementById("bookSearch").value = "";
+        document.getElementById("fltBranch").value = "All";
+        document.getElementById("fltSpec").value = "All";
+        document.getElementById("fltSem").value = "All";
+        renderDeptChips();
+        syncFilterBranches();
+        renderBooks();
+        alert("✅ Book LIVE upload ho gayi! Ab sabhi students isse padh aur download kar sakte hain.");
       } catch (err) {
-        alert("Book save nahi ho payi (phone storage full ho sakti hai). Badi files ke liye Drive Link mode use karein.");
+        console.error("Book upload error:", err);
+        alert("Book upload fail ho gayi: " + (err.message || "Permission error"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "✅ Upload Full HD Book";
+        btn.textContent = "✅ Publish Book Live";
       }
     }
+
     function getDeptTagClass(dept) {
       if (dept === "🚀 Skills Books") return "t-skill";
       if (dept === "📖 Story Books") return "t-story";
@@ -1167,12 +1128,14 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       document.getElementById("deptChips").innerHTML = depts.map(d => {
         const isSpecial = SPECIAL_CATS.includes(d);
         const cls = `chip ${isSpecial ? "special-chip" : ""} ${selectedDeptFilter === d ? "active" : ""}`;
-        return `<button type="button" class="${cls}" onclick="selectDeptChip('${safeEsc(d)}')">${safeEsc(d)}</button>`;
+        return `<button type="button" class="${cls}" data-dept="${safeEsc(d)}" onclick="selectDeptChip(this.dataset.dept)">${safeEsc(d)}</button>`;
       }).join("");
     }
 
     function selectDeptChip(dept) {
       selectedDeptFilter = dept;
+      document.getElementById("fltBranch").value = "All";
+      document.getElementById("fltSpec").value = "All";
       renderDeptChips();
       syncFilterBranches();
       renderBooks();
@@ -1180,6 +1143,7 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
 
     function syncFilterBranches() {
       const brSel = document.getElementById("fltBranch");
+      const prevBranch = brSel.value || "All";
       let branchList = [];
       if (selectedDeptFilter === "All") {
         Object.values(ACADEMIC_TREE).forEach(obj => branchList.push(...Object.keys(obj)));
@@ -1187,18 +1151,20 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
         branchList = Object.keys(ACADEMIC_TREE[selectedDeptFilter] || {});
       }
       allBooks.forEach(b => {
-        if ((selectedDeptFilter === "All" || b.dept === selectedDeptFilter) && !branchList.includes(b.branch)) {
+        if ((selectedDeptFilter === "All" || b.dept === selectedDeptFilter) && b.branch && !branchList.includes(b.branch)) {
           branchList.push(b.branch);
         }
       });
       brSel.innerHTML = `<option value="All">All Branches / Book Types</option>` +
         branchList.map(b => `<option value="${safeEsc(b)}">${safeEsc(b)}</option>`).join("");
+      brSel.value = branchList.includes(prevBranch) ? prevBranch : "All";
       syncFilterSpecs();
     }
 
     function syncFilterSpecs() {
       const branch = document.getElementById("fltBranch").value;
       const specSel = document.getElementById("fltSpec");
+      const prevSpec = specSel.value || "All";
       const specSet = new Set();
 
       Object.entries(ACADEMIC_TREE).forEach(([d, bObj]) => {
@@ -1211,41 +1177,38 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
 
       allBooks.forEach(b => {
         if ((selectedDeptFilter === "All" || b.dept === selectedDeptFilter) &&
-            (branch === "All" || b.branch === branch)) {
+            (branch === "All" || b.branch === branch) && b.spec) {
           specSet.add(b.spec);
         }
       });
 
+      const list = Array.from(specSet);
       specSel.innerHTML = `<option value="All">All Specializations / Genres</option>` +
-        Array.from(specSet).map(s => `<option value="${safeEsc(s)}">${safeEsc(s)}</option>`).join("");
+        list.map(s => `<option value="${safeEsc(s)}">${safeEsc(s)}</option>`).join("");
+      specSel.value = list.includes(prevSpec) ? prevSpec : "All";
     }
 
     function resetFilters() {
       selectedDeptFilter = "All";
       document.getElementById("bookSearch").value = "";
+      document.getElementById("fltBranch").value = "All";
+      document.getElementById("fltSpec").value = "All";
       document.getElementById("fltSem").value = "All";
       renderDeptChips();
       syncFilterBranches();
       renderBooks();
     }
 
-    async function loadBooks() {
-      try {
-        const db = await openBooksDB();
-        allBooks = await new Promise((resolve, reject) => {
-          const req = db.transaction("pdf_books", "readonly").objectStore("pdf_books").getAll();
-          req.onsuccess = () => resolve((req.result || []).reverse());
-          req.onerror = () => reject(req.error);
-        });
-        syncFilterBranches();
-        renderBooks();
-      } catch (e) {
-        document.getElementById("booksGrid").innerHTML =
-          '<div class="empty-box">⚠️ Storage load error. Browser refresh karein.</div>';
-      }
-    }
-
     function renderBooks() {
+      const grid = document.getElementById("booksGrid");
+      if (!grid) return;
+
+      if (loadError) {
+        grid.innerHTML = `<div class="empty-box">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
       const q = (document.getElementById("bookSearch").value || "").trim().toLowerCase();
       const fltBranch = document.getElementById("fltBranch").value;
       const fltSpec = document.getElementById("fltSpec").value;
@@ -1267,26 +1230,30 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       document.getElementById("statDepts").textContent = new Set(allBooks.map(b => b.dept)).size;
       document.getElementById("statShowing").textContent = filtered.length;
 
-      const grid = document.getElementById("booksGrid");
       if (!filtered.length) {
         grid.innerHTML = `
           <div class="empty-box">
             📚 Is category me abhi koi PDF book nahi mili.<br>
-            Admin upar <b>🔒 Admin Upload</b> dabakar PIN se Academic, Skills, Story, Reading ya Extra books upload kar sakte hain.
+            ${isAdminUnlocked
+              ? 'Upar <b>+ Upload Book</b> dabakar Academic, Skills, Story, Reading ya Extra books live upload karein.'
+              : 'Doosri category ya filter check karein — Admin / Professor jald nayi books add karenge.'}
           </div>
         `;
         return;
       }
 
       grid.innerHTML = filtered.map(b => {
-        const grad = COVER_GRADIENTS[b.gradIdx % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
+        const bid = safeEsc(b.id);
+        const grad = COVER_GRADIENTS[(Number(b.gradIdx) || 0) % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
         const deptTagClass = getDeptTagClass(b.dept);
+        const validCover = b.cover && SAFE_IMG_REGEX.test(String(b.cover));
+
         return `
           <div class="book-card">
-            <div class="book-cover" style="background:${grad};" onclick="openBookPdf(${b.id})">
-              ${b.cover ? `<img src="${b.cover}" alt="${safeEsc(b.title)}">` : ""}
+            <div class="book-cover" style="background:${grad};" onclick="openBookPdf('${bid}')">
+              ${validCover ? `<img src="${safeEsc(b.cover)}" alt="${safeEsc(b.title)}">` : ""}
               <span class="hd-badge">HD PDF</span>
-              ${b.cover ? "" : `<span class="cover-mini-title">${safeEsc(b.title)}</span>`}
+              ${validCover ? "" : `<span class="cover-mini-title">${safeEsc(b.title)}</span>`}
               <span class="hd-badge" style="color:#fff; border-color:rgba(255,255,255,0.35);">${safeEsc(b.sem)}</span>
             </div>
             <div class="book-body">
@@ -1297,21 +1264,21 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
                 ${b.code ? `<span class="tag t-sem">${safeEsc(b.code)}</span>` : ""}
               </div>
               <div class="book-title">${safeEsc(b.title)}</div>
-              <div class="book-meta">✍️ ${safeEsc(b.author)} • 📦 ${safeEsc(formatSize(b.fileSize))} • ${safeEsc(b.createdAt)}</div>
+              <div class="book-meta">✍️ ${safeEsc(b.author)} • 📦 ${safeEsc(formatSize(b.fileSize))} • ${safeEsc(b.createdAt || "")}</div>
               <div class="book-desc">${safeEsc(b.desc)}</div>
               <div class="act-row">
-                <button type="button" class="btn-read" onclick="openBookPdf(${b.id})">📖 Read Full HD</button>
-                <button type="button" class="btn-dl" onclick="downloadBookPdf(${b.id})">⬇️ Download</button>
-                ${isAdminUnlocked ? `<button type="button" class="btn-del" onclick="deleteBook(${b.id})">🗑️</button>` : ""}
+                <button type="button" class="btn-read" onclick="openBookPdf('${bid}')">📖 Read Full HD</button>
+                <button type="button" class="btn-dl" onclick="downloadBookPdf('${bid}')">⬇️ Download</button>
+                ${isAdminUnlocked ? `<button type="button" class="btn-del" onclick="deleteBook('${bid}', this)">🗑️</button>` : ""}
               </div>
             </div>
           </div>
         `;
       }).join("");
     }
-
     async function renderPdfPage(num) {
       if (!pdfDoc) return;
+      const mySession = viewerSessionId;
       pdfRendering = true;
       const statusEl = document.getElementById("pdfStatusMsg");
       const canvas = document.getElementById("pdfCanvas");
@@ -1319,6 +1286,8 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
 
       try {
         const page = await pdfDoc.getPage(num);
+        if (mySession !== viewerSessionId) return;
+
         const baseViewport = page.getViewport({ scale: 1 });
         const availWidth = Math.max(280, stage.clientWidth - 20);
         const fitScale = availWidth / baseViewport.width;
@@ -1335,6 +1304,7 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         await page.render({ canvasContext: ctx, viewport }).promise;
+        if (mySession !== viewerSessionId) return;
 
         statusEl.style.display = "none";
         canvas.style.display = "block";
@@ -1343,11 +1313,12 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
         document.getElementById("btnPrevPage").disabled = num <= 1;
         document.getElementById("btnNextPage").disabled = num >= pdfDoc.numPages;
       } catch (err) {
+        if (mySession !== viewerSessionId) return;
         statusEl.style.display = "block";
         statusEl.innerHTML = "⚠️ Page render nahi ho paya. Upar <b>⬇️ Save PDF</b> dabakar phone PDF viewer me kholein.";
       } finally {
         pdfRendering = false;
-        if (pdfPendingPage !== null) {
+        if (pdfPendingPage !== null && mySession === viewerSessionId) {
           const next = pdfPendingPage;
           pdfPendingPage = null;
           renderPdfPage(next);
@@ -1356,11 +1327,8 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
     }
 
     function queuePdfRender(num) {
-      if (pdfRendering) {
-        pdfPendingPage = num;
-      } else {
-        renderPdfPage(num);
-      }
+      if (pdfRendering) pdfPendingPage = num;
+      else renderPdfPage(num);
     }
 
     function changePdfPage(delta) {
@@ -1379,8 +1347,15 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
     }
 
     async function openBookPdf(id) {
-      const b = allBooks.find(x => x.id === id);
+      const b = allBooks.find(x => String(x.id) === String(id));
       if (!b) return;
+
+      const mySession = ++viewerSessionId;
+      pdfPendingPage = null;
+      if (pdfDoc) {
+        try { pdfDoc.destroy(); } catch (e) {}
+        pdfDoc = null;
+      }
       activeBookRecord = b;
 
       const modal = document.getElementById("pdfViewerModal");
@@ -1389,6 +1364,7 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       const controlsBar = document.getElementById("pdfControlsBar");
       const statusEl = document.getElementById("pdfStatusMsg");
       const canvas = document.getElementById("pdfCanvas");
+      const openBtn = document.getElementById("pdfModalOpenBtn");
 
       document.getElementById("pdfViewerTitle").textContent = `${b.title} (${b.branch})`;
       modal.classList.add("open");
@@ -1399,10 +1375,12 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
         canvasStage.style.display = "none";
         controlsBar.style.display = "none";
         iframeBox.style.display = "block";
+        if (openBtn) openBtn.style.display = "inline-block";
         document.getElementById("pdfFrame").src = links.viewUrl;
         return;
       }
 
+      if (openBtn) openBtn.style.display = "none";
       iframeBox.style.display = "none";
       canvasStage.style.display = "flex";
       controlsBar.style.display = "flex";
@@ -1411,28 +1389,37 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       statusEl.textContent = "⏳ Full HD PDF reader load ho raha hai...";
 
       try {
-        const buf = await getBufferFromBook(b);
-        if (!buf || buf.byteLength === 0) {
-          statusEl.innerHTML = "⚠️ PDF data empty hai. Admin PIN se is book ko delete karke dubara upload karein.";
+        if (!b.pdfData) {
+          statusEl.innerHTML = "⚠️ PDF data empty hai. Admin is book ko delete karke dubara upload karein.";
           return;
         }
-
+        const bytes = dataURLtoUint8Array(b.pdfData);
         const ready = await ensurePdfJs();
+        if (mySession !== viewerSessionId) return;
+
         if (!ready) {
-          statusEl.innerHTML = "⚠️ Editor preview ne PDF reader block kiya hai.<br>Ise <b>Chrome browser</b> me kholein ya upar <b>⬇️ Save PDF</b> dabayein.";
+          statusEl.innerHTML = "⚠️ PDF reader load nahi hua.<br>Upar <b>⬇️ Save PDF</b> dabakar direct phone viewer me kholein.";
           return;
         }
 
-        pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+        const loadedDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+        if (mySession !== viewerSessionId) {
+          try { loadedDoc.destroy(); } catch (e) {}
+          return;
+        }
+        pdfDoc = loadedDoc;
         pdfPageNum = 1;
         pdfScale = 1.0;
         renderPdfPage(1);
       } catch (err) {
+        if (mySession !== viewerSessionId) return;
         statusEl.innerHTML = "⚠️ PDF in-app preview fail hua.<br>Upar <b>⬇️ Save PDF</b> dabakar direct phone PDF reader me kholein.";
       }
     }
 
     function closePdfViewer() {
+      viewerSessionId++;
+      pdfPendingPage = null;
       document.getElementById("pdfViewerModal").classList.remove("open");
       document.getElementById("pdfFrame").src = "about:blank";
       document.body.style.overflow = "";
@@ -1443,12 +1430,19 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
       activeBookRecord = null;
     }
 
+    function openActiveExternal() {
+      if (activeBookRecord && activeBookRecord.pdfUrl) {
+        const links = normalizePdfLink(activeBookRecord.pdfUrl);
+        window.open(links.openUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
     async function downloadActivePdf() {
       if (activeBookRecord) await downloadBookPdf(activeBookRecord.id);
     }
 
     async function downloadBookPdf(id) {
-      const b = allBooks.find(x => x.id === id);
+      const b = allBooks.find(x => String(x.id) === String(id));
       if (!b) return;
 
       if (b.mode === "link" && b.pdfUrl) {
@@ -1457,49 +1451,95 @@ window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.deta
         return;
       }
 
-      const buf = await getBufferFromBook(b);
-      if (!buf || buf.byteLength === 0) {
-        return alert("PDF file data nahi mila. Kripya dubara upload karein.");
+      if (!b.pdfData) {
+        return alert("PDF file data nahi mila.");
       }
 
-      const blob = new Blob([buf], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = b.fileName || "KMCLU_Book_HD.pdf";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      try {
+        const bytes = dataURLtoUint8Array(b.pdfData);
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = b.fileName || "KMCLU_Book_HD.pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (err) {
+        alert("PDF download nahi ho payi.");
+      }
     }
 
-    async function deleteBook(id) {
+    async function deleteBook(id, btnEl) {
       if (!isAdminUnlocked) {
-        onUploadBtnClick();
+        alert("🚫 Sirf Super Admin ya Professor hi book delete kar sakte hain.");
         return;
       }
-      if (!confirm("Kya aap is PDF book ko delete karna chahte hain?")) return;
-      const db = await openBooksDB();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction("pdf_books", "readwrite");
-        tx.objectStore("pdf_books").delete(id);
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-      loadBooks();
+      if (!confirm("Kya aap is PDF book ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "books", String(id)));
+      } catch (err) {
+        console.error("Delete book error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "🗑️";
+        }
+      }
     }
+
+    // HTML onclick/onchange handlers ke liye global export
+    window.goBackBooks = goBackBooks;
+    window.onUploadBtnClick = onUploadBtnClick;
+    window.syncUploadBranches = syncUploadBranches;
+    window.syncUploadSpecs = syncUploadSpecs;
+    window.setUploadMode = setUploadMode;
+    window.onPdfSelected = onPdfSelected;
+    window.onCoverSelected = onCoverSelected;
+    window.saveBook = saveBook;
+    window.resetFilters = resetFilters;
+    window.renderBooks = renderBooks;
+    window.syncFilterSpecs = syncFilterSpecs;
+    window.selectDeptChip = selectDeptChip;
+    window.openBookPdf = openBookPdf;
+    window.downloadBookPdf = downloadBookPdf;
+    window.deleteBook = deleteBook;
+    window.downloadActivePdf = downloadActivePdf;
+    window.openActiveExternal = openActiveExternal;
+    window.closePdfViewer = closePdfViewer;
+    window.changePdfPage = changePdfPage;
+    window.changePdfZoom = changePdfZoom;
 
     initUploadDropdowns();
     renderDeptChips();
-    updateAdminUI();
-    loadBooks();
+    syncFilterBranches();
+    syncBooksUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncBooksUploadAccess(e.detail));
+
+    // Real-time Firestore listener
+    const qBooks = query(collection(db, "books"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qBooks,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allBooks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        syncFilterBranches();
+        renderBooks();
+      },
+      (err) => {
+        console.error("Books live error:", err);
+        loadError = "Live Books load nahi ho payi. Firebase Firestore Rules mein <b>books</b> allow karein.";
+        renderBooks();
+      }
+    );
   </script>
- <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
