@@ -1,10 +1,32 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMCLU Campus Buy &amp; Sell</title>
   <link rel="stylesheet" href="kmclu-hub.css">
+  <style>
+    .login-hint {
+      display: none;
+      background: rgba(255, 202, 40, 0.14);
+      border: 1px solid rgba(255, 202, 40, 0.45);
+      color: #fde68a;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .login-hint a {
+      color: #ffca28;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .gold-btn:disabled, .red-btn:disabled, .admin-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
   <div class="page-top">
@@ -19,8 +41,11 @@
     <!-- Main Product List View -->
     <div id="marketMainView">
       <div id="sellForm" class="form-box">
-        <h4>📦 Apna Product Sell Karein (Max 5 Photos)</h4>
-        <input type="text" id="mkTitle" class="inp" placeholder="Product Name (e.g. Casio FX-991EX / B.Tech Books)">
+        <h4>📦 Apna Product Sell Karein (Max 5 Photos • Live)</h4>
+        <div id="marketLoginHint" class="login-hint">
+          ⚠️ Product post karne ke liye pehle <a href="login.html">Login karein</a>.
+        </div>
+        <input type="text" id="mkTitle" class="inp" maxlength="90" placeholder="Product Name (e.g. Casio FX-991EX / B.Tech Books)">
         <div class="acad-grid" style="margin-bottom:9px;">
           <select id="mkCat" class="inp">
             <option value="Books">📚 Books</option>
@@ -29,35 +54,37 @@
             <option value="Hostel Gear">🛏️ Hostel Gear</option>
             <option value="Other">📦 Other</option>
           </select>
-          <input type="number" id="mkPrice" class="inp" placeholder="Price (₹)" min="0">
+          <input type="number" id="mkPrice" class="inp" placeholder="Price (₹)" min="0" max="500000">
         </div>
         <select id="mkCond" class="inp">
           <option value="Like New">Condition: Like New</option>
           <option value="Good">Condition: Good</option>
           <option value="Used">Condition: Used</option>
         </select>
-        <textarea id="mkDesc" class="inp" placeholder="Details likhein (kitna purana hai, campus me kahan milenge)..."></textarea>
+        <textarea id="mkDesc" class="inp" maxlength="500" placeholder="Details likhein (kitna purana hai, campus me kahan milenge)..."></textarea>
 
         <p id="mkPhotoCount" style="font-size:11.5px; color:#7dd3fc; margin-bottom:6px;"></p>
         <div id="mkPhotoSlots" class="photo-slots"></div>
 
-        <button type="button" class="gold-btn" onclick="publishMarketItem()">Post Product</button>
+        <button type="button" id="mkPublishBtn" class="gold-btn" onclick="publishMarketItem()">Post Product Live</button>
       </div>
 
       <input type="text" id="marketSearch" class="inp" placeholder="🔍 Books, calculator ya item search karein..." oninput="renderMarketItems()">
       <div class="tab-row">
-        <button class="f-tab active" onclick="filterMarketCat('All', this)">All</button>
-        <button class="f-tab" onclick="filterMarketCat('Books', this)">📚 Books</button>
-        <button class="f-tab" onclick="filterMarketCat('Calculator', this)">🧮 Calculator</button>
-        <button class="f-tab" onclick="filterMarketCat('Electronics', this)">💻 Electronics</button>
-        <button class="f-tab" onclick="filterMarketCat('Hostel Gear', this)">🛏️ Hostel</button>
-        <button class="f-tab" onclick="filterMarketCat('Other', this)">📦 Other</button>
+        <button type="button" class="f-tab active" data-cat="All" onclick="filterMarketCat('All', this)">All</button>
+        <button type="button" class="f-tab" data-cat="Books" onclick="filterMarketCat('Books', this)">📚 Books</button>
+        <button type="button" class="f-tab" data-cat="Calculator" onclick="filterMarketCat('Calculator', this)">🧮 Calculator</button>
+        <button type="button" class="f-tab" data-cat="Electronics" onclick="filterMarketCat('Electronics', this)">💻 Electronics</button>
+        <button type="button" class="f-tab" data-cat="Hostel Gear" onclick="filterMarketCat('Hostel Gear', this)">🛏️ Hostel</button>
+        <button type="button" class="f-tab" data-cat="Other" onclick="filterMarketCat('Other', this)">📦 Other</button>
       </div>
 
-      <div id="marketList"></div>
+      <div id="marketList">
+        <div class="empty-msg">⏳ Live Campus Market load ho raha hai...</div>
+      </div>
     </div>
 
-    <!-- In-App Buyer/Seller Text Chat View -->
+    <!-- In-App Buyer/Seller Live Text Chat View -->
     <div id="marketChatView" style="display:none;">
       <button type="button" class="back-pill" style="margin-bottom:10px;" onclick="closeChat()">← Back to Products</button>
       <div class="item-card" style="margin-bottom:10px;">
@@ -74,133 +101,290 @@
       <div id="mkChatLog" class="chat-log"></div>
 
       <div class="chat-input-row">
-        <input type="text" id="mkChatInput" class="inp" placeholder="Message likhein..." onkeydown="if(event.key==='Enter') sendChatMsg()">
-        <button type="button" class="gold-btn" style="width:auto; padding:10px 15px;" onclick="sendChatMsg()">Send</button>
+        <input type="text" id="mkChatInput" class="inp" maxlength="400" placeholder="Message likhein..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendChatMsg(); }">
+        <button type="button" id="mkChatSendBtn" class="gold-btn" style="width:auto; padding:10px 15px;" onclick="sendChatMsg()">Send</button>
       </div>
     </div>
   </div>
 
   <script src="kmclu-hub.js"></script>
-  <script>
-    const student = getKmcluStudent();
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      arrayUnion,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+    const student = getKmcluStudent() || {};
+
     let allItems = [];
     let draftPhotos = [];
     let currentCat = "All";
     let activeChatId = null;
+    let isLoaded = false;
+    let loadError = "";
+    let sendingChat = false;
 
+    const SAFE_IMG_REGEX = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
     const uploader = initFivePhotoUploader("market", "mkPhotoSlots", "mkPhotoCount", draftPhotos, "Product Photos");
+
+    function getActiveUser() {
+      const uid = live.user ? live.user.uid : "";
+      const name =
+        (live.profile && live.profile.name) ||
+        (live.user && live.user.displayName) ||
+        student.name ||
+        "KMCLU Student";
+      const rawBranch = (live.profile && live.profile.branch) || student.branch || "";
+      const branch = (rawBranch && rawBranch !== "All") ? rawBranch : "KMCLU Student";
+      return { uid, name, branch };
+    }
+
+    function requireLogin(actionText) {
+      if (live.user) return true;
+      if (confirm(actionText + " ke liye pehle Login karein. Login page kholein?")) {
+        window.location.href = "login.html";
+      }
+      return false;
+    }
+
+    function updateLoginHint() {
+      const hint = document.getElementById("marketLoginHint");
+      if (!hint) return;
+      hint.style.display = (live.ready && !live.user) ? "block" : "none";
+    }
+
+    function canManageItem(it) {
+      if (!live.user || !it) return false;
+      const isProf = live.isProfessor && (!live.settings || live.settings.professorPostingEnabled !== false);
+      return Boolean(
+        live.isSuperAdmin ||
+        isProf ||
+        (it.sellerUid && it.sellerUid === live.user.uid)
+      );
+    }
+
+    function recompressDataUrl(dataUrl, maxSide = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Photo compress nahi ho payi."));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function prepareMarketPhotos(rawList) {
+      const list = rawList.slice(0, 5);
+      const firstSide = list.length <= 2 ? 720 : 560;
+      const firstQ = list.length <= 2 ? 0.70 : 0.62;
+
+      let out = await Promise.all(list.map(p => recompressDataUrl(p, firstSide, firstQ)));
+      let totalLen = out.reduce((s, p) => s + p.length, 0);
+
+      if (totalLen > 600000) {
+        out = await Promise.all(list.map(p => recompressDataUrl(p, 420, 0.50)));
+        totalLen = out.reduce((s, p) => s + p.length, 0);
+      }
+
+      if (totalLen > 750000) {
+        throw new Error("Photos ka total size zyada hai. 1-2 photos kam karke try karein.");
+      }
+      return out;
+    }
 
     function toggleSellForm() {
       const f = document.getElementById("sellForm");
-      f.style.display = (f.style.display === "block") ? "none" : "block";
+      if (activeChatId) {
+        closeChat();
+        f.style.display = "block";
+      } else {
+        f.style.display = (f.style.display === "block") ? "none" : "block";
+      }
+      if (f.style.display === "block") window.scrollTo(0, 0);
+      updateLoginHint();
     }
 
     function filterMarketCat(cat, btn) {
       currentCat = cat;
-      document.querySelectorAll(".f-tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
+      document.querySelectorAll(".f-tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.cat === cat);
+      });
       renderMarketItems();
     }
 
-    function publishMarketItem() {
+    async function publishMarketItem() {
+      if (!requireLogin("Product sell karne")) return;
+
       const title = document.getElementById("mkTitle").value.trim();
       const cat = document.getElementById("mkCat").value;
-      const price = document.getElementById("mkPrice").value.trim();
+      const priceStr = document.getElementById("mkPrice").value.trim();
+      const priceNum = Number(priceStr);
       const cond = document.getElementById("mkCond").value;
       const desc = document.getElementById("mkDesc").value.trim();
 
       if (!title) return alert("Product ka naam likhein!");
-      if (!price || Number(price) < 0) return alert("Sahi price (₹) dalein!");
-      if (draftPhotos.length === 0) return alert("Kam se kam 1 photo (max 5) upload karein!");
+      if (priceStr === "" || !Number.isFinite(priceNum) || priceNum < 0 || priceNum > 500000) {
+        return alert("Sahi price (₹0 se ₹5,00,000 ke beech) dalein!");
+      }
+      if (draftPhotos.length === 0) {
+        return alert("Kam se kam 1 photo (max 5) upload karein!");
+      }
 
-      const item = {
-        id: Date.now(),
-        title, cat, price: Number(price), cond,
-        desc: desc || "KMCLU Campus Student Item",
-        photos: draftPhotos.slice(0, 5),
-        sellerId: student.id,
-        sellerName: student.name,
-        sellerBranch: student.branch !== "All" ? student.branch : "KMCLU Student",
-        sold: false,
-        createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-        messages: []
-      };
+      const btn = document.getElementById("mkPublishBtn");
+      btn.disabled = true;
+      btn.textContent = "Posting Live...";
 
-      openCampusDB(db => {
-        const tx = db.transaction("market", "readwrite");
-        tx.objectStore("market").add(item);
-        tx.oncomplete = () => {
-          document.getElementById("mkTitle").value = "";
-          document.getElementById("mkPrice").value = "";
-          document.getElementById("mkDesc").value = "";
-          draftPhotos.length = 0;
-          uploader.render();
-          toggleSellForm();
-          loadItems();
+      try {
+        const optimizedPhotos = await prepareMarketPhotos(draftPhotos);
+        const me = getActiveUser();
+
+        const item = {
+          title,
+          cat,
+          price: Math.round(priceNum),
+          cond,
+          desc: desc || "KMCLU Campus Student Item",
+          photos: optimizedPhotos,
+          sellerUid: me.uid,
+          sellerName: me.name,
+          sellerBranch: me.branch,
+          sold: false,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp(),
+          messages: []
         };
-      });
-    }
 
-    function loadItems() {
-      openCampusDB(db => {
-        const req = db.transaction("market", "readonly").objectStore("market").getAll();
-        req.onsuccess = () => {
-          allItems = req.result.reverse();
-          try { localStorage.setItem("kmcluMarketCount", String(allItems.length)); } catch (e) {}
-          renderMarketItems();
-          if (activeChatId) renderChatLog();
-        };
-      });
+        await addDoc(collection(db, "marketItems"), item);
+
+        document.getElementById("mkTitle").value = "";
+        document.getElementById("mkPrice").value = "";
+        document.getElementById("mkDesc").value = "";
+        draftPhotos.length = 0;
+        uploader.render();
+        document.getElementById("sellForm").style.display = "none";
+
+        document.getElementById("marketSearch").value = "";
+        if (currentCat !== "All" && currentCat !== cat) {
+          filterMarketCat("All", null);
+        }
+      } catch (err) {
+        console.error("Market publish error:", err);
+        alert("Post fail ho gaya: " + (err.message || "Permission error"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Post Product Live";
+      }
     }
 
     function openGallery(id, idx) {
       const it = allItems.find(x => x.id === id);
-      if (it && it.photos && it.photos.length) {
-        openPhotoViewer(it.photos, idx || 0, it.title + " — ₹" + it.price);
+      if (!it) return;
+      const safePhotos = (Array.isArray(it.photos) ? it.photos : []).filter(p => SAFE_IMG_REGEX.test(String(p)));
+      if (safePhotos.length) {
+        openPhotoViewer(safePhotos, idx || 0, it.title + " — ₹" + it.price);
       }
     }
 
-    function toggleSold(id) {
+    async function toggleSold(id, btnEl) {
       const it = allItems.find(x => x.id === id);
       if (!it) return;
-      it.sold = !it.sold;
-      openCampusDB(db => {
-        const tx = db.transaction("market", "readwrite");
-        tx.objectStore("market").put(it);
-        tx.oncomplete = () => loadItems();
-      });
+      if (!canManageItem(it)) {
+        return alert("🚫 Sirf Seller, Professor ya Super Admin hi Sold status badal sakte hain.");
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+      try {
+        await updateDoc(doc(db, "marketItems", id), { sold: !it.sold });
+      } catch (err) {
+        console.error("Toggle sold error:", err);
+        alert("Update fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = it.sold ? "Relist" : "✅ Sold";
+        }
+      }
     }
 
-    function deleteItem(id) {
+    async function deleteItem(id, btnEl) {
       const it = allItems.find(x => x.id === id);
       if (!it) return;
-      if (it.sellerId !== student.id) {
-        if (prompt("Sirf Seller ya Admin delete kar sakta hai. Admin PIN dalein:") !== ADMIN_PIN) return;
+      if (!canManageItem(it)) {
+        return alert("🚫 Sirf Seller, Professor ya Super Admin hi is item ko delete kar sakte hain.");
       }
-      openCampusDB(db => {
-        const tx = db.transaction("market", "readwrite");
-        tx.objectStore("market").delete(id);
-        tx.oncomplete = () => loadItems();
-      });
+      if (!confirm("Kya aap is product ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+      try {
+        if (activeChatId === id) closeChat();
+        await deleteDoc(doc(db, "marketItems", id));
+      } catch (err) {
+        console.error("Delete item error:", err);
+        alert("Delete fail ho gaya: " + (err.message || "Permission error"));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
     }
 
     function renderMarketItems() {
       const list = document.getElementById("marketList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `<div class="empty-msg">⚠️ ${loadError}</div>`;
+        return;
+      }
+      if (!isLoaded) return;
+
       const q = (document.getElementById("marketSearch").value || "").trim().toLowerCase();
       const items = allItems.filter(it =>
         (currentCat === "All" || it.cat === currentCat) &&
-        (!q || (it.title + " " + it.desc + " " + it.cat).toLowerCase().includes(q))
+        (!q || (it.title + " " + it.desc + " " + it.cat + " " + (it.sellerName || "")).toLowerCase().includes(q))
       );
 
       if (!items.length) {
-        list.innerHTML = '<div class="empty-msg">Abhi koi product listed nahi hai.<br>Upar <b>+ Sell Item</b> par tap karke 5 photos tak ke saath product post karein.</div>';
+        list.innerHTML = '<div class="empty-msg">Abhi koi product listed nahi hai.<br>Upar <b>+ Sell Item</b> par tap karke 5 photos tak ke saath product live post karein.</div>';
         return;
       }
 
       list.innerHTML = items.map(it => {
-        const photos = Array.isArray(it.photos) ? it.photos : [];
+        const sid = esc(it.id);
+        const photos = (Array.isArray(it.photos) ? it.photos : []).filter(p => SAFE_IMG_REGEX.test(String(p)));
         const msgCount = Array.isArray(it.messages) ? it.messages.length : 0;
-        const isOwner = it.sellerId === student.id;
+        const canManage = canManageItem(it);
+
         return `
           <div class="item-card">
             <div class="item-top">
@@ -208,21 +392,21 @@
               ${it.sold ? '<span class="tag-sold">SOLD</span>' : `<span class="price-pill">₹${esc(it.price)}</span>`}
             </div>
             ${photos.length ? `
-              <div class="prod-hero-wrap" onclick="openGallery(${it.id}, 0)">
-                <img src="${photos[0]}" alt="${esc(it.title)}">
+              <div class="prod-hero-wrap" onclick="openGallery('${sid}', 0)">
+                <img src="${esc(photos[0])}" alt="${esc(it.title)}">
                 <span class="prod-photo-badge">📷 ${photos.length} Photo${photos.length > 1 ? 's' : ''} • Tap to Zoom</span>
               </div>` : ""}
             ${photos.length > 1 ? `
               <div class="prod-thumb-strip">
-                ${photos.map((p, idx) => `<img src="${p}" class="prod-mini-img" onclick="openGallery(${it.id}, ${idx})" alt="Photo ${idx + 1}">`).join("")}
+                ${photos.map((p, idx) => `<img src="${esc(p)}" class="prod-mini-img" onclick="openGallery('${sid}', ${idx})" alt="Photo ${idx + 1}">`).join("")}
               </div>` : ""}
             <h4 style="font-size:15px; margin-bottom:4px;">${esc(it.title)}</h4>
             <p style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">${esc(it.desc)}</p>
-            <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">👤 Seller: <b>${esc(it.sellerName)}</b> (${esc(it.sellerBranch)}) • ${esc(it.createdAt)}</p>
+            <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">👤 Seller: <b>${esc(it.sellerName || "KMCLU Student")}</b> (${esc(it.sellerBranch || "KMCLU")}) • ${esc(it.createdAt || "")}</p>
             <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <button class="green-btn" onclick="openChat(${it.id})">💬 App me Chat (${msgCount})</button>
-              ${isOwner ? `<button class="admin-pill" onclick="toggleSold(${it.id})">${it.sold ? 'Relist' : '✅ Sold'}</button>` : ""}
-              <button class="red-btn" onclick="deleteItem(${it.id})">Delete</button>
+              <button type="button" class="green-btn" onclick="openChat('${sid}')">💬 App me Chat (${msgCount})</button>
+              ${canManage ? `<button type="button" class="admin-pill" onclick="toggleSold('${sid}', this)">${it.sold ? 'Relist' : '✅ Sold'}</button>` : ""}
+              ${canManage ? `<button type="button" class="red-btn" onclick="deleteItem('${sid}', this)">Delete</button>` : ""}
             </div>
           </div>`;
       }).join("");
@@ -234,9 +418,10 @@
       activeChatId = id;
       document.getElementById("marketMainView").style.display = "none";
       document.getElementById("marketChatView").style.display = "block";
-      document.getElementById("mkChatTitle").innerText = it.title + " — ₹" + it.price;
-      document.getElementById("mkChatMeta").innerText = `Seller: ${it.sellerName} (${it.sellerBranch}) • In-App Text Chat`;
+      document.getElementById("mkChatTitle").innerText = it.title + " — ₹" + it.price + (it.sold ? " (SOLD)" : "");
+      document.getElementById("mkChatMeta").innerText = `Seller: ${it.sellerName || "KMCLU Student"} (${it.sellerBranch || "KMCLU"}) • Live Text Chat`;
       renderChatLog();
+      window.scrollTo(0, 0);
       document.getElementById("mkChatInput").focus();
     }
 
@@ -249,49 +434,126 @@
     function renderChatLog() {
       const log = document.getElementById("mkChatLog");
       const it = allItems.find(x => x.id === activeChatId);
-      if (!it) return;
-      const msgs = Array.isArray(it.messages) ? it.messages : [];
-      if (!msgs.length) {
-        log.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:12px; padding:18px;">Seller/Buyer ko directly yahan text message bhejein.</p>';
+      if (!it) {
+        if (activeChatId) {
+          closeChat();
+          alert("Ye product seller dwara delete kar diya gaya hai.");
+        }
         return;
       }
-      log.innerHTML = msgs.map(m => `
-        <div class="chat-bubble ${m.senderId === student.id ? 'me' : 'other'}">
-          <span class="chat-meta">${esc(m.senderName)} • ${esc(m.time)}</span>
-          ${esc(m.text)}
-        </div>`).join("");
+
+      document.getElementById("mkChatTitle").innerText = it.title + " — ₹" + it.price + (it.sold ? " (SOLD)" : "");
+      const msgs = Array.isArray(it.messages) ? it.messages : [];
+      if (!msgs.length) {
+        log.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:12px; padding:18px;">Seller/Buyer ko directly yahan live text message bhejein.</p>';
+        return;
+      }
+
+      const myUid = live.user ? live.user.uid : "";
+      log.innerHTML = msgs.map(m => {
+        const isMe = Boolean(myUid && m.senderUid === myUid);
+        return `
+          <div class="chat-bubble ${isMe ? 'me' : 'other'}">
+            <span class="chat-meta">${esc(m.senderName || "Student")} • ${esc(m.time || "")}</span>
+            ${esc(m.text)}
+          </div>`;
+      }).join("");
       log.scrollTop = log.scrollHeight;
     }
 
-    function sendQuick(t) { document.getElementById("mkChatInput").value = t; sendChatMsg(); }
-
-    function sendChatMsg() {
-      const inp = document.getElementById("mkChatInput");
-      const text = inp.value.trim();
-      if (!text || !activeChatId) return;
-      const it = allItems.find(x => x.id === activeChatId);
-      if (!it) return;
-      if (!Array.isArray(it.messages)) it.messages = [];
-      it.messages.push({
-        id: Date.now(), senderId: student.id, senderName: student.name,
-        text, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      inp.value = "";
-      openCampusDB(db => {
-        const tx = db.transaction("market", "readwrite");
-        tx.objectStore("market").put(it);
-        tx.oncomplete = () => loadItems();
-      });
+    function sendQuick(t) {
+      if (!requireLogin("Chat message bhejne")) return;
+      document.getElementById("mkChatInput").value = t;
+      sendChatMsg();
     }
 
-    loadItems();
+    async function sendChatMsg() {
+      if (sendingChat || !activeChatId) return;
+      if (!requireLogin("Chat message bhejne")) return;
+
+      const inp = document.getElementById("mkChatInput");
+      const btn = document.getElementById("mkChatSendBtn");
+      const text = inp.value.trim();
+      if (!text) return;
+
+      const it = allItems.find(x => x.id === activeChatId);
+      if (!it) return;
+
+      sendingChat = true;
+      inp.value = "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "...";
+      }
+
+      try {
+        const me = getActiveUser();
+        const msgObj = {
+          id: Date.now(),
+          senderUid: me.uid,
+          senderName: me.name,
+          text,
+          time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+        };
+
+        await updateDoc(doc(db, "marketItems", activeChatId), {
+          messages: arrayUnion(msgObj)
+        });
+      } catch (err) {
+        console.error("Chat send error:", err);
+        if (!inp.value) inp.value = text;
+        if (String(err.message || "").toLowerCase().includes("maximum allowed size")) {
+          alert("Is item ki chat limit full ho gayi hai.");
+        } else {
+          alert("Message send nahi ho paya: " + (err.message || "Permission error"));
+        }
+      } finally {
+        sendingChat = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Send";
+        }
+      }
+    }
+
+    // HTML onclick/oninput handlers ke liye global export
+    window.toggleSellForm = toggleSellForm;
+    window.filterMarketCat = filterMarketCat;
+    window.publishMarketItem = publishMarketItem;
+    window.renderMarketItems = renderMarketItems;
+    window.openGallery = openGallery;
+    window.toggleSold = toggleSold;
+    window.deleteItem = deleteItem;
+    window.openChat = openChat;
+    window.closeChat = closeChat;
+    window.sendQuick = sendQuick;
+    window.sendChatMsg = sendChatMsg;
+
+    // Real-time Firestore listener
+    const qMarket = query(collection(db, "marketItems"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qMarket,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        allItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        try { localStorage.setItem("kmcluMarketCount", String(allItems.length)); } catch (e) {}
+        renderMarketItems();
+        if (activeChatId) renderChatLog();
+      },
+      (err) => {
+        console.error("Market live error:", err);
+        loadError = "Live Market load nahi ho paya. Firebase Firestore Rules mein <b>marketItems</b> allow karein.";
+        renderMarketItems();
+      }
+    );
+
+    window.addEventListener("kmclu:live-update", () => {
+      updateLoginHint();
+      renderMarketItems();
+      if (activeChatId) renderChatLog();
+    });
+    updateLoginHint();
   </script>
- <script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
