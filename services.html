@@ -51,20 +51,6 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .lock-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 7px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .lock-btn.unlocked {
-      background: rgba(74, 222, 128, 0.2);
-      border-color: #4ade80;
-      color: #4ade80;
-    }
 
     /* 2. Quick Campus Links */
     .quick-strip {
@@ -143,6 +129,15 @@
       color: white;
       font-size: 13px;
     }
+    .form-box select option {
+      background: #0f172a;
+      color: white;
+    }
+    .file-note {
+      font-size: 11px;
+      color: #93c5fd;
+      margin: -6px 0 10px 2px;
+    }
     .submit-btn {
       width: 100%;
       padding: 11px;
@@ -153,6 +148,10 @@
       font-weight: bold;
       font-size: 14px;
       cursor: pointer;
+    }
+    .submit-btn:disabled, .del-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     /* 5. Study Material Cards */
@@ -168,6 +167,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 6px;
+      gap: 8px;
     }
     .badge {
       font-size: 11px;
@@ -176,20 +176,25 @@
       padding: 3px 9px;
       border-radius: 8px;
       font-weight: bold;
+      white-space: nowrap;
     }
     .sem-tag {
       font-size: 11px;
       color: #ffca28;
       font-weight: bold;
+      text-align: right;
     }
     .mat-card h4 {
       font-size: 15px;
       margin-bottom: 5px;
+      word-break: break-word;
     }
     .mat-desc {
       font-size: 12px;
       color: #cbd5e1;
       margin-bottom: 10px;
+      line-height: 1.45;
+      word-break: break-word;
     }
     .mat-actions {
       display: flex;
@@ -224,15 +229,13 @@
     <a href="dashboard.html" class="back-btn">&larr; Back</a>
     <h3 style="color: #ffca28; font-size: 17px;">Study Hub</h3>
     <div class="header-right">
-      <button id="adminUploadBtn" class="add-top-btn" onclick="toggleMatForm()">+ Upload PDF</button>
-      <button id="adminLockBtn" class="lock-btn" onclick="toggleAdmin()" title="Admin Only">🔒</button>
+      <button type="button" id="adminUploadBtn" class="add-top-btn" onclick="toggleMatForm()">+ Upload PDF</button>
     </div>
   </div>
 
   <!-- 2. Quick Campus Links -->
   <div class="quick-strip">
-         <a class="quick-card" href="https://kmclu.ac.in/">
-             
+    <a class="quick-card" href="https://kmclu.ac.in/" target="_blank" rel="noopener noreferrer">
       <span>🌐</span>
       <div><b>KMCLU Website</b><br><small style="color:#cbd5e1;">Official Portal</small></div>
     </a>
@@ -244,16 +247,16 @@
 
   <!-- 3. Filter Tabs -->
   <div class="tabs">
-    <button class="tab active" onclick="filterMat('All', this)">All</button>
-    <button class="tab" onclick="filterMat('Syllabus', this)">📘 Syllabus</button>
-    <button class="tab" onclick="filterMat('PYQ', this)">📝 PYQs</button>
-    <button class="tab" onclick="filterMat('Notes', this)">📓 Notes</button>
+    <button type="button" class="tab active" data-cat="All" onclick="filterMat('All', this)">All</button>
+    <button type="button" class="tab" data-cat="Syllabus" onclick="filterMat('Syllabus', this)">📘 Syllabus</button>
+    <button type="button" class="tab" data-cat="PYQ" onclick="filterMat('PYQ', this)">📝 PYQs</button>
+    <button type="button" class="tab" data-cat="Notes" onclick="filterMat('Notes', this)">📓 Notes</button>
   </div>
 
-  <!-- 4. Admin Only PDF Upload Form -->
+  <!-- 4. Admin / Professor Live PDF Upload Form -->
   <div id="matForm" class="form-box">
-    <h4>Admin Panel: PDF Upload Karein</h4>
-    <input type="text" id="matTitle" placeholder="Title (e.g. Engineering Maths Unit-1 Notes)">
+    <h4>Admin / Professor Panel: Live PDF Upload</h4>
+    <input type="text" id="matTitle" maxlength="110" placeholder="Title (e.g. Engineering Maths Unit-1 Notes)">
     <select id="matCat">
       <option value="Syllabus">📘 Syllabus</option>
       <option value="PYQ">📝 PYQs</option>
@@ -269,248 +272,372 @@
       <option value="7th Sem">7th Semester</option>
       <option value="8th Sem">8th Semester</option>
     </select>
-    <input type="text" id="matDesc" placeholder="Short Info (e.g. B.Tech CSE • Official PDF)">
-    <label>📄 Phone se PDF File chunein:</label>
-    <input type="file" id="matPdfFile" accept="application/pdf,.pdf">
-    <label>Ya Google Drive / Online PDF Link dalein (Optional):</label>
+    <input type="text" id="matDesc" maxlength="180" placeholder="Short Info (e.g. B.Tech CSE • Official PDF)">
+    <label for="matPdfFile">📄 Phone se Chhoti PDF File chunein (Max 550 KB):</label>
+    <input type="file" id="matPdfFile" accept="application/pdf,.pdf" onchange="onPdfFileChange(this)">
+    <div id="matFileStatus" class="file-note">Badi PDFs ke liye neeche Google Drive / Online PDF Link paste karein.</div>
+    <label for="matLink">🔗 Ya Google Drive / Online PDF Link dalein (Recommended):</label>
     <input type="url" id="matLink" placeholder="https://drive.google.com/...">
-    <button class="submit-btn" onclick="addMaterial()">Upload PDF</button>
+    <button type="button" id="matSubmitBtn" class="submit-btn" onclick="addMaterial()">Upload PDF Live</button>
   </div>
 
-  <!-- 5. Study Materials List (Read-Only for Students) -->
-  <div id="matList"></div>
+  <!-- 5. Study Materials List -->
+  <div id="matList">
+    <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
+      <p style="font-size:14px;">⏳ Live Study Hub load ho raha hai...</p>
+    </div>
+  </div>
 
-  <script>
-    // APNA SECRET ADMIN PIN YAHAN BADAL SAKTE HAIN
-    const ADMIN_PIN = "2026";
+  <script type="module">
+    import "./kmclu-live.js";
+    import {
+      collection,
+      addDoc,
+      doc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const live = window.KMCLU_LIVE;
+    const db = live.db;
+
+    const SAFE_PDF_REGEX = /^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/i;
+    const DEFAULT_NOTE = "Badi PDFs ke liye neeche Google Drive / Online PDF Link paste karein.";
 
     let isAdmin = false;
     let currentMatCat = "All";
     let uploadedMaterials = [];
+    let isLoaded = false;
+    let loadError = "";
 
-    // Sabhi students ko dikhne wale permanent PDFs (app share karte waqt yahan links ya pdfs/file.pdf jod sakte hain)
-    const fixedMaterials = [
-      // Example:
-      // { id: 1, title: "B.Tech 1st Sem Chemistry Syllabus", cat: "Syllabus", sem: "1st Sem", desc: "KMCLU Official PDF", link: "pdfs/chemistry-syllabus.pdf", isFixed: true }
-    ];
+    // Optional permanent PDFs (agar future mein koi static link jodna ho)
+    const fixedMaterials = [];
 
-    // 1. IndexedDB kholna (Bade PDF files save karne ke liye)
-    function openDB(callback) {
-      let req = indexedDB.open("KMCLU_PDF_DB", 1);
-      req.onupgradeneeded = function (e) {
-        let db = e.target.result;
-        if (!db.objectStoreNames.contains("pdfs")) {
-          db.createObjectStore("pdfs", { keyPath: "id" });
-        }
-      };
-      req.onsuccess = function (e) {
-        callback(e.target.result);
-      };
-      req.onerror = function () {
-        alert("PDF database open nahi ho paya.");
-      };
+    function safeEsc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
     }
 
-    // 2. Saved PDFs load karna
-    function loadUploadedPDFs() {
-      openDB(function (db) {
-        let tx = db.transaction("pdfs", "readonly");
-        let store = tx.objectStore("pdfs");
-        let req = store.getAll();
-        req.onsuccess = function () {
-          uploadedMaterials = req.result.reverse();
-          showMaterials();
-        };
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("PDF file read nahi ho payi."));
+        reader.readAsDataURL(file);
       });
     }
 
-    // 3. Admin Lock / Unlock (Sirf aapke liye)
-    function toggleAdmin() {
-      let uploadBtn = document.getElementById("adminUploadBtn");
-      let lockBtn = document.getElementById("adminLockBtn");
-      let formBox = document.getElementById("matForm");
+    function dataURLtoBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) throw new Error("Invalid PDF data.");
+      const binary = atob(parts[1]);
+      const arr = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: "application/pdf" });
+    }
 
-      if (!isAdmin) {
-        let pin = prompt("Admin PIN dalein:");
-        if (pin === null) return;
-        if (pin === ADMIN_PIN) {
-          isAdmin = true;
-          uploadBtn.style.display = "inline-block";
-          lockBtn.innerText = "🔓";
-          lockBtn.classList.add("unlocked");
-          showMaterials();
-        } else {
-          alert("Galat PIN! Sirf Admin hi PDF upload kar sakte hain.");
-        }
-      } else {
-        isAdmin = false;
-        uploadBtn.style.display = "none";
-        formBox.style.display = "none";
-        lockBtn.innerText = "🔒";
-        lockBtn.classList.remove("unlocked");
-        showMaterials();
+    function formatErrMsg(err) {
+      if (err && err.code === "permission-denied") {
+        return "Permission denied — Super Admin/Professor login ya Firebase Rules (studyHub) check karein.";
       }
+      return (err && err.message) || "Permission error";
     }
 
-    // 4. Upload Form kholna / band karna
-    function toggleMatForm() {
-      if (!isAdmin) return;
-      let box = document.getElementById("matForm");
-      box.style.display = (box.style.display === "block") ? "none" : "block";
+    function resetPdfInput() {
+      const inp = document.getElementById("matPdfFile");
+      const note = document.getElementById("matFileStatus");
+      if (inp) inp.value = "";
+      if (note) note.textContent = DEFAULT_NOTE;
     }
 
-    // 5. Naya PDF Upload aur Save karna
-    function addMaterial() {
-      if (!isAdmin) return;
-
-      let title = document.getElementById("matTitle").value.trim();
-      let cat = document.getElementById("matCat").value;
-      let sem = document.getElementById("matSem").value;
-      let desc = document.getElementById("matDesc").value.trim();
-      let pdfFile = document.getElementById("matPdfFile").files[0];
-      let link = document.getElementById("matLink").value.trim();
-
-      if (!title) {
-        alert("PDF ka Title likhna zaroori hai!");
+    function onPdfFileChange(input) {
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) {
+        resetPdfInput();
         return;
       }
 
-      if (!pdfFile && !link) {
-        alert("Phone se PDF file chunein ya PDF ka link dalein!");
-        return;
-      }
-
-      if (pdfFile && pdfFile.type !== "application/pdf" && !pdfFile.name.toLowerCase().endsWith(".pdf")) {
+      const isPdf = file.type === "application/pdf" || (file.name || "").toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
         alert("Sirf PDF (.pdf) file hi upload karein!");
+        resetPdfInput();
         return;
       }
 
-      if (!pdfFile && !link.startsWith("http://") && !link.startsWith("https://")) {
-        alert("Sahi link dalein jo https:// se shuru hota ho!");
+      if (file.size > 550 * 1024) {
+        alert("Direct upload ke liye PDF 550 KB se chhoti honi chahiye.\nBadi PDF ke liye neeche Google Drive / Online PDF Link paste karein!");
+        resetPdfInput();
         return;
       }
 
-      let record = {
-        id: Date.now(),
-        title: title,
-        cat: cat,
-        sem: sem,
-        desc: desc || "KMCLU Official Study Material",
-        fileBlob: pdfFile || null,
-        link: pdfFile ? "" : link
-      };
-
-      openDB(function (db) {
-        let tx = db.transaction("pdfs", "readwrite");
-        tx.objectStore("pdfs").add(record);
-        tx.oncomplete = function () {
-          document.getElementById("matTitle").value = "";
-          document.getElementById("matDesc").value = "";
-          document.getElementById("matPdfFile").value = "";
-          document.getElementById("matLink").value = "";
-          toggleMatForm();
-          loadUploadedPDFs();
-        };
-      });
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      const note = document.getElementById("matFileStatus");
+      if (note) note.textContent = `✓ Selected: ${file.name} (${kb} KB)`;
     }
 
-    // 6. PDF Read / Open karna (Sabhi students ke liye)
-    function openPDF(id) {
-      let allItems = uploadedMaterials.concat(fixedMaterials);
-      let item = allItems.find(function (m) { return m.id === id; });
-      if (!item) return;
+    function syncUploadAccess(liveState) {
+      const state = liveState || window.KMCLU_LIVE;
+      const uploadBtn = document.getElementById("adminUploadBtn");
+      const formBox = document.getElementById("matForm");
 
-      if (item.fileBlob) {
-        let pdfUrl = URL.createObjectURL(item.fileBlob);
-        let win = window.open(pdfUrl, "_blank");
-        if (!win) {
-          let a = document.createElement("a");
-          a.href = pdfUrl;
-          a.target = "_blank";
-          a.click();
-        }
-      } else if (item.link) {
-        window.open(item.link, "_blank");
-      }
-    }
+      const canUpload = Boolean(
+        state && (
+          state.isSuperAdmin ||
+          (state.isProfessor && (!state.settings || state.settings.professorPostingEnabled !== false))
+        )
+      );
 
-    // 7. PDF Delete karna (Sirf Admin ke liye)
-    function deleteMaterial(id) {
-      if (!isAdmin) return;
-      openDB(function (db) {
-        let tx = db.transaction("pdfs", "readwrite");
-        tx.objectStore("pdfs").delete(id);
-        tx.oncomplete = function () {
-          loadUploadedPDFs();
-        };
-      });
-    }
+      isAdmin = canUpload;
+      if (uploadBtn) uploadBtn.style.display = canUpload ? "inline-block" : "none";
+      if (!canUpload && formBox) formBox.style.display = "none";
 
-    // 8. Filter Tabs chalana
-    function filterMat(cat, btn) {
-      currentMatCat = cat;
-      document.querySelectorAll(".tab").forEach(function (t) {
-        t.classList.remove("active");
-      });
-      btn.classList.add("active");
       showMaterials();
     }
 
-    // 9. Screen par PDF Cards dikhana
-    function showMaterials() {
-      let list = document.getElementById("matList");
-      list.innerHTML = "";
+    function toggleMatForm() {
+      if (!isAdmin) return;
+      const box = document.getElementById("matForm");
+      const isOpening = box.style.display !== "block";
+      box.style.display = isOpening ? "block" : "none";
+      if (isOpening) window.scrollTo(0, 0);
+    }
 
-      let allItems = uploadedMaterials.concat(fixedMaterials);
-      let filtered = (currentMatCat === "All")
+    async function addMaterial() {
+      if (!isAdmin || !live.user) {
+        return alert("🚫 Sirf Super Admin ya Professor hi PDF upload kar sakte hain.");
+      }
+
+      const title = document.getElementById("matTitle").value.trim();
+      const cat = document.getElementById("matCat").value;
+      const sem = document.getElementById("matSem").value;
+      const desc = document.getElementById("matDesc").value.trim();
+      const pdfFile = document.getElementById("matPdfFile").files[0];
+      const link = document.getElementById("matLink").value.trim();
+
+      if (!title) return alert("PDF ka Title likhna zaroori hai!");
+      if (!pdfFile && !link) return alert("Phone se PDF file chunein ya PDF ka link dalein!");
+      if (!pdfFile && !/^https?:\/\//i.test(link)) {
+        return alert("Sahi link dalein jo https:// se shuru hota ho!");
+      }
+
+      const btn = document.getElementById("matSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading Live...";
+
+      try {
+        let pdfData = "";
+        let fileName = "";
+
+        if (pdfFile) {
+          const isPdf = pdfFile.type === "application/pdf" || (pdfFile.name || "").toLowerCase().endsWith(".pdf");
+          if (!isPdf) {
+            resetPdfInput();
+            throw new Error("Sirf PDF (.pdf) file hi upload karein!");
+          }
+          if (pdfFile.size > 550 * 1024) {
+            resetPdfInput();
+            throw new Error("PDF 550 KB se badi hai. Badi PDF ke liye Google Drive link paste karein.");
+          }
+          pdfData = await fileToDataURL(pdfFile);
+          if (!SAFE_PDF_REGEX.test(pdfData) || pdfData.length > 900000) {
+            resetPdfInput();
+            throw new Error("Valid PDF select karein (max 550 KB) ya Google Drive link dalein.");
+          }
+          fileName = pdfFile.name || "study_material.pdf";
+        }
+
+        const uploader =
+          (live.profile && live.profile.name) ||
+          (live.isSuperAdmin ? "Super Admin" : "Professor");
+
+        await addDoc(collection(db, "studyHub"), {
+          title,
+          cat,
+          sem,
+          desc: desc || "KMCLU Official Study Material",
+          pdfData,
+          fileName,
+          link: pdfFile ? "" : link,
+          uploadedByUid: live.user.uid,
+          uploadedByName: uploader,
+          createdAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          createdAtMs: Date.now(),
+          serverTime: serverTimestamp()
+        });
+
+        document.getElementById("matTitle").value = "";
+        document.getElementById("matDesc").value = "";
+        document.getElementById("matLink").value = "";
+        resetPdfInput();
+        document.getElementById("matForm").style.display = "none";
+
+        if (currentMatCat !== "All" && currentMatCat !== cat) {
+          filterMat("All", null);
+        }
+        alert("✅ Study Material LIVE upload ho gaya! Ab sabhi students isse padh sakte hain.");
+      } catch (err) {
+        console.error("Study Hub upload error:", err);
+        alert("Upload fail ho gaya: " + formatErrMsg(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload PDF Live";
+      }
+    }
+
+    function openPDF(id) {
+      const allItems = uploadedMaterials.concat(fixedMaterials);
+      const item = allItems.find(m => String(m.id) === String(id));
+      if (!item) return;
+
+      if (item.pdfData && SAFE_PDF_REGEX.test(String(item.pdfData))) {
+        try {
+          const blob = dataURLtoBlob(item.pdfData);
+          const pdfUrl = URL.createObjectURL(blob);
+          const win = window.open(pdfUrl, "_blank");
+          if (!win) {
+            const a = document.createElement("a");
+            a.href = pdfUrl;
+            a.download = item.fileName || "KMCLU_Study_Material.pdf";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
+          setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+        } catch (err) {
+          alert("PDF open nahi ho payi.");
+        }
+        return;
+      }
+
+      const cleanLink = String(item.link || "").trim();
+      if (/^https?:\/\//i.test(cleanLink) || (item.isFixed && cleanLink)) {
+        window.open(cleanLink, "_blank", "noopener,noreferrer");
+      } else {
+        alert("Is item mein koi valid PDF ya link nahi mila.");
+      }
+    }
+
+    async function deleteMaterial(id, btnEl) {
+      if (!isAdmin) return;
+      if (!confirm("Kya aap is PDF ko sabhi students ke liye delete karna chahte hain?")) return;
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "...";
+      }
+
+      try {
+        await deleteDoc(doc(db, "studyHub", String(id)));
+      } catch (err) {
+        console.error("Study Hub delete error:", err);
+        alert("Delete fail ho gaya: " + formatErrMsg(err));
+        if (btnEl && btnEl.isConnected) {
+          btnEl.disabled = false;
+          btnEl.textContent = "Delete";
+        }
+      }
+    }
+
+    function filterMat(cat, btn) {
+      currentMatCat = cat;
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", btn ? t === btn : t.dataset.cat === cat);
+      });
+      showMaterials();
+    }
+
+    function showMaterials() {
+      const list = document.getElementById("matList");
+      if (!list) return;
+
+      if (loadError) {
+        list.innerHTML = `
+          <div style="text-align:center; padding:40px 15px; color:#fca5a5;">
+            <p style="font-size:14px;">⚠️ ${loadError}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!isLoaded) return;
+
+      const allItems = uploadedMaterials.concat(fixedMaterials);
+      const filtered = (currentMatCat === "All")
         ? allItems
-        : allItems.filter(function (m) { return m.cat === currentMatCat; });
+        : allItems.filter(m => m.cat === currentMatCat);
 
       if (filtered.length === 0) {
         list.innerHTML = `
           <div style="text-align:center; padding:40px 15px; color:#9fb3d4;">
             <p style="font-size:15px; margin-bottom:8px;">Abhi koi PDF upload nahi hui hai.</p>
-            <p style="font-size:12px;">Admin dwara upload kiye gaye Syllabus, PYQs aur Notes yahan dikhenge.</p>
+            <p style="font-size:12px;">Admin / Professor dwara upload kiye gaye Syllabus, PYQs aur Notes yahan live dikhenge.</p>
           </div>
         `;
         return;
       }
 
-      filtered.forEach(function (item) {
+      list.innerHTML = filtered.map(item => {
+        const mid = safeEsc(String(item.id));
         let badgeText = "📓 Notes";
         if (item.cat === "Syllabus") badgeText = "📘 Syllabus";
         else if (item.cat === "PYQ") badgeText = "📝 PYQs";
 
-        let deleteBtnHtml = (isAdmin && !item.isFixed)
-          ? `<button class="del-btn" onclick="deleteMaterial(${item.id})">Delete</button>`
+        const deleteBtnHtml = (isAdmin && !item.isFixed)
+          ? `<button type="button" class="del-btn" onclick="deleteMaterial('${mid}', this)">Delete</button>`
           : "";
 
-        list.innerHTML += `
+        return `
           <div class="mat-card">
             <div class="mat-top">
               <span class="badge">${badgeText}</span>
-              <span class="sem-tag">${item.sem}</span>
+              <span class="sem-tag">${safeEsc(item.sem || "")}${item.createdAt ? ` • ${safeEsc(item.createdAt)}` : ""}</span>
             </div>
-            <h4>${item.title}</h4>
-            <p class="mat-desc">${item.desc}</p>
+            <h4>${safeEsc(item.title || "Study Material")}</h4>
+            <p class="mat-desc">${safeEsc(item.desc || "KMCLU Official Study Material")}</p>
             <div class="mat-actions">
-              <button class="open-btn" onclick="openPDF(${item.id})">📖 Read PDF</button>
+              <button type="button" class="open-btn" onclick="openPDF('${mid}')">📖 Read PDF</button>
               ${deleteBtnHtml}
             </div>
           </div>
         `;
-      });
+      }).join("");
     }
 
-    // Page khulte hi PDFs load karo
-    loadUploadedPDFs();
+    // HTML onclick/onchange handlers ke liye global export
+    window.toggleMatForm = toggleMatForm;
+    window.onPdfFileChange = onPdfFileChange;
+    window.addMaterial = addMaterial;
+    window.openPDF = openPDF;
+    window.deleteMaterial = deleteMaterial;
+    window.filterMat = filterMat;
+
+    syncUploadAccess(live);
+    window.addEventListener("kmclu:live-update", (e) => syncUploadAccess((e && e.detail) || window.KMCLU_LIVE));
+
+    // Real-time Firestore listener
+    const qStudy = query(collection(db, "studyHub"), orderBy("createdAtMs", "desc"));
+    onSnapshot(
+      qStudy,
+      (snap) => {
+        loadError = "";
+        isLoaded = true;
+        uploadedMaterials = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        showMaterials();
+      },
+      (err) => {
+        console.error("Study Hub live error:", err);
+        loadError = "Live Study Hub load nahi ho paya. Firebase Firestore Rules mein <b>studyHub</b> allow karein.";
+        showMaterials();
+      }
+    );
   </script>
-<script type="module">
-  import { auth, db } from "./firebase-init.js";
-
-  console.log("Firebase connected:", auth.app.options.projectId);
-</script>
-<script type="module" src="./kmclu-live.js"></script>
-
 </body>
 </html>
