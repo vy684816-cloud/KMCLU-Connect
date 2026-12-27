@@ -1,0 +1,29 @@
+{
+  "id": "./",
+  "name": "KMCLU Hub",
+  "short_name": "KMCLU Hub",
+  "description": "KMCLU Student Hub — Timetable, Notes, Books, Mock Tests, Campus Market, PG/Rooms & Notices.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040b1a",
+  "theme_color": "#102a5c",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
