@@ -160,7 +160,7 @@
           type="text"
           id="ksInput"
           class="ks-input"
-          placeholder="Search timetable, notes, notices, PG..."
+          placeholder="Search books, notes, timetable, PG, market..."
           autocomplete="off"
         />
         <span id="ksCount" class="ks-count"></span>
@@ -173,15 +173,15 @@
       <div class="ks-chips" id="ksChips">
         <button type="button" class="ks-chip active" data-filter="all">All</button>
         <button type="button" class="ks-chip" data-filter="timetable,schedule,routine,class">Timetable</button>
-        <button type="button" class="ks-chip" data-filter="note,study,assignment,pyq,material,group">Notes</button>
+        <button type="button" class="ks-chip" data-filter="book,note,study,assignment,pyq,material,syllabus,pdf,group,service">Books &amp; Notes</button>
         <button type="button" class="ks-chip" data-filter="notice,announcement,official,circular,community">Notices</button>
-        <button type="button" class="ks-chip" data-filter="pg,hostel,room,buy,sell,market,delivery">PG & Hub</button>
-        <button type="button" class="ks-chip" data-filter="exam,datesheet,result,calculator,test">Exams</button>
+        <button type="button" class="ks-chip" data-filter="pg,hostel,room,buy,sell,market,delivery">PG &amp; Market</button>
+        <button type="button" class="ks-chip" data-filter="exam,datesheet,result,calculator,calculattor,cgpa,attendance,test,mock,ai,laxey">Exams &amp; Tools</button>
       </div>
       <div id="ksEmpty" class="ks-empty">Koi matching card nahi mila.</div>
     `;
 
-    const header = document.querySelector("header, .header, .top-header, .topbar, .app-header");
+    const header = document.querySelector("header, .header, .top-header, .topbar, .app-header, .page-top");
     if (header && header.parentNode) {
       header.insertAdjacentElement("afterend", root);
     } else {
@@ -200,6 +200,9 @@
       "#kmcluSearchRoot",
       "header",
       ".header",
+      ".page-top",
+      "footer",
+      ".footer",
       "nav",
       ".bottom-nav",
       ".nav-bar",
@@ -210,6 +213,17 @@
       ".viewer-modal",
       "[role='dialog']"
     ].join(", ");
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function matchesChipTerm(text, term) {
+      if (term.length <= 2) {
+        return new RegExp("\\b" + escapeRegex(term) + "s?\\b", "i").test(text);
+      }
+      return text.includes(term);
+    }
 
     function getCards() {
       let nodes = Array.from(document.querySelectorAll("[data-searchable], .searchable"));
@@ -265,6 +279,10 @@
         const text = (
           (card.dataset.keywords || "") +
           " " +
+          (card.getAttribute("aria-label") || "") +
+          " " +
+          (card.getAttribute("title") || "") +
+          " " +
           (card.getAttribute("href") || "") +
           " " +
           (card.getAttribute("onclick") || "") +
@@ -273,7 +291,7 @@
         ).toLowerCase();
 
         const matchesText = !words.length || words.every((w) => text.includes(w));
-        const matchesChip = !chipTerms.length || chipTerms.some((term) => text.includes(term));
+        const matchesChip = !chipTerms.length || chipTerms.some((term) => matchesChipTerm(text, term));
 
         if (matchesText && matchesChip) {
           if (card.dataset.ksHidden === "1") {
@@ -326,7 +344,9 @@
       if (e.key !== "Enter") return;
       if (!input.value.trim() && activeFilter === "all") return;
 
-      const first = getCards().find((el) => getComputedStyle(el).display !== "none");
+      const first = getCards().find(
+        (el) => el.dataset.ksHidden !== "1" && getComputedStyle(el).display !== "none"
+      );
       if (first) {
         const clickable = first.matches("a, button") ? first : first.querySelector("a, button");
         (clickable || first).click();
@@ -340,11 +360,18 @@
 
     chips.forEach((chip) => {
       chip.addEventListener("click", () => {
+        if (input.value.trim()) input.value = "";
         activeFilter = chip.dataset.filter;
         chips.forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         applySearch();
       });
+    });
+
+    window.addEventListener("kmclu:live-update", () => {
+      if (input.value.trim() || activeFilter !== "all") {
+        applySearch();
+      }
     });
   }
 
