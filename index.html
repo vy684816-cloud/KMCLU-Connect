@@ -12,6 +12,10 @@
       window.location.replace("LAXEY.html");
     }
   </script>
+    <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#102a5c">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+
 </head>
 <body style="background:#040b1a; color:#ffca28; font-family:Arial,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0;">
   <p>Loading KMCLU Campus Hub...</p>
@@ -21,6 +25,15 @@
   console.log("Firebase connected:", auth.app.options.projectId);
 </script>
 <script type="module" src="./kmclu-live.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) => {
+          console.log("SW register error:", err);
+        });
+      });
+    }
+  </script>
 
 </body>
 </html>
