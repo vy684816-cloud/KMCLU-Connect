@@ -184,5 +184,15 @@
     });
   })();
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "360e5d85-ebe0-4332-a531-7e1ccb63aead",
+    });
+    OneSignal.Slidedown.promptPush();
+  });
+</script>
 
 </html>
