@@ -560,4 +560,114 @@
     updateLoginHint();
   </script>
 </body>
+  <!-- Frosted Glass Gradient Loading Icon -->
+<div id="app-loader">
+  <div class="glass-loader-box">
+    <svg class="gradient-spinner" viewBox="25 25 50 50">
+      <defs>
+        <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00d4ff" />
+          <stop offset="100%" stop-color="#2563eb" />
+        </linearGradient>
+      </defs>
+      <circle
+        class="spinner-circle"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke="url(#spinnerGradient)"
+        stroke-width="4.5"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+</div>
+
+<style>
+  #app-loader {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    transition: opacity 0.25s ease;
+  }
+
+  #app-loader.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .glass-loader-box {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.2), 0 4px 12px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gradient-spinner {
+    width: 44px;
+    height: 44px;
+    animation: spinRotate 1.6s linear infinite;
+  }
+
+  .spinner-circle {
+    stroke-linecap: round;
+    stroke-dasharray: 1, 200;
+    stroke-dashoffset: 0;
+    animation: spinDash 1.4s ease-in-out infinite;
+  }
+
+  @keyframes spinRotate {
+    100% { transform: rotate(360deg); }
+  }
+
+  @keyframes spinDash {
+    0% { stroke-dasharray: 1, 200; stroke-dashoffset: 0; }
+    50% { stroke-dasharray: 89, 200; stroke-dashoffset: -35px; }
+    100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124px; }
+  }
+</style>
+
+<script>
+  const appLoader = document.getElementById('app-loader');
+
+  function showLoader() {
+    if (appLoader) appLoader.classList.remove('hide');
+  }
+
+  function hideLoader() {
+    if (appLoader) appLoader.classList.add('hide');
+  }
+
+  // Page load hote hi ya back aane par loader hat jayega
+  window.addEventListener('load', hideLoader);
+  window.addEventListener('pageshow', hideLoader);
+
+  // Kisi bhi link par tap karte hi loader chal jayega
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (href && !href.startsWith('#') && !href.startsWith('javascript:') && link.target !== '_blank') {
+      showLoader();
+    }
+  });
+
+  // Form submit hone par bhi loader dikhega
+  document.addEventListener('submit', showLoader);
+</script>
+
 </html>
