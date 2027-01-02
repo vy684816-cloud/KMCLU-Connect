@@ -1088,5 +1088,44 @@
   // Form submit hone par bhi loader dikhega
   document.addEventListener('submit', showLoader);
 </script>
+<!-- Admin aur Post Notice buttons hide karne ka code -->
+<script>
+  (function () {
+    function hideAdminButtons() {
+      const elements = document.querySelectorAll('button, a, div, span');
+      elements.forEach((el) => {
+        const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        const lower = text.toLowerCase();
+
+        if (
+          text.length <= 20 &&
+          (lower.endsWith('admin') || lower.endsWith('post notice'))
+        ) {
+          const btn = el.closest('button, a, [onclick]') || el;
+          const btnText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+
+          if (
+            btnText.length <= 25 &&
+            (btn.style.display !== 'none' ||
+              btn.style.getPropertyPriority('display') !== 'important')
+          ) {
+            btn.style.setProperty('display', 'none', 'important');
+          }
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', hideAdminButtons);
+    window.addEventListener('load', hideAdminButtons);
+
+    const observer = new MutationObserver(hideAdminButtons);
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'class']
+    });
+  })();
+</script>
 
 </html>
